@@ -1,47 +1,58 @@
+import { Check } from 'lucide-react'
 import { useI18n } from '../i18n'
-import { SERVICES } from '../data/services'
-import { PageHero } from '../components/common/Section'
-import { Info } from 'lucide-react'
-import { ButtonLink } from '../components/ui/Button'
+import { Seo } from '../components/Seo'
+import { ButtonLink, Img, PageHead } from '../components/ui'
+
+type Status = 'included' | 'optional' | 'confirm'
+const CORE = ['rate', 'payment', 'changes'] as const
+const EXTRA = [
+  { id: 'transport', photo: 'brussels-cinquantenaire', status: ['optional', 'confirm'] },
+  { id: 'meetings', photo: 'meeting-space', status: ['optional', 'confirm'] },
+  { id: 'local', photo: 'brussels-grand-place', status: ['confirm'] },
+] as const
+const MARK: Record<Status, string> = { included: 'bg-navy border-navy', optional: 'bg-champagne border-champagne', confirm: 'bg-transparent border-gold' }
 
 export default function Services() {
-  const { t, num } = useI18n()
+  const { c } = useI18n()
+  const s = c.services
+  const Mark = ({ k }: { k: Status }) => <span className={`inline-block size-3 shrink-0 rounded-full border-2 ${MARK[k]}`} aria-hidden />
+  const Statuses = ({ list }: { list: readonly Status[] }) => <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-navy">{list.map((k) => <li key={k} className="flex items-center gap-2"><Mark k={k} />{s.legend[k]}</li>)}</ul>
   return (
     <>
-      <PageHero eyebrow={t('services.eyebrow')} title={t('services.title')} text={t('services.text')} image="/images/u1617806118233-18e1de247200.jpg" />
-      <section className="container-x py-20">
-        <p className="mb-8 inline-flex items-center gap-1.5 text-xs text-muted"><Info className="size-3.5" />{t('company.source')}</p>
-        <div className="grid gap-x-8 gap-y-14 md:grid-cols-2 lg:grid-cols-3">
-          {SERVICES.map(({ id, icon: Icon, image }, i) => (
-            <article key={id}>
-              <div className="relative">
-                <img src={image} alt="" loading="lazy" className="aspect-[4/3] w-full rounded-2xl object-cover" />
-                <span className="absolute -bottom-6 start-6 grid size-12 place-items-center rounded-xl bg-brand-600 text-white shadow-lift"><Icon className="size-6" /></span>
-              </div>
-              <p className="mt-10 font-display text-sm text-brand-600">{num(i + 1).padStart(2, '0')}</p>
-              <h2 className="mt-1 text-xl font-semibold">{t(`services.items.${id}.title`)}</h2>
-              <p className="mt-2 leading-relaxed text-ink-soft">{t(`services.items.${id}.text`)}</p>
+      <Seo {...c.meta.services} />
+      <PageHead title={s.title} lead={s.lead} photo="hotel-salon" />
+      <div className="wrap py-12 sm:py-16">
+        <dl className="card grid px-6 md:grid-cols-3">
+          {(['included', 'optional', 'confirm'] as const).map((k) => <div key={k} className="border-line py-5 max-md:not-first:border-t md:not-first:border-s md:not-first:ps-6 md:pe-6"><dt className="flex items-center gap-2.5 font-semibold text-navy"><Mark k={k} />{s.legend[k]}</dt><dd className="mt-1 text-[0.95rem]">{s.legendText[k]}</dd></div>)}
+        </dl>
+      </div>
+      <section className="wrap">
+        <h2 className="h2">{s.coreTitle}</h2>
+        <div className="mt-8 grid gap-5 lg:grid-cols-3">
+          {CORE.map((id) => (
+            <article key={id} className="card flex flex-col p-6 sm:p-8">
+              <h3 className="h3">{s.items[id].title}</h3>
+              <p className="mb-6 mt-3">{s.items[id].text}</p>
+              <ul className="mt-auto space-y-2 border-t border-line pt-5 text-[0.95rem] text-navy">{s.items[id].points.map((x) => <li key={x} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />{x}</li>)}</ul>
             </article>
           ))}
         </div>
       </section>
-      <section className="bg-mist py-20">
-        <div className="container-x">
-          <h2 className="mb-10 text-center font-display text-3xl md:text-4xl">{t('services.how')}</h2>
-          <ol className="grid gap-6 md:grid-cols-4">
-            {(['a', 'b', 'c', 'd'] as const).map((k, i) => (
-              <li key={k} className="relative rounded-2xl bg-white p-6 shadow-card">
-                <span className="grid size-10 place-items-center rounded-full bg-brand-600 font-bold text-white">{num(i + 1)}</span>
-                <p className="mt-4 font-semibold">{t(`services.howSteps.${k}`)}</p>
-              </li>
-            ))}
-          </ol>
-          <div className="mt-10 flex justify-center gap-3">
-            <ButtonLink to="/search">{t('nav.bookStay')}</ButtonLink>
-            <ButtonLink to="/contact" variant="outline">{t('nav.contact')}</ButtonLink>
-          </div>
+      <section className="wrap py-20">
+        <h2 className="h2">{s.extraTitle}</h2>
+        <div className="mt-10 grid gap-10 lg:grid-cols-3 lg:gap-8">
+          {EXTRA.map(({ id, photo, status }) => (
+            <article key={id}>
+              <Img id={photo} alt="" sizes="(min-width: 1024px) 380px, 100vw" className="aspect-[16/10] w-full rounded-2xl" />
+              <h3 className="h3 mb-2 mt-5">{s.items[id].title}</h3>
+              <Statuses list={status} />
+              <p className="mt-3">{s.items[id].text}</p>
+              <ul className="mt-4 border-t border-line text-[0.95rem] text-navy">{s.items[id].points.map((x) => <li key={x} className="border-b border-line py-2">{x}</li>)}</ul>
+            </article>
+          ))}
         </div>
       </section>
+      <section className="frame pb-5"><div className="rounded-2xl bg-champagne-soft px-6 py-12 sm:px-12 xl:px-20 flex flex-wrap items-center justify-between gap-6"><div className="max-w-xl"><h2 className="h2">{s.ctaTitle}</h2><p className="mt-3">{s.ctaText}</p></div><ButtonLink to="/contact">{c.common.requestQuote}</ButtonLink></div></section>
     </>
   )
 }

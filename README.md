@@ -1,54 +1,63 @@
-# BHS Hospitality — frontend prototype
+# BHS Hospitality: website demo
 
-A premium serviced-apartment and corporate-accommodation booking site for Brussels: search,
-filters, apartment pages, an instant-booking demo, and My Bookings. Frontend only.
+Frontend-only demo for client review. No backend, no payments, no real availability, and no request is ever sent.
+Built from `BHS_Hospitality_Brief_Web.pdf` (v02, 21.12.2026) and `BHS_Hospitality_Draft_01.pdf` (18.12.2026). Where they differ, v02 applies. The two Thon property pages follow `BHS_Hospitality_Fiches_Produits.pdf`.
 
-> **Demo data.** Apartments, addresses, prices, ratings, reviews, availability, testimonials and
-> bookings are illustrative. Booking a stay saves a *simulated* reservation in the browser
-> (`localStorage`). No payment is taken and no apartment is actually reserved.
-
-## Run
+## Run it
 
 ```bash
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-check + production build
-npm run lint
+npm run dev
 ```
 
-## Stack
+Then open the address shown (normally http://localhost:5173). For a production build: `npm run build`, then `npm run preview`.
+When hosting, send unknown paths to `index.html` (single-page application).
 
-React 19 · TypeScript (strict) · Vite · Tailwind CSS v4 · React Router · lucide-react · date-fns · zod.
+## Pages
 
-## Features
+Every page exists in `/fr` (default), `/en` and `/ar` (right-to-left).
 
-- **Languages:** French (default), Arabic (full RTL), English. Your choice is saved in `localStorage`, and `<html lang/dir>` is updated. Search, filters and booking progress are kept when you switch language.
-- **Search:** destination autocomplete (Brussels + 7 neighbourhoods), date-range calendar, guest/apartment counters, and a "travelling for work" option that pre-fills corporate details.
-- **Results:** filters for price, type, bedrooms, bathrooms, capacity, amenities, location and availability, plus 5 sort orders, a list/map toggle, an empty state, and a mobile filter drawer. Filters are stored in the URL.
-- **Apartment page:** gallery and lightbox, grouped amenities, an illustrative map, nearby places, policies, a sticky booking panel with live pricing, favourite and share buttons.
-- **Booking (6 steps):** apartment → stay → guest → individual/corporate → demo payment → review with terms, then confirmation with a `BHS-DEMO-XXXX-XXXX` reference, a print option, and saving to My Bookings.
-- **My Bookings:** upcoming, past, cancelled and favourites tabs; look up a booking by reference + email; view, print or cancel.
-- Corporate, Services, About and Contact pages with validated demo forms.
+| Path | Page |
+| --- | --- |
+| `/en` | Home |
+| `/en/accommodation` | Catalogue: tabs, filters, sorting, empty state |
+| `/en/accommodation/thon-residence-florence` | Full property page: apartments |
+| `/en/accommodation/thon-hotel-bristol-stephanie` | Full property page: hotel |
+| `/en/who-we-serve`, `/en/our-services`, `/en/about-us` | Content pages, FAQ |
+| `/en/contact` | Two-step enquiry form |
+| `/en/privacy-policy`, `/en/cookie-policy`, `/en/legal-notice` | Legal placeholders |
+
+To see the form's error state, open `/en/contact?simulate=failure`: the first submission fails, the answers are kept and a retry works.
 
 ## Structure
 
 ```
 src/
-  i18n/        en.ts (reference shape), fr.ts, ar.ts — missing keys fail the TS build
-  data/        apartments, locations, amenities, services, testimonials (demo data)
-  utils/       search/filter logic, pricing, availability, validation (zod), storage
-  context/     store (bookings + favourites), toasts
-  components/  layout, search, property, filters, booking, forms, ui, common
-  pages/       one file per route
-public/brand   official BHS logo files (see docs/BRAND.md)
-public/images  apartment photos (Unsplash) and Brussels landmarks (Wikimedia Commons)
+  config/site.ts      Phone, WhatsApp, email: edit here only
+  data/properties.ts  Property data. A missing fact is shown as pending, never guessed
+  data/details.ts     Full property pages: categories, photos, services, arrival
+  data/countries.ts   Dialling codes of all countries, with flags in public/flags (MIT licence)
+  i18n/details/       Texts of the full property pages, in three languages
+  i18n/               en.ts (reference), fr.ts, ar.ts. A missing translation fails the build
+  utils/criteria.ts   Search criteria, URL format, filtering
+  utils/enquiry.ts    Enquiry data, prefill, validation
+  context/            Enquiry draft, kept in this browser tab only
+  components/property/  Sections of the full property page
+  components/         Header, Footer, SearchPanel, PropertyCard, Gallery, Faq, ...
+  pages/              One file per page
+docs/VALIDATION.md    What BHS must confirm before launch
+docs/IMAGE-SOURCES.md Origin and permission of the photos
+docs/BRAND.md         Logo, colours, typefaces
 ```
 
-Brand sources and colour checks: [docs/BRAND.md](docs/BRAND.md).
+## Give another property a full page
 
-## Before going live
+1. Confirm in writing that its photos may be used. Add them to `public/images/<folder>/` and to `docs/IMAGE-SOURCES.md`.
+2. Add an entry to `DETAILS` in `src/data/details.ts`. Leave out any fact that is not confirmed: the page then shows it as pending.
+3. Add its texts to `src/i18n/details/en.ts`, `fr.ts` and `ar.ts`.
 
-- Replace the demo data with real inventory, prices and policies.
-- Confirm opening hours (the only contact detail not published on bhsagency.com).
-- Get a vector version of the logo.
-- Check photo licences/credits (Wikimedia files: *Grand Place Bruselas 2*, *Brussels - Atomium*, *Berlaymont building*).
+The page, the category choice and the enquiry form then work without other changes. Properties without an entry keep the simple page.
+
+## Before launch
+
+Remove the `noindex` tag in `index.html`, connect the form (in `src/pages/Contact.tsx`, the timer stands in for the network call), and work through `docs/VALIDATION.md`.

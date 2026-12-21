@@ -1,74 +1,43 @@
-import { Compass, Globe2, Handshake, Info, Target, Users } from 'lucide-react'
+import { SITE, telHref } from '../config/site'
 import { useI18n } from '../i18n'
-import { PageHero } from '../components/common/Section'
-import { ButtonLink } from '../components/ui/Button'
+import { Faq } from '../components/Faq'
+import { Seo } from '../components/Seo'
+import { btn, ButtonLink, PageHead, WhatsAppIcon, WhatsAppLink } from '../components/ui'
 
-/** Content sourced from https://www.bhsagency.com/ (À propos) — medical-tourism material intentionally omitted. */
 export default function About() {
-  const { t, num } = useI18n()
-  const blocks = [
-    { k: 'who', icon: Users, image: '/images/u1502672260266-1c1ef2d93688.jpg' },
-    { k: 'mission', icon: Target, image: '/images/u1622866306950-81d17097d458.jpg' },
-    { k: 'multilingual', icon: Globe2, image: '/images/u1590490360182-c33d57733427.jpg' },
-    { k: 'discover', icon: Compass, image: '/images/brussels-grand-place.jpg' },
-  ] as const
+  const { c } = useI18n()
+  const a = c.about
   return (
     <>
-      <PageHero eyebrow={t('about.eyebrow')} title={t('about.title')} text={t('about.intro')} image="/images/u1631679706909-1844bbd07221.jpg">
-        <p className="mt-6 text-sm font-semibold text-brand-200">{t('company.name')}</p>
-      </PageHero>
-
-      <section className="container-x py-20">
-        <div className="space-y-20">
-          {blocks.map(({ k, icon: Icon, image }, i) => (
-            <div key={k} className="grid items-center gap-10 md:grid-cols-2 md:gap-16">
-              <img src={image} alt="" loading="lazy" className={`aspect-[5/4] w-full rounded-2xl object-cover shadow-card ${i % 2 ? 'md:order-2' : ''}`} />
-              <div>
-                <span className="mb-5 grid size-12 place-items-center rounded-xl bg-brand-50 text-brand-600"><Icon className="size-6" /></span>
-                <h2 className="font-display text-3xl md:text-4xl">{t(`about.${k}Title` as 'about.whoTitle')}</h2>
-                <p className="mt-4 text-lg leading-relaxed text-ink-soft">{t(`about.${k}` as 'about.who')}</p>
-              </div>
-            </div>
-          ))}
+      <Seo {...c.meta.about} />
+      <PageHead title={a.title} lead={a.lead} photo="brussels-grand-place" />
+      <section className="wrap grid gap-8 py-16 sm:py-24 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+        <h2 className="h2">{a.bodyTitle}</h2>
+        <div>
+          {a.body.map((p, i) => <p key={p} className={i ? 'mt-4' : 'font-serif text-2xl leading-snug text-navy sm:text-[1.75rem]'}>{p}</p>)}
+          <ButtonLink to="/accommodation" tone="outline" className="mt-7">{c.nav.cta}</ButtonLink>
         </div>
       </section>
-
-      <section className="bg-brand-950 py-20 text-white">
-        <div className="container-x">
-          <div className="mx-auto mb-12 max-w-2xl text-center">
-            <h2 className="font-display text-3xl md:text-4xl">{t('about.processTitle')}</h2>
-            <p className="mt-3 text-white/75">{t('about.processText')}</p>
-          </div>
-          <ol className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {(['a', 'b', 'c', 'd'] as const).map((k, i) => (
-              <li key={k} className="rounded-2xl bg-white/5 p-6 ring-1 ring-white/10">
-                <span className="grid size-10 place-items-center rounded-full bg-leaf-500 font-bold">{num(i + 1)}</span>
-                <p className="mt-4 text-lg font-semibold">{t(`about.process.${k}`)}</p>
-              </li>
-            ))}
-          </ol>
+      <section className="frame"><div className="rounded-2xl bg-navy px-6 py-14 text-ivory/85 sm:px-12 sm:py-20 xl:px-20 grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+        <div>
+          <div className="grid aspect-square max-w-48 place-items-center rounded-2xl border border-champagne/60 font-serif text-6xl text-champagne" aria-hidden dir="ltr">FE</div>
+          <h2 className="h2 mt-6 text-ivory">{a.founderTitle}</h2>
+          <p className="mt-2 text-champagne">{a.founderRole}</p>
+          <p className="mt-4 inline-block rounded-md border border-dashed border-champagne/60 px-3 py-1 text-sm">{a.founderPending}</p>
         </div>
-      </section>
-
-      <section className="container-x grid gap-6 py-20 md:grid-cols-2">
-        <div className="rounded-2xl border border-line p-8">
-          <Handshake className="size-7 text-brand-600" />
-          <h2 className="mt-4 font-display text-2xl">{t('about.networkTitle')}</h2>
-          <p className="mt-3 leading-relaxed text-ink-soft">{t('about.network')}</p>
+        <div className="self-center">
+          <p className="lead">{a.founderText}</p>
+          <ul className="mt-6">{a.founderQuestions.map((q) => <li key={q} className="border-t border-ivory/20 py-5 font-serif text-xl text-ivory sm:text-2xl">{q}</li>)}</ul>
         </div>
-        <div className="rounded-2xl border border-line p-8">
-          <Globe2 className="size-7 text-brand-600" />
-          <h2 className="mt-4 font-display text-2xl">{t('about.whyBelgium')}</h2>
-          <p className="mt-3 leading-relaxed text-ink-soft">{t('about.whyBelgiumText')}</p>
+      </div></section>
+      <section id="faq" className="wrap grid gap-10 py-20 lg:grid-cols-[1fr_1.9fr] lg:gap-16">
+        <div>
+          <h2 className="h2">{a.faqTitle}</h2>
+          <p className="mb-4 mt-6 font-semibold text-navy">{a.askTitle}</p>
+          <WhatsAppLink kind="new" className={btn('outline')}><WhatsAppIcon />{c.common.whatsappMessage}</WhatsAppLink>
+          <p className="mt-4"><a className="link" href={telHref(SITE.officePhone)}><bdi dir="ltr">{SITE.officePhone}</bdi></a></p>
         </div>
-      </section>
-
-      <section className="container-x pb-20 text-center">
-        <div className="flex flex-wrap justify-center gap-3">
-          <ButtonLink to="/apartments">{t('home.heroCta1')}</ButtonLink>
-          <ButtonLink to="/contact" variant="outline">{t('nav.contact')}</ButtonLink>
-        </div>
-        <p className="mt-6 inline-flex items-center gap-1.5 text-xs text-muted"><Info className="size-3.5" />{t('company.source')}</p>
+        <Faq items={a.faq} />
       </section>
     </>
   )

@@ -1,13 +1,15 @@
-import { Compass } from 'lucide-react'
 import { useI18n } from '../i18n'
-import { EmptyState } from '../components/common/Section'
-import { ButtonLink } from '../components/ui/Button'
+import { Seo } from '../components/Seo'
+import { ButtonLink, PageHead } from '../components/ui'
 
 export default function NotFound() {
-  const { t } = useI18n()
+  const { c } = useI18n()
   return (
-    <div className="container-x py-24">
-      <EmptyState icon={<Compass className="size-6" />} title={t('notFound.title')} text={t('notFound.text')} action={<ButtonLink to="/">{t('common.returnHome')}</ButtonLink>} />
-    </div>
+    <>
+      <Seo {...c.meta.notFound} />
+      <PageHead title={c.notFound.title} lead={c.notFound.text}>
+        <div className="mt-8 flex flex-wrap gap-4"><ButtonLink to="/accommodation">{c.nav.cta}</ButtonLink><ButtonLink tone="outline" to="/">{c.nav.home}</ButtonLink></div>
+      </PageHead>
+    </>
   )
 }

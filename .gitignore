@@ -2,3 +2,6 @@ node_modules
 dist
 *.local
 .DS_Store
+
+# Full-size originals (about 25 MB). Sources: docs/IMAGE-SOURCES.md
+photo-originals

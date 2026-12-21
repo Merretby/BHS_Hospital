@@ -1,74 +1,70 @@
-@import "tailwindcss";
+@import 'tailwindcss';
 
-/*
- * BHS Hospitality design tokens.
- * Verified from https://www.bhsagency.com/ (see docs/BRAND.md):
- *   #008a8d  logo teal (pixel-sampled from the official logo PNG)
- *   #81ba27  logo leaf green (pixel-sampled from the official logo PNG)
- *   #00aeb3  site accent (.palette-0, buttons/backgrounds in theme CSS)
- *   #222222  site text (.palette-2)
- *   #888888  site muted (.palette-3)
- *   #f2f5f8  site light background (.palette-4)
- * Everything else below is a complementary tint/shade derived from those.
- */
+/* Navy and gold are the exact values used in the client's PDFs. */
 @theme {
-  --color-brand-50: #e8f5f5;
-  --color-brand-100: #cdeaea;
-  --color-brand-200: #9dd6d7;
-  --color-brand-300: #5fc0c3;
-  --color-brand-400: #00aeb3;
-  --color-brand-500: #009a9e;
-  --color-brand-600: #008a8d;
-  --color-brand-700: #00787b;
-  --color-brand-800: #0a5f61;
-  --color-brand-900: #0b3f41;
-  --color-brand-950: #072a2b;
+  --color-navy: #112e46;
+  --color-navy-soft: #1d4260;
+  --color-navy-deep: #0b2236;
+  --color-gold: #946627;
+  --color-champagne: #d3b27a;
+  --color-champagne-soft: #f0e5cf;
+  --color-ivory: #faf6ee;
+  --color-paper: #fffdf9;
+  --color-line: #e2d9c7;
+  --color-ink: #263d50;
+  --color-muted: #586a79;
+  --color-error: #a3281c;
+  --font-serif: 'Caladea', Georgia, serif;
+  --font-sans: 'Open Sans Variable', system-ui, sans-serif;
+  --shadow-panel: 0 1px 2px rgb(17 46 70 / 0.05), 0 20px 44px -22px rgb(17 46 70 / 0.3);
+  --shadow-card: 0 1px 2px rgb(17 46 70 / 0.05), 0 6px 20px -12px rgb(17 46 70 / 0.16);
+}
 
-  --color-leaf-50: #f3f9e9;
-  --color-leaf-100: #e3f1cc;
-  --color-leaf-500: #81ba27;
-  --color-leaf-600: #6a9a1f;
-  --color-leaf-700: #527818;
-
-  --color-ink: #222222;
-  --color-ink-soft: #4a4f55;
-  --color-muted: #888888;
-  --color-mist: #f2f5f8;
-  --color-line: #e3e7ec;
-
-  --font-sans: "Open Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --font-display: "Crimson Text", Georgia, "Times New Roman", serif;
-  --font-arabic: "Tajawal", "Open Sans", system-ui, sans-serif;
-
-  --shadow-card: 0 1px 2px rgb(16 40 41 / 0.06), 0 8px 24px -12px rgb(16 40 41 / 0.18);
-  --shadow-lift: 0 2px 4px rgb(16 40 41 / 0.06), 0 18px 40px -16px rgb(16 40 41 / 0.28);
+html[lang='ar'] {
+  --font-serif: 'Noto Naskh Arabic', 'Caladea', serif;
+  --font-sans: 'IBM Plex Sans Arabic', 'Open Sans Variable', sans-serif;
 }
 
 @layer base {
-  html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
-  body { @apply bg-white font-sans text-ink; }
-  [dir="rtl"] body, [dir="rtl"] .font-display, [dir="rtl"] .font-sans { font-family: var(--font-arabic); }
-  [dir="rtl"] .font-display { font-weight: 700; letter-spacing: 0; }
-  h1, h2, h3 { text-wrap: balance; }
-  :focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: 2px; }
-  input, select, textarea, button { font: inherit; }
+  /* Everything is in rem, so the whole site grows on large screens instead of floating in the middle */
+  html { font-size: 100%; }
+  @media (min-width: 1800px) { html { font-size: 112.5%; } }
+  @media (min-width: 2200px) { html { font-size: 125%; } }
+  html { scroll-behavior: smooth; scroll-padding-top: 7rem; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-ivory font-sans text-ink antialiased; line-height: 1.65; }
+  h1, h2, h3 { @apply font-serif font-normal text-navy; line-height: 1.18; text-wrap: balance; }
+  html[lang='ar'] :is(h1, h2, h3) { font-weight: 600; line-height: 1.45; }
+  html[lang='ar'] body { line-height: 1.8; }
+  p { text-wrap: pretty; }
+  button, select, summary, label { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--color-gold); outline-offset: 3px; }
+  ::selection { background: var(--color-champagne); color: var(--color-navy); }
 }
 
 @layer components {
-  .container-x { @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8; }
-  .field-label { @apply mb-1.5 block text-sm font-semibold text-ink; }
-  .field { @apply block w-full rounded-lg border border-line bg-white px-3.5 py-2.5 text-[15px] text-ink placeholder:text-muted/80 transition focus:border-brand-600 focus:ring-2 focus:ring-brand-100 focus:outline-none; }
-  .field-error { @apply border-red-500 focus:border-red-500 focus:ring-red-100; }
-  .eyebrow { @apply text-sm font-semibold text-brand-600; }
-  .card { @apply rounded-2xl border border-line bg-white shadow-card; }
+  .wrap { @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8; }
+  .frame { @apply mx-auto w-full max-w-[104rem] px-3 pt-3 sm:px-5 sm:pt-5; }
+  .h1 { @apply text-[2.25rem] sm:text-5xl lg:text-[3.5rem]; }
+  .h2 { @apply text-[1.85rem] sm:text-[2.5rem]; }
+  .h3 { @apply text-xl sm:text-2xl; }
+  .lead { @apply text-[1.05rem] sm:text-lg; }
+  .field { @apply block h-12 w-full min-w-0 rounded-lg border border-[#cbc2ae] bg-white px-3.5 text-start text-base text-navy transition-colors hover:border-navy; }
+  .field[aria-invalid='true'] { @apply border-error; }
+  textarea.field { @apply h-auto py-3; }
+  select.field { @apply appearance-none pe-10; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23112e46' stroke-width='1.6'%3E%3Cpath d='m1 1.5 5 5 5-5'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 0.95rem center; }
+  html[dir='rtl'] select.field { background-position: left 0.95rem center; }
+  .label { @apply mb-1.5 block text-sm font-semibold text-navy; }
+  .link { @apply font-semibold text-navy underline decoration-champagne decoration-2 underline-offset-[6px] transition-colors hover:decoration-navy; }
+  .card { @apply rounded-xl border border-line bg-paper shadow-card; }
+  .check { @apply size-5 shrink-0 accent-navy; }
 }
 
-@media print {
-  .no-print { display: none !important; }
-  body { background: white; }
-  .print-plain { box-shadow: none !important; border-color: #ccc !important; }
+@keyframes drop { from { opacity: 0; transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
-@keyframes fade-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-.animate-fade-in { animation: fade-in .25s ease-out both; }
-@media (prefers-reduced-motion: reduce) { .animate-fade-in { animation: none; } html { scroll-behavior: auto; } }
+dialog::backdrop { background: rgb(11 34 54 / 0.72); }
