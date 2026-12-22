@@ -1,7 +1,8 @@
 import { useSearchParams } from 'react-router-dom'
 import { X } from 'lucide-react'
 import { categoryForBedrooms, findCategory, type CategoryId, type Detail } from '../../data/details'
-import { useI18n } from '../../i18n'
+import { PHONE_CROPS, photoSrc } from '../../data/media'
+import { fill, useI18n } from '../../i18n'
 import type { Property } from '../../types'
 import { withQuery } from '../../utils/criteria'
 import { Gallery } from '../Gallery'
@@ -12,13 +13,22 @@ import { ButtonLink, Img, KeyTag, L } from '../ui'
 import { CategoryCard, type Bed } from './CategoryCard'
 import { ArrivalSection, FacilitiesSection, GroupSection, RateSection, ServicesSection } from './Sections'
 
-/** Complete page for a property described in data/details.ts. The chosen category lives in the address, so reloads, shares and language changes keep it. */
+/** The written descriptions of services and facilities name these two buildings, so other properties show titles and conditions only. */
+const FLORENCE = 'thon-residence-florence'
+const BRISTOL = 'thon-hotel-bristol-stephanie'
+
+/** Complete page for a property with accommodation categories. The chosen category lives in the address, so reloads, shares and language changes keep it. */
 export function PropertyExperience({ p, detail }: { p: Property; detail: Detail }) {
   const { c, d, nameOf, area } = useI18n()
   const [params, setParams] = useSearchParams()
   const { open, lightbox } = useLightbox(detail.gallery)
   const name = nameOf(p)
-  const t = d.properties[detail.slug]
+  const own = d.properties[detail.slug]
+  const t = {
+    lead: own.lead || fill(p.kind === 'hotel' ? c.property.hotelLead : c.property.residenceLead, { name }),
+    district: own.district || area(p.area),
+    arrival: own.arrival.split('\n').filter((x) => x.trim()),
+  }
 
   const category = params.has('category') ? findCategory(p.slug, params.get('category')) : categoryForBedrooms(p.slug, params.get('bedrooms'))
   const bedParam = params.get('bed')
@@ -52,8 +62,8 @@ export function PropertyExperience({ p, detail }: { p: Property; detail: Detail 
 
       <div className="frame">
         <picture>
-          <source media="(max-width: 639px)" srcSet={`/images/${detail.hero}-m.webp`} />
-          <img src={`/images/${detail.hero}-1600.webp`} alt={name} fetchPriority="high" className="aspect-[4/5] max-h-[70vh] w-full rounded-2xl object-cover sm:aspect-[16/9] lg:aspect-auto lg:h-[38rem] lg:max-h-none" />
+          {PHONE_CROPS.includes(detail.hero) && <source media="(max-width: 639px)" srcSet={`/images/${detail.hero}-m.webp`} />}
+          <img src={photoSrc(detail.hero, 1600)} alt={name} fetchPriority="high" className="aspect-[4/5] max-h-[70vh] w-full rounded-2xl object-cover sm:aspect-[16/9] lg:aspect-auto lg:h-[38rem] lg:max-h-none" />
         </picture>
       </div>
       <header className="wrap relative -mt-16 sm:-mt-24 lg:-mt-32">
@@ -100,13 +110,13 @@ export function PropertyExperience({ p, detail }: { p: Property; detail: Detail 
             </div>
           </section>
         ))}
-        <p className="max-w-3xl text-sm text-muted">{d.factsNote}</p>
+        <p className="max-w-3xl text-sm text-muted">{detail.official ? d.factsNote : c.property.sampleNote}</p>
       </div>
 
-      {detail.services && <ServicesSection services={detail.services} />}
-      {detail.facilities && <FacilitiesSection facilities={detail.facilities} onOpen={open} />}
+      {detail.services && <ServicesSection services={detail.services} own={p.slug === FLORENCE} />}
+      {detail.facilities && <FacilitiesSection own={p.slug === BRISTOL} facilities={detail.facilities} onOpen={open} />}
       {detail.groupStays && group && <GroupSection photo={detail.groupStays.photo} to={group} />}
-      <ArrivalSection arrival={detail.arrival} kind={p.kind} />
+      <ArrivalSection arrival={detail.arrival} kind={p.kind} steps={t.arrival} own={p.slug === FLORENCE || p.slug === BRISTOL} />
       <section className="wrap pb-16"><h2 className="h3">{c.property.areaTitle}</h2><p className="mt-3 max-w-2xl"><strong className="font-semibold text-navy">{area(p.area)}.</strong> {c.areas[p.area].text}</p></section>
       <RateSection kind={p.kind} to={quote} group={group} />
 

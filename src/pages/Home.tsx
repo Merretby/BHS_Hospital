@@ -1,20 +1,23 @@
 import { ArrowRight } from 'lucide-react'
+import { findProperty } from '../data/properties'
 import { useI18n } from '../i18n'
 import { EMPTY_CRITERIA } from '../utils/criteria'
 import { PROFILE_PHOTOS, PROFILES } from '../utils/enquiry'
+import { PropertyCard } from '../components/PropertyCard'
 import { SearchPanel } from '../components/SearchPanel'
 import { Seo } from '../components/Seo'
 import { ButtonLink, Img, KeyTag, L, WhatsAppIcon, WhatsAppLink } from '../components/ui'
 
 export default function Home() {
-  const { c, n } = useI18n()
+  const { c, n, x, img } = useI18n()
+  const featured = x.featured.map((s) => findProperty(s)).filter((p) => !!p)
   const h = c.home
   const alt = (room: keyof typeof c.rooms) => `${c.rooms[room]} (${c.common.representative})`
   return (
     <>
       <Seo {...c.meta.home} />
       <section className="relative">
-        <Img id="living-kitchen" eager sizes="(min-width: 1024px) 53vw, 100vw" alt={alt('living')} className="aspect-[4/3] w-full sm:aspect-[16/9] lg:absolute lg:end-0 lg:top-0 lg:aspect-auto lg:h-[38rem] lg:w-[56%] lg:rounded-es-[2.5rem]" />
+        <Img id={img('home.hero', 'living-kitchen')} eager sizes="(min-width: 1024px) 53vw, 100vw" alt={alt('living')} className="aspect-[4/3] w-full sm:aspect-[16/9] lg:absolute lg:end-0 lg:top-0 lg:aspect-auto lg:h-[38rem] lg:w-[56%] lg:rounded-es-[2.5rem]" />
         <div className="wrap lg:flex lg:h-[38rem] lg:items-center lg:pb-24">
           <div className="pb-8 pt-8 lg:w-[40%] lg:py-0">
             <h1 className="h1">{h.title}</h1>
@@ -28,7 +31,7 @@ export default function Home() {
         <h2 className="h2">{h.spaceTitle}</h2>
         <div className="mt-10 grid gap-12 lg:grid-cols-[1.45fr_1fr] lg:gap-10">
           <div>
-            <L to="/accommodation" tabIndex={-1} aria-hidden className="block overflow-hidden rounded-2xl"><Img id="living-beige" alt="" sizes="(min-width: 1024px) 700px, 100vw" className="aspect-[16/10] w-full transition-transform duration-500 ease-out hover:scale-[1.02]" /></L>
+            <L to="/accommodation" tabIndex={-1} aria-hidden className="block overflow-hidden rounded-2xl"><Img id={img('home.apartments', 'living-beige')} alt="" sizes="(min-width: 1024px) 700px, 100vw" className="aspect-[16/10] w-full transition-transform duration-500 ease-out hover:scale-[1.02]" /></L>
             <h3 className="h3 mt-6">{h.apartments.title}</h3>
             <p className="mt-2 max-w-xl">{h.apartments.text}</p>
             <ul className="mt-5 flex flex-wrap gap-2 text-[0.95rem]">
@@ -37,13 +40,36 @@ export default function Home() {
             <L to="/accommodation" className="link mt-3 inline-flex min-h-11 items-center gap-2">{h.apartments.cta}<ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden /></L>
           </div>
           <div className="lg:pt-24">
-            <L to="/accommodation?kind=hotel" tabIndex={-1} aria-hidden className="block overflow-hidden rounded-2xl"><Img id="hotel-calm" alt="" sizes="(min-width: 1024px) 480px, 100vw" className="aspect-[4/3] w-full transition-transform duration-500 ease-out hover:scale-[1.02]" /></L>
+            <L to="/accommodation?kind=hotel" tabIndex={-1} aria-hidden className="block overflow-hidden rounded-2xl"><Img id={img('home.hotels', 'hotel-calm')} alt="" sizes="(min-width: 1024px) 480px, 100vw" className="aspect-[4/3] w-full transition-transform duration-500 ease-out hover:scale-[1.02]" /></L>
             <h3 className="h3 mt-6">{h.hotels.title}</h3>
             <p className="mt-2">{h.hotels.text}</p>
             <L to="/accommodation?kind=hotel" className="link mt-3 inline-flex min-h-11 items-center gap-2">{h.hotels.cta}<ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden /></L>
           </div>
         </div>
       </section>
+
+      {featured.length > 0 && (
+        <section className="wrap pb-20 sm:pb-28">
+          <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+            <h2 className="h2">{h.featuredTitle}</h2>
+            <L to="/accommodation" className="link inline-flex min-h-11 items-center gap-2">{h.featuredCta}<ArrowRight className="size-4 rtl:-scale-x-100" aria-hidden /></L>
+          </div>
+          <div className={`mt-8 grid gap-6 sm:grid-cols-2 ${featured.length > 2 ? 'lg:grid-cols-3' : ''}`}>{featured.map((p) => <PropertyCard key={p.slug} p={p} query="" />)}</div>
+        </section>
+      )}
+
+      {x.promos.map((p) => (
+        <section key={p.id} className="frame mb-20">
+          <div className="grid overflow-hidden rounded-2xl bg-champagne-soft lg:grid-cols-2">
+            <Img id={p.image} alt="" sizes="(min-width: 1024px) 50vw, 100vw" className="h-56 w-full sm:h-72 lg:h-full lg:min-h-80" />
+            <div className="flex flex-col items-start justify-center px-6 py-10 sm:px-12 xl:px-20">
+              <h2 className="h2">{p.title}</h2>
+              <p className="lead mt-4 whitespace-pre-line">{p.text}</p>
+              {p.cta && <ButtonLink to={p.link} className="mt-7">{p.cta}</ButtonLink>}
+            </div>
+          </div>
+        </section>
+      ))}
 
       <section className="frame">
         <div className="rounded-2xl bg-navy px-6 py-14 text-ivory/85 sm:px-12 sm:py-20 xl:px-20">
@@ -69,7 +95,7 @@ export default function Home() {
 
       <section className="wrap grid items-center gap-12 py-20 sm:py-28 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
         <div className="relative">
-          <Img id="dining-light" alt={alt('dining')} sizes="(min-width: 1024px) 520px, 100vw" className="aspect-[4/5] w-full rounded-2xl max-lg:aspect-square sm:max-lg:aspect-[16/10]" />
+          <Img id={img('home.why', 'dining-light')} alt={alt('dining')} sizes="(min-width: 1024px) 520px, 100vw" className="aspect-[4/5] w-full rounded-2xl max-lg:aspect-square sm:max-lg:aspect-[16/10]" />
           <p className="absolute bottom-4 end-4 start-4 flex items-center gap-5 rounded-xl bg-paper px-5 py-4 shadow-panel sm:start-auto sm:max-w-sm">
             <strong className="font-serif text-5xl font-normal text-gold sm:text-6xl" dir="ltr">{h.whyFigure}</strong>
             <span className="text-[0.95rem] leading-snug">{h.whyFigureText}</span>
@@ -90,7 +116,7 @@ export default function Home() {
             {PROFILES.map((p) => (
               <li key={p}>
                 <L to={`/who-we-serve#${p}`} className="group card flex h-full flex-col overflow-hidden transition-[border-color,box-shadow] duration-200 hover:border-champagne hover:shadow-panel">
-                  <span className="block overflow-hidden"><Img id={PROFILE_PHOTOS[p]} alt="" sizes="(min-width: 1024px) 320px, 50vw" className="aspect-[3/2] w-full transition-transform duration-500 ease-out group-hover:scale-[1.02]" /></span>
+                  <span className="block overflow-hidden"><Img id={img(`who.${p}`, PROFILE_PHOTOS[p])} alt="" sizes="(min-width: 1024px) 320px, 50vw" className="aspect-[3/2] w-full transition-transform duration-500 ease-out group-hover:scale-[1.02]" /></span>
                   <span className="flex flex-1 flex-col p-5">
                   <span className="font-serif text-xl leading-snug text-navy">{c.who.profiles[p].name}</span>
                   <span className="mt-3 text-[0.95rem]">{c.who.profiles[p].points.slice(0, 2).join(' · ')}</span>

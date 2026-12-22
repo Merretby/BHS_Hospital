@@ -1,63 +1,20 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
-import { useNavigate, useSearchParams } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { SITE, telHref } from '../config/site'
 import { useEnquiry } from '../context/EnquiryContext'
-import { fullNumber, splitInternational } from '../data/countries'
+import { splitInternational } from '../data/countries'
 import { categoriesOf, findCategory } from '../data/details'
 import { findProperty, PROPERTIES } from '../data/properties'
-import { fill, LANGS, useI18n } from '../i18n'
+import { fill, useI18n } from '../i18n'
 import type { Kind } from '../types'
 import { AREAS } from '../utils/criteria'
-import { nightsBetween } from '../utils/dates'
 import { BILLING, isGroup, PERIODS, prefill, PROFILES, validateReach, validateStay, type Enquiry, type Errors } from '../utils/enquiry'
 import { DateFields, DateToggles, ErrorText } from '../components/StayFields'
+import { Rows, useSummary } from '../components/EnquirySummary'
 import { CountryPicker } from '../components/CountryPicker'
 import { Seo } from '../components/Seo'
 import { btn, Button, ButtonLink, Check, Img, KeyTag, L, PageHead, Stepper, WhatsAppIcon, WhatsAppLink } from '../components/ui'
 
-/** Rows for the live summary and the confirmation screen. Only what the visitor actually chose. */
-function useSummary(e: Enquiry) {
-  const { c, d, n, date, nameOf, area } = useI18n()
-  const t = c.contact
-  const property = findProperty(e.property)
-  const category = findCategory(e.property, e.category)
-  const nights = nightsBetween(e.checkIn, e.checkOut)
-  const has = (...v: (string | false | undefined)[]) => v.filter(Boolean).join(', ')
-  const stay = [
-    [t.who.replace(/\s*[?؟]$/, ''), e.profile && c.who.profiles[e.profile].name],
-    [c.dates.checkIn, date(e.checkIn)],
-    [c.dates.checkOut, e.unsure ? has(c.dates.openEnd, e.duration && c.dates.durations[e.duration]) : e.checkOut && `${date(e.checkOut)} (${n('nights', nights)})`],
-    [c.dates.dates, e.flexible && c.dates.flexible],
-    [c.search.guests, has(n('adults', e.adults), e.children > 0 && n('children', e.children))],
-    [t.kind, e.kind && c.acc.tabs[e.kind]],
-    [t.property, property && nameOf(property)],
-    [e.kind && d.form.category[e.kind], category && d.categories[category.id].name],
-    [d.bed.title, category?.bedChoice && e.bed && d.bed[e.bed]],
-    [t.bedrooms, !category && e.bedrooms !== '' && e.kind !== 'hotel' && n('bedrooms', e.bedrooms)],
-    [c.acc.facilities, e.kind !== 'hotel' && has(e.type && c.facts.types[e.type], ...e.facilities.map((f) => c.facts[f]))],
-  ]
-  // National trunk zero is dropped after a country code, except in Italy
-  const phone = fullNumber(e.phoneCountry, e.phone)
-  const reach = [
-    [t.fullName, e.fullName.trim()],
-    [t.email, e.email.trim()],
-    [t.phone, phone],
-    [t.language, e.language && t.languages[e.language]],
-    [t.organisation, e.organisation.trim()],
-    [t.area, e.area && area(e.area)],
-    [t.budget, e.budget.trim() && `${e.budget.trim()} € ${t.per[e.budgetPer]}`],
-    [d.form.groupTitle, isGroup(e) && has(n('rooms', e.rooms), e.staggered && t.staggered, t.billingOptions[e.billing], e.meeting && d.form.meeting, e.meals && d.form.meals, e.transport && t.transport)],
-    [t.family, e.profile === 'families' && has(e.cot && t.cot, e.separateBeds && t.separateBeds, e.sameFloor && t.sameFloor)],
-    [t.access, e.access.trim()],
-    [t.notes.replace(/\s*[?؟]$/, ''), e.notes.trim()],
-  ]
-  const keep = (rows: (string | false | undefined)[][]) => rows.filter((r): r is [string, string] => !!r[1])
-  return { stay: keep(stay), reach: keep(reach), phone }
-}
-
-function Rows({ rows }: { rows: [string, string][] }) {
-  return <dl>{rows.map(([k, v]) => <div key={k} className="border-b border-line py-2.5"><dt className="text-sm text-muted">{k}</dt><dd className="break-words font-semibold text-navy"><bdi>{v}</bdi></dd></div>)}</dl>
-}
 const Group = ({ title, children }: { title: string; children: ReactNode }) => (
   <fieldset className="min-w-0 border-t border-line pt-7"><legend className="float-start mb-5 w-full font-serif text-xl text-navy">{title}</legend><div className="clear-both">{children}</div></fieldset>
 )
@@ -119,12 +76,14 @@ function Aside() {
 }
 
 function DirectContact() {
-  const { c } = useI18n()
+  const { c, x } = useI18n()
   return (
     <ul className="mt-3 space-y-1">
       <li><WhatsAppLink kind="new" className="link inline-flex min-h-11 items-center gap-2"><WhatsAppIcon /><bdi dir="ltr">{SITE.mobilePhone}</bdi></WhatsAppLink></li>
       <li>{c.common.office}: <a className="link inline-flex min-h-11 items-center" href={telHref(SITE.officePhone)}><bdi dir="ltr">{SITE.officePhone}</bdi></a></li>
       <li><a className="link inline-flex min-h-11 items-center" href={`mailto:${SITE.email}`}><bdi dir="ltr">{SITE.email}</bdi></a></li>
+      {SITE.address && <li className="pt-1"><bdi>{SITE.address}</bdi></li>}
+      {x.hours && <li className="whitespace-pre-line text-sm text-muted">{x.hours}</li>}
     </ul>
   )
 }
@@ -272,7 +231,7 @@ function EnquiryForm({ failOnce }: { failOnce: { current: boolean } }) {
         <div className="space-y-9">
           <details className="rounded-lg border border-line bg-ivory px-4 lg:hidden"><summary className="flex min-h-12 items-center font-semibold text-navy">{t.summary}</summary><Rows rows={stay} /><button type="button" className="link min-h-12" onClick={() => change(1)}>{c.common.edit}</button></details>
           <div className="space-y-5">
-            {input('fullName', { autoComplete: 'name', required: 'true' })}
+            {input('fullName', { autoComplete: 'name', 'aria-required': 'true' })}
             <p className="text-[0.95rem]">{t.reachHint}</p>
             {input('email', { type: 'email', autoComplete: 'email', dir: 'ltr', inputMode: 'email' })}
             <div>
@@ -284,7 +243,7 @@ function EnquiryForm({ failOnce }: { failOnce: { current: boolean } }) {
               <ErrorText id="reach-phone-error">{errors.phone && t.errors[errors.phone]}</ErrorText>
             </div>
             <div className="grid gap-5 sm:grid-cols-2">
-              <Select id="language" label={<>{t.language}<Opt /></>} value={e.language} onChange={(v) => patch({ language: v as Enquiry['language'] })} options={[['', t.none], ...LANGS.map((l) => [l, t.languages[l]] as [string, string])]} />
+              <Select id="language" label={<>{t.language}<Opt /></>} value={e.language} onChange={(v) => patch({ language: v as Enquiry['language'] })} options={[['', t.none], ...SITE.languages.map((l) => [l, t.languages[l]] as [string, string])]} />
               {input('organisation', { autoComplete: 'organization' })}
             </div>
           </div>
@@ -360,7 +319,7 @@ function Success() {
         <p><span className="block text-sm text-champagne">{s.reference}</span><bdi dir="ltr" className="font-serif text-2xl sm:text-3xl">{sent!.reference}</bdi></p>
         <p className="font-semibold">{s.confirm}</p>
       </div>
-      <p className="mt-3 text-sm text-muted">{s.demo}</p>
+      <p className="mt-3 text-sm text-muted">{s.demo} <Link to={`/admin/enquiries/${sent!.reference}`} className="link">{s.demoAdmin}</Link></p>
       {phone && !data.email.trim() && <div className="mt-8 border-s-2 border-champagne ps-5"><p>{s.phoneOnly}</p><DirectContact /></div>}
       <h2 className="h2 mb-6 mt-14">{c.contact.summary}</h2>
       <div className="grid gap-x-12 border-t border-line sm:grid-cols-2"><Rows rows={stay} /><Rows rows={reach} /></div>

@@ -71,6 +71,7 @@ const fr: Dict = {
     spaceTitle: 'Trouvez l’espace qui vous convient',
     apartments: { title: 'Appartements avec services', text: 'Du studio pour une personne au trois chambres pour toute la famille, choisissez l’espace qu’il vous faut. Dites-nous si un ascenseur, des lits séparés ou une cuisine complète est indispensable.', cta: 'Voir les appartements' },
     hotels: { title: 'Hôtels et suites', text: 'Restez près de vos réunions ou réservez les chambres d’une délégation. BHS gère les heures d’arrivée, la répartition des chambres et la facturation de votre groupe.', cta: 'Voir les hôtels et suites' },
+    featuredTitle: 'Une sélection d’hébergements', featuredCta: 'Voir tous les hébergements',
     howTitle: 'Comment réserver avec BHS', howLead: 'Un seul interlocuteur, du premier devis à la facture finale.',
     steps: [
       { title: 'Parlez-nous de votre séjour', text: 'Indiquez vos dates et le nombre de voyageurs. Un départ estimé suffit pour commencer.' },
@@ -157,6 +158,7 @@ const fr: Dict = {
     founderTitle: 'Rencontrez Fouad El Mheddeb', founderRole: 'Fondateur, BHS Hospitality', founderText: 'Avant votre voyage, BHS pose des questions concrètes.',
     founderQuestions: ['Chacun peut-il rejoindre sa chambre sans escalier ?', 'La réception sait-elle qui paie ?', 'Où retirerez-vous vos clés si vous arrivez après minuit ?'],
     founderPending: 'Portrait et biographie en attente de validation par BHS.',
+    faqCategories: { booking: 'Réservation', arrival: 'Paiement et arrivée', stay: 'Pendant votre séjour', other: 'Autres questions' },
     faqTitle: 'Questions fréquentes',
     faq: [
       { q: 'Puis-je réserver directement auprès de BHS ?', a: 'Oui. Choisissez votre hébergement et envoyez-nous vos dates. Vous recevez votre offre et votre confirmation directement de BHS. Les changements et prolongations se font aussi avec nous.' },
@@ -186,7 +188,7 @@ const fr: Dict = {
     },
     failTitle: 'Votre demande n’a pas pu être envoyée', failText: 'Vos réponses sont conservées. Réessayez ou contactez directement BHS :', retry: 'Réessayer',
     success: {
-      title: 'Merci. BHS a bien reçu votre demande.', text: 'Notre équipe va étudier vos besoins et préparer votre offre d’hébergement personnalisée.', confirm: 'Votre réservation n’est confirmée qu’à réception de la confirmation écrite de BHS.', reference: 'Votre référence', demo: 'Démonstration uniquement : cette demande n’a pas été envoyée à BHS.',
+      title: 'Merci. BHS a bien reçu votre demande.', text: 'Notre équipe va étudier vos besoins et préparer votre offre d’hébergement personnalisée.', confirm: 'Votre réservation n’est confirmée qu’à réception de la confirmation écrite de BHS.', reference: 'Votre référence', demoAdmin: 'La voir dans la page d’administration de démonstration', demo: 'Démonstration uniquement : cette demande n’a pas été envoyée à BHS.',
       phoneOnly: 'Vous avez indiqué uniquement un numéro de téléphone. Pour une réponse rapide, vous pouvez aussi nous contacter directement.', nextTitle: 'Et ensuite', next: ['BHS étudie vos besoins.', 'Vous recevez une offre avec les options disponibles et le prix total.', 'Vous confirmez, et BHS envoie votre confirmation écrite.'], again: 'Envoyer une autre demande', browse: 'Continuer la visite',
     },
     directTitle: 'Vous préférez nous parler ?', directText: 'Pour une nouvelle demande d’hébergement', guestTitle: 'Vous séjournez déjà chez nous ?', guestText: 'N’utilisez pas ce formulaire. Écrivez-nous avec votre référence de réservation.',
@@ -195,12 +197,12 @@ const fr: Dict = {
   legal: {
     pending: 'Texte en attente de validation juridique par BHS',
     privacy: { title: 'Politique de confidentialité', body: [
-      { h: 'Dans cette démonstration', p: 'Rien de ce que vous saisissez n’est transmis à BHS ni à un serveur. Votre demande est conservée uniquement dans cet onglet et disparaît à sa fermeture.' },
+      { h: 'Dans cette démonstration', p: 'Rien de ce que vous saisissez n’est transmis à BHS ni à un serveur. Votre demande reste dans ce navigateur. Une fois envoyée, elle apparaît aussi dans la page d’administration de démonstration, où vous pouvez la supprimer.' },
       { h: 'Informations demandées par le formulaire final', p: 'Votre nom, un e-mail ou un numéro de téléphone, vos dates et vos préférences d’hébergement. BHS ne demandera ni information médicale, ni données de passeport, ni numéro de carte de paiement sur ce site.' },
       { h: 'À compléter par BHS', p: 'Responsable du traitement, destinataires, durées de conservation, vos droits et adresse de contact pour la confidentialité.' },
     ] },
     cookies: { title: 'Politique de cookies', body: [
-      { h: 'Dans cette démonstration', p: 'Ce site n’utilise aucun cookie publicitaire ou statistique. Il conserve votre langue dans ce navigateur et votre demande en cours dans cet onglet.' },
+      { h: 'Dans cette démonstration', p: 'Ce site n’utilise aucun cookie publicitaire ou statistique. Il conserve votre langue dans ce navigateur votre demande en cours dans cet onglet, et les demandes envoyées dans la page d’administration de démonstration.' },
       { h: 'À compléter par BHS', p: 'Si une mesure d’audience est ajoutée, les outils utilisés, leur finalité et vos choix seront décrits ici.' },
     ] },
     notice: { title: 'Mentions légales', body: [

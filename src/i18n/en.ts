@@ -70,6 +70,7 @@ const en = {
     spaceTitle: 'Find the right space', 
     apartments: { title: 'Serviced apartments', text: 'From a studio for one to a three-bedroom apartment for the whole family, choose the space you need. Tell us if a lift, separate beds or a full kitchen is essential.', cta: 'Explore serviced apartments' },
     hotels: { title: 'Hotels & suites', text: 'Stay close to your meetings or reserve rooms for a delegation. BHS manages individual arrival times, room allocations and billing for your group.', cta: 'Explore hotels & suites' },
+    featuredTitle: 'Selected accommodation', featuredCta: 'See all accommodation',
     howTitle: 'How to book with BHS', howLead: 'One point of contact, from your first quote to your final invoice.',
     steps: [
       { title: 'Tell us about your stay', text: 'Enter your dates and number of guests. An estimated departure is enough to start.' },
@@ -156,6 +157,7 @@ const en = {
     founderTitle: 'Meet Fouad El Mheddeb', founderRole: 'Founder, BHS Hospitality', founderText: 'The questions BHS asks before you travel are practical ones.',
     founderQuestions: ['Can everyone reach their bedroom without using stairs?', 'Does reception know who is paying?', 'Where will you collect your keys if you arrive after midnight?'],
     founderPending: 'Portrait and biography pending approval by BHS.',
+    faqCategories: { booking: 'Booking', arrival: 'Payment and arrival', stay: 'During your stay', other: 'Other questions' },
     faqTitle: 'Frequently asked questions',
     faq: [
       { q: 'Can I book directly with BHS?', a: 'Yes. Choose your accommodation and send us your dates. You receive your offer and booking confirmation directly from BHS. You can also arrange changes and extensions with us.' },
@@ -185,7 +187,7 @@ const en = {
     },
     failTitle: 'Your request could not be sent', failText: 'Your answers are still here. Try again, or contact BHS directly:', retry: 'Try again',
     success: {
-      title: 'Thank you. BHS has received your request.', text: 'Our team will review your requirements and prepare your personalised accommodation offer.', confirm: 'Your reservation is confirmed only once you receive written confirmation from BHS.', reference: 'Your reference', demo: 'Demonstration only: this request was not sent to BHS.',
+      title: 'Thank you. BHS has received your request.', text: 'Our team will review your requirements and prepare your personalised accommodation offer.', confirm: 'Your reservation is confirmed only once you receive written confirmation from BHS.', reference: 'Your reference', demoAdmin: 'See it in the demo admin page', demo: 'Demonstration only: this request was not sent to BHS.',
       phoneOnly: 'You gave us a phone number only. If you need an answer quickly, you can also contact us directly.', nextTitle: 'What happens next', next: ['BHS reviews your requirements.', 'You receive an offer with the available options and the total price.', 'You confirm, and BHS sends your written booking confirmation.'], again: 'Send another request', browse: 'Continue browsing',
     },
     directTitle: 'Prefer to talk to us?', directText: 'For a new accommodation enquiry', guestTitle: 'Already staying with us?', guestText: 'Do not use this form. Message us with your booking reference.',
@@ -194,12 +196,12 @@ const en = {
   legal: {
     pending: 'Text pending legal validation by BHS',
     privacy: { title: 'Privacy Policy', body: [
-      { h: 'In this demonstration', p: 'Nothing you type is sent to BHS or to any server. Your request is stored only in this browser tab and disappears when you close it.' },
+      { h: 'In this demonstration', p: 'Nothing you type is sent to BHS or to any server. Your request stays in this browser. Once sent, it also appears in the demo admin page, where you can delete it.' },
       { h: 'Information the final form will ask for', p: 'Your name, an email address or phone number, your dates and your accommodation preferences. BHS will not ask for medical information, passport details or payment card numbers through this website.' },
       { h: 'To be completed by BHS', p: 'Data controller, recipients, retention periods, your rights and the contact address for privacy requests.' },
     ] },
     cookies: { title: 'Cookie Policy', body: [
-      { h: 'In this demonstration', p: 'This website uses no advertising or analytics cookies. It stores your language in this browser, and your current request in this tab.' },
+      { h: 'In this demonstration', p: 'This website uses no advertising or analytics cookies. It stores your language in this browser, your current request in this tab, and the requests you send in the demo admin page.' },
       { h: 'To be completed by BHS', p: 'If audience measurement is added later, the tools used, their purpose and your choices will be described here.' },
     ] },
     notice: { title: 'Legal Notice', body: [

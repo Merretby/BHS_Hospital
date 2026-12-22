@@ -67,4 +67,7 @@ html[lang='ar'] {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
 
+/* Icons that point somewhere follow the reading direction */
+html[dir='rtl'] [data-admin] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-panel-left-close, .lucide-panel-left-open, .lucide-external-link) { transform: scaleX(-1); }
+
 dialog::backdrop { background: rgb(11 34 54 / 0.72); }

@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { ChevronLeft, ChevronRight, X } from 'lucide-react'
 import { fill, useI18n } from '../i18n'
-import { isOfficial, type Photo } from '../types'
+import { isOfficial, photoSrc } from '../data/media'
+import type { Photo } from '../types'
 
 /** Full-screen gallery in a native <dialog>: arrows, swipe, thumbnails, Escape. Returns the opener and the element to render. */
 export function useLightbox(photos: Photo[]): { open: (id: string) => void; lightbox: ReactNode } {
@@ -28,8 +29,8 @@ export function useLightbox(photos: Photo[]): { open: (id: string) => void; ligh
     setIndex(Math.max(0, photos.findIndex((p) => p.id === id)))
     dialog.current?.showModal()
   }
-  const p = photos[index]
-  const caption = [p.category && d.categories[p.category].name, room(p.room)].filter(Boolean).join(', ')
+  const p = photos[index] ?? photos[0]
+  const caption = [p.category && d.categories[p.category]?.name, room(p.room)].filter(Boolean).join(', ')
   const official = isOfficial(p.id)
   const nav = 'grid size-12 shrink-0 place-items-center rounded-lg border border-ivory/40 bg-navy-deep/60 text-ivory transition-colors hover:bg-ivory hover:text-navy'
   const lightbox = (
@@ -46,7 +47,7 @@ export function useLightbox(photos: Photo[]): { open: (id: string) => void; ligh
             if (Math.abs(dx) > 48) visual(dx < 0 ? 1 : -1)
           }}
         >
-          <img src={`/images/${p.id}-1600.webp`} loading="lazy" alt={caption} className="absolute inset-0 size-full object-contain" />
+          <img src={photoSrc(p.id, 1600)} loading="lazy" alt={caption} className="absolute inset-0 size-full object-contain" />
           {photos.length > 1 && (
             <div className="pointer-events-none absolute inset-0 flex items-center justify-between *:pointer-events-auto">
               <button type="button" className={nav} onClick={() => move(-1)} aria-label={c.common.previous}><ChevronLeft className="rtl:-scale-x-100" /></button>
@@ -58,7 +59,7 @@ export function useLightbox(photos: Photo[]): { open: (id: string) => void; ligh
           <div ref={strip} className="flex gap-2 overflow-x-auto pb-1 max-sm:hidden">
             {photos.map((x, i) => (
               <button key={x.id} type="button" onClick={() => setIndex(i)} aria-current={i === index ? 'true' : undefined} aria-label={fill(c.property.photoOf, { n: i + 1, total: photos.length })} className={`h-14 w-20 shrink-0 overflow-hidden rounded border-2 ${i === index ? 'border-champagne' : 'border-transparent opacity-60 hover:opacity-100'}`}>
-                <img src={`/images/${x.id}-800.webp`} loading="lazy" alt="" className="size-full object-cover" />
+                <img src={photoSrc(x.id)} loading="lazy" alt="" className="size-full object-cover" />
               </button>
             ))}
           </div>

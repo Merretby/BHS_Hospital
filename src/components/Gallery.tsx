@@ -1,6 +1,7 @@
 import { Images } from 'lucide-react'
 import { fill, useI18n } from '../i18n'
-import { isOfficial, type Photo } from '../types'
+import { isOfficial, isThonPhoto } from '../data/media'
+import type { Photo } from '../types'
 import { Img } from './ui'
 
 /** Swipeable strip on phones, mosaic on larger screens. Opening is handled by the page's lightbox. */
@@ -20,7 +21,7 @@ export function Gallery({ photos, name, onOpen }: { photos: Photo[]; name: strin
         </div>
         {photos.length > 1 && <button type="button" onClick={() => onOpen(photos[0].id)} className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-paper px-4 text-sm font-semibold text-navy shadow-card transition-colors hover:border-navy max-md:mt-3 md:absolute md:end-4 md:top-4"><Images className="size-4" strokeWidth={1.75} aria-hidden />{fill(d.viewAll, { n: photos.length })}</button>}
       </div>
-      <p className="mt-3 text-sm text-muted">{photos.every((p) => isOfficial(p.id)) ? d.credit : c.common.representativeNote}</p>
+      {(photos.every((p) => isThonPhoto(p.id)) || !photos.every((p) => isOfficial(p.id))) && <p className="mt-3 text-sm text-muted">{photos.every((p) => isThonPhoto(p.id)) ? d.credit : c.common.representativeNote}</p>}
     </section>
   )
 }

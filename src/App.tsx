@@ -4,6 +4,7 @@ import { I18nProvider, isLang, savedLang } from './i18n'
 import { EnquiryProvider } from './context/EnquiryContext'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
+import { isPreview } from './cms/store'
 import Home from './pages/Home'
 
 const Accommodation = lazy(() => import('./pages/Accommodation'))
@@ -13,6 +14,9 @@ const Services = lazy(() => import('./pages/Services'))
 const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Legal = lazy(() => import('./pages/Legal'))
+/** Shown only inside the admin's preview, in the language of the admin (see admin/i18n.ts) */
+const RIBBON: Record<string, string> = { en: 'Draft preview. Visitors do not see this version.', fr: 'Aperçu du brouillon. Les visiteurs ne voient pas cette version.', ar: 'معاينة المسودة. لا يرى الزوار هذه النسخة.' }
+const AdminApp = lazy(() => import('./admin/AdminApp'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 /** New page: go to the top. Language change or in-page filter: stay where you are. */
@@ -38,6 +42,7 @@ function Shell() {
   return (
     <I18nProvider lang={lang}>
       <div className="flex min-h-dvh flex-col">
+        {isPreview() && <p className="bg-champagne px-4 py-1.5 text-center text-sm font-semibold text-navy" dir="auto">{RIBBON[localStorage.getItem('bhs.admin-lang') ?? ''] ?? RIBBON.en}</p>}
         <Header />
         <main id="main" tabIndex={-1} className="flex-1 outline-none"><Suspense fallback={<div className="min-h-[80vh]" />}><Outlet /></Suspense></main>
         <Footer />
@@ -52,6 +57,9 @@ export default function App() {
       <EnquiryProvider>
         <Routes>
           <Route path="/" element={<Navigate to={`/${savedLang()}`} replace />} />
+          {/* The team area: its own frame, loaded only when opened */}
+          <Route path="/admin/*" element={<Suspense fallback={<div className="min-h-dvh" />}><AdminApp /></Suspense>} />
+          <Route path="/:lang/admin" element={<Navigate to="/admin" replace />} />
           <Route path="/:lang" element={<Shell />}>
             <Route index element={<Home />} />
             <Route path="accommodation" element={<Accommodation />} />

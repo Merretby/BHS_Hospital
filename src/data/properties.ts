@@ -8,7 +8,7 @@ import type { Property } from '../types'
  *    Those with an entry in details.ts have verified facts, official photos and a full page.
  * Photos outside a property folder are representative stock photography.
  */
-export const PROPERTIES: Property[] = [
+export const BASE_PROPERTIES: Property[] = [
   {
     slug: 'thon-residence-florence', kind: 'apartment', name: 'Thon Residence Florence', area: 'louise', 
     guests: 6, bedroomOptions: [0, 1, 2, 3], kitchen: true, lift: true, parking: true, wifi: true,
@@ -64,7 +64,11 @@ export const PROPERTIES: Property[] = [
   { slug: 'stanhope-hotel-brussels', kind: 'hotel', name: 'Stanhope Hotel Brussels', area: 'european-quarter', photos: [{ id: 'hotel-classic', room: 'hotelRoom' }] },
   { slug: 'thon-hotel-brussels-city-centre', kind: 'hotel', name: 'Thon Hotel Brussels City Centre', area: 'city-centre', photos: [{ id: 'hotel-modern', room: 'hotelRoom' }] },
   { slug: 'thon-hotel-eu', kind: 'hotel', name: 'Thon Hotel EU', area: 'european-quarter', photos: [{ id: 'hotel-salon', room: 'lounge' }] },
-  { slug: 'steigenberger', kind: 'hotel', name: 'Steigenberger', area: 'louise', photos: [{ id: 'hotel-suite', room: 'hotelRoom' }] },
+  { slug: 'steigenberger', kind: 'hotel', name: 'Steigenberger Icon Wiltcher’s', area: 'louise', photos: [{ id: 'hotel-suite', room: 'hotelRoom' }] },
 ]
+
+/** What the public site shows. Replaced by cms/store.ts with the published version. */
+export let PROPERTIES: Property[] = BASE_PROPERTIES
+export const setProperties = (list: Property[]) => { PROPERTIES = list }
 
 export const findProperty = (slug?: string | null) => PROPERTIES.find((p) => p.slug === slug)

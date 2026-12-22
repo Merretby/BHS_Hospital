@@ -1,5 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { EMPTY_ENQUIRY, makeReference, type Enquiry } from '../utils/enquiry'
+import { addRequest } from '../utils/requests'
 import { cleanDate } from '../utils/dates'
 
 interface State {
@@ -10,7 +11,7 @@ interface State {
 const KEY = 'bhs.enquiry'
 const INITIAL: State = { step: 1, draft: EMPTY_ENQUIRY, sent: null }
 
-/** sessionStorage only: the request survives reloads and language changes but not the tab. */
+/** The draft uses sessionStorage only: it survives reloads and language changes but not the tab. */
 function load(): State {
   try {
     const raw = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as State | null
@@ -34,7 +35,9 @@ const Ctx = createContext<Value | null>(null)
 
 export function EnquiryProvider({ children }: { children: ReactNode }) {
   const [state, setState] = useState<State>(load)
+  const latest = useRef(state)
   useEffect(() => {
+    latest.current = state
     try {
       sessionStorage.setItem(KEY, JSON.stringify(state))
     } catch {
@@ -44,7 +47,12 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
   const update = useCallback<Value['update']>((patch) => setState((s) => ({ ...s, draft: typeof patch === 'function' ? patch(s.draft) : { ...s.draft, ...patch } })), [])
   const goTo = useCallback((step: 1 | 2) => setState((s) => ({ ...s, step })), [])
   // Clearing the draft on success means going back can never submit the same request twice
-  const complete = useCallback(() => setState((s) => (s.sent ? s : { step: 1, draft: EMPTY_ENQUIRY, sent: { reference: makeReference(), data: s.draft } })), [])
+  const complete = useCallback(() => {
+    if (latest.current.sent) return
+    const sent = { reference: makeReference(), data: latest.current.draft }
+    addRequest(sent.reference, sent.data)
+    setState({ step: 1, draft: EMPTY_ENQUIRY, sent })
+  }, [])
   const restart = useCallback(() => setState(INITIAL), [])
   const value = useMemo(() => ({ ...state, update, goTo, complete, restart }), [state, update, goTo, complete, restart])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>

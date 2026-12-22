@@ -3,7 +3,9 @@ import { Link, NavLink, useLocation } from 'react-router-dom'
 import { ArrowRight, ChevronDown, Globe, Menu, Phone, Search, X } from 'lucide-react'
 import { SITE, telHref } from '../config/site'
 import { useClickOutside } from '../hooks/useClickOutside'
-import { LANGS, LANG_NAMES, useI18n } from '../i18n'
+import { photoSrc } from '../data/media'
+import { findProperty } from '../data/properties'
+import { LANG_NAMES, useI18n } from '../i18n'
 import { btn, ButtonLink, Img, L, WhatsAppIcon, WhatsAppLink } from './ui'
 
 export const NAV = [
@@ -14,7 +16,7 @@ export const NAV = [
 export function Logo({ light }: { light?: boolean }) {
   return (
     <L to="/" className="flex shrink-0 items-center gap-3" dir="ltr" aria-label="BHS Hospitality">
-      <img src="/brand/bhs-logo.png" alt="" width={285} height={119} className={`h-10 w-auto sm:h-[3.25rem] ${light ? 'brightness-0 invert' : ''}`} />
+      <img src={SITE.logo ? photoSrc(SITE.logo) : '/brand/bhs-logo.png'} alt="" width={SITE.logo ? undefined : 285} height={SITE.logo ? undefined : 119} className={`h-10 w-auto sm:h-[3.25rem] ${light && !SITE.logo ? 'brightness-0 invert' : ''}`} />
       <span className={`border-s ps-3 text-base ${light ? 'border-ivory/40 text-ivory' : 'hidden border-champagne text-navy min-[400px]:block'}`}>Hospitality</span>
     </L>
   )
@@ -29,6 +31,8 @@ export function LanguageSelector({ up, className = '' }: { up?: boolean; classNa
   const { pathname, search, hash } = useLocation()
   const rest = pathname.replace(/^\/[^/]+/, '')
   useClickOutside(box, useCallback(() => setOpen(false), []), open)
+  // One published language: nothing to choose
+  if (SITE.languages.length < 2) return null
   return (
     <div
       ref={box} className={`relative text-sm ${className}`} onBlur={(e) => e.relatedTarget && !box.current?.contains(e.relatedTarget) && setOpen(false)}
@@ -44,7 +48,7 @@ export function LanguageSelector({ up, className = '' }: { up?: boolean; classNa
       </button>
       {open && (
         <ul className={`absolute z-50 min-w-52 animate-[drop_.18s_ease-out] overflow-hidden rounded-lg border border-line bg-paper py-1 text-navy shadow-panel ${up ? 'bottom-full mb-1 start-0' : 'end-0 top-full mt-1'}`}>
-          {LANGS.filter((l) => l !== lang).map((l) => (
+          {SITE.languages.filter((l) => l !== lang).map((l) => (
             <li key={l}>
               <Link to={`/${l}${rest}${search}${hash}`} replace preventScrollReset state={{ keepScroll: true }} hrefLang={l} onClick={() => setOpen(false)} className="flex min-h-11 items-center justify-between gap-6 px-4 hover:bg-champagne-soft">
                 <bdi lang={l} className="text-base font-semibold">{LANG_NAMES[l]}</bdi><span className="text-muted">{c.contact.languages[l]}</span>
@@ -61,7 +65,8 @@ const row = 'flex min-h-11 items-center justify-between gap-6 border-b border-li
 
 /** Accommodation panel: hover or keyboard on desktop. The link itself always works. */
 function AccommodationMenu({ active, href }: { active: boolean; href: (to: string) => string }) {
-  const { c, n } = useI18n()
+  const { c, n, x, nameOf } = useI18n()
+  const promoted = findProperty(x.featured[0]) ?? findProperty('thon-residence-florence')
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   const timer = useRef(0)
@@ -90,10 +95,10 @@ function AccommodationMenu({ active, href }: { active: boolean; href: (to: strin
               <p className="font-serif text-xl text-navy">{c.acc.tabs.hotel}</p>
               <ul className="mt-3">{(['louise', 'european-quarter', 'city-centre'] as const).map((a) => <li key={a}><L to={`/accommodation?kind=hotel&area=${a}`} className={row}>{c.areas[a].name}<ArrowRight className="size-4 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden /></L></li>)}<li><L to="/accommodation?kind=hotel" className={row}>{c.acc.areaAny}<ArrowRight className="size-4 rtl:-scale-x-100" strokeWidth={1.5} aria-hidden /></L></li></ul>
             </div>
-            <L to="/accommodation/thon-residence-florence" className="group relative block min-h-56 overflow-hidden rounded-lg">
-              <Img id="florence/two-dining" alt="" sizes="440px" className="absolute inset-0 size-full" />
-              <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-navy/85 px-4 py-3 text-ivory"><span className="font-serif text-lg">Thon Residence Florence</span><ArrowRight className="size-4 shrink-0 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden /></span>
-            </L>
+            {promoted && <L to={`/accommodation/${promoted.slug}`} className="group relative block min-h-56 overflow-hidden rounded-lg">
+              <Img id={promoted.photos[0].id} alt="" sizes="440px" className="absolute inset-0 size-full" />
+              <span className="absolute inset-x-0 bottom-0 flex items-center justify-between gap-3 bg-navy/85 px-4 py-3 text-ivory"><span className="font-serif text-lg">{nameOf(promoted)}</span><ArrowRight className="size-4 shrink-0 rtl:-scale-x-100" strokeWidth={1.75} aria-hidden /></span>
+            </L>}
           </div>
         </div>
       )}

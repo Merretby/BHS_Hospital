@@ -26,6 +26,7 @@ Every page exists in `/fr` (default), `/en` and `/ar` (right-to-left).
 | `/en/who-we-serve`, `/en/our-services`, `/en/about-us` | Content pages, FAQ |
 | `/en/contact` | Two-step enquiry form |
 | `/en/privacy-policy`, `/en/cookie-policy`, `/en/legal-notice` | Legal placeholders |
+| `/admin` | Admin dashboard and CMS demo, in English, French and Arabic. Demo accounts are shown on its sign-in page |
 
 To see the form's error state, open `/en/contact?simulate=failure`: the first submission fails, the answers are kept and a retry works.
 
@@ -33,14 +34,21 @@ To see the form's error state, open `/en/contact?simulate=failure`: the first su
 
 ```
 src/
-  config/site.ts      Phone, WhatsApp, email: edit here only
-  data/properties.ts  Property data. A missing fact is shown as pending, never guessed
+  admin/              Admin interface, loaded only when `/admin` is opened
+  admin/texts.fr.ts   French admin interface, by English text. `texts.ar.ts` for Arabic
+  cms/model.ts        Shape of all editable content, roles and permissions
+  cms/store.ts        Drafts and published versions (localStorage), and how they reach the public pages
+  cms/seeds.ts        Starting content, built from the files below
+  cms/demo.ts         Demo accounts, sample activity and invented page views
+  config/site.ts      Starting contact details
+  data/properties.ts  Starting property data. A missing fact is shown as pending, never guessed
   data/details.ts     Full property pages: categories, photos, services, arrival
   data/countries.ts   Dialling codes of all countries, with flags in public/flags (MIT licence)
   i18n/details/       Texts of the full property pages, in three languages
   i18n/               en.ts (reference), fr.ts, ar.ts. A missing translation fails the build
   utils/criteria.ts   Search criteria, URL format, filtering
   utils/enquiry.ts    Enquiry data, prefill, validation
+  utils/requests.ts   Demo requests: samples, plus those sent from this browser (localStorage)
   context/            Enquiry draft, kept in this browser tab only
   components/property/  Sections of the full property page
   components/         Header, Footer, SearchPanel, PropertyCard, Gallery, Faq, ...
@@ -50,14 +58,20 @@ docs/IMAGE-SOURCES.md Origin and permission of the photos
 docs/BRAND.md         Logo, colours, typefaces
 ```
 
-## Give another property a full page
+## How the admin works
 
-1. Confirm in writing that its photos may be used. Add them to `public/images/<folder>/` and to `docs/IMAGE-SOURCES.md`.
-2. Add an entry to `DETAILS` in `src/data/details.ts`. Leave out any fact that is not confirmed: the page then shows it as pending.
-3. Add its texts to `src/i18n/details/en.ts`, `fr.ts` and `ar.ts`.
+- **Draft, preview, publish.** Editors save drafts. The preview shows the real website with drafts, on desktop or mobile and in each language. Visitors see only published versions.
+- **Effective at once, without a draft:** activate or deactivate, delete, and image names, descriptions and credits.
+- **Same content.** The public pages read the published version of what the admin edits. An empty translation falls back to French, or to the original text.
+- **Storage.** Everything stays in this browser. Another browser or computer shows the starting content. Uploaded images are reduced in size, and only a few dozen fit.
+- **Language of the admin.** The globe button changes the interface, not the website. English is written in the components; a text without translation shows in English. The activity log is stored in English and translated on screen.
+- **Reset.** Settings, then "Reset the demonstration", restores the starting state.
 
-The page, the category choice and the enquiry form then work without other changes. Properties without an entry keep the simple page.
+To give a property a full page: add at least one category to it in the admin. To change the starting content for everyone, edit `src/data/` and `src/i18n/`. Confirm in writing that new photos may be used, and log them in `docs/IMAGE-SOURCES.md`.
+The admin does not let anyone publish the supplied Thon photos for another property.
 
 ## Before launch
+
+**The `/admin` sign-in and roles are a simulation and protect nothing.** They run in the browser, and the demo password is in the code. Before launch, the admin needs a server that stores the content, real accounts, permission checks on every request, and privacy rules for guest data.
 
 Remove the `noindex` tag in `index.html`, connect the form (in `src/pages/Contact.tsx`, the timer stands in for the network call), and work through `docs/VALIDATION.md`.

@@ -8,6 +8,11 @@
 - [ ] Fouad El Mheddeb: portrait, biography, spelling in Arabic. The PDF's biography and quotation are not published.
 - [ ] Phone, WhatsApp and email (test them). Office address and opening hours are not in the PDFs and are not shown.
 - [ ] Which services are included, optional or subject to confirmation.
+- [ ] How BHS wants to receive requests: by email, in the admin, or both. Statuses in the demo: New, Under review, Quote sent, Confirmed, Cancelled.
+- [ ] Admin: who gets an account, with which role.
+- [ ] French and Arabic texts of the admin interface (`src/admin/texts.fr.ts`, `texts.ar.ts`), reviewed by a native speaker.
+- [ ] Company statistics (only "250+" is shown), social media addresses and any promotional block.
+- [ ] Steigenberger Icon Wiltcher’s: exact name, and agreement to show it.
 - [ ] Legal notice, privacy and cookie texts.
 - [ ] French and Arabic translations, reviewed by a native speaker.
 - [ ] Permission to use photos of any establishment other than the two Thon properties.

@@ -13,14 +13,14 @@ const EXTRA = [
 const MARK: Record<Status, string> = { included: 'bg-navy border-navy', optional: 'bg-champagne border-champagne', confirm: 'bg-transparent border-gold' }
 
 export default function Services() {
-  const { c } = useI18n()
+  const { c, img } = useI18n()
   const s = c.services
   const Mark = ({ k }: { k: Status }) => <span className={`inline-block size-3 shrink-0 rounded-full border-2 ${MARK[k]}`} aria-hidden />
   const Statuses = ({ list }: { list: readonly Status[] }) => <ul className="flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold text-navy">{list.map((k) => <li key={k} className="flex items-center gap-2"><Mark k={k} />{s.legend[k]}</li>)}</ul>
   return (
     <>
       <Seo {...c.meta.services} />
-      <PageHead title={s.title} lead={s.lead} photo="hotel-salon" />
+      <PageHead title={s.title} lead={s.lead} photo={img('services.header', 'hotel-salon')} />
       <div className="wrap py-12 sm:py-16">
         <dl className="card grid px-6 md:grid-cols-3">
           {(['included', 'optional', 'confirm'] as const).map((k) => <div key={k} className="border-line py-5 max-md:not-first:border-t md:not-first:border-s md:not-first:ps-6 md:pe-6"><dt className="flex items-center gap-2.5 font-semibold text-navy"><Mark k={k} />{s.legend[k]}</dt><dd className="mt-1 text-[0.95rem]">{s.legendText[k]}</dd></div>)}
@@ -43,7 +43,7 @@ export default function Services() {
         <div className="mt-10 grid gap-10 lg:grid-cols-3 lg:gap-8">
           {EXTRA.map(({ id, photo, status }) => (
             <article key={id}>
-              <Img id={photo} alt="" sizes="(min-width: 1024px) 380px, 100vw" className="aspect-[16/10] w-full rounded-2xl" />
+              <Img id={img(`services.${id}`, photo)} alt="" sizes="(min-width: 1024px) 380px, 100vw" className="aspect-[16/10] w-full rounded-2xl" />
               <h3 className="h3 mb-2 mt-5">{s.items[id].title}</h3>
               <Statuses list={status} />
               <p className="mt-3">{s.items[id].text}</p>

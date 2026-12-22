@@ -1,28 +1,24 @@
-import { createContext, useContext, useEffect, useMemo, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import type { AreaId, Lang, Property, Room } from '../types'
-import dEn, { type DetailDict } from './details/en'
-import dFr from './details/fr'
-import dAr from './details/ar'
-import en, { type CountName, type Dict } from './en'
-import fr from './fr'
-import ar from './ar'
+import { SITE } from '../config/site'
+import { isPreview } from '../cms/store'
+import { contentVersion, subscribeContent } from '../cms/signal'
+import { LANGS, LIVE } from './dicts'
+import type { CountName } from './en'
 import { fromISO } from '../utils/dates'
 
-export const LANGS: Lang[] = ['en', 'fr', 'ar']
+export { LANGS }
 export const LANG_NAMES: Record<Lang, string> = { en: 'English', fr: 'Français', ar: 'العربية' }
-export const DEFAULT_LANG: Lang = 'fr'
 const LANG_KEY = 'bhs.lang'
-const DICTS: Record<Lang, Dict> = { en, fr, ar }
-const DETAIL_DICTS: Record<Lang, DetailDict> = { en: dEn, fr: dFr, ar: dAr }
-const LOCALES: Record<Lang, string> = { en: 'en-GB', fr: 'fr-BE', ar: 'ar-u-nu-latn' }
+export const LOCALES: Record<Lang, string> = { en: 'en-GB', fr: 'fr-BE', ar: 'ar-u-nu-latn' }
 
-export const isLang = (v?: string): v is Lang => (LANGS as string[]).includes(v ?? '')
+export const isLang = (v?: string): v is Lang => (SITE.languages as string[]).includes(v ?? '')
 export function savedLang(): Lang {
   try {
     const v = localStorage.getItem(LANG_KEY) ?? undefined
-    return isLang(v) ? v : DEFAULT_LANG
+    return isLang(v) ? v : SITE.defaultLang
   } catch {
-    return DEFAULT_LANG
+    return SITE.defaultLang
   }
 }
 
@@ -30,7 +26,7 @@ export function savedLang(): Lang {
 export const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m))
 
 function build(lang: Lang) {
-  const c = DICTS[lang]
+  const { c, d, x } = LIVE[lang]
   const locale = LOCALES[lang]
   const plural = new Intl.PluralRules(locale)
   const formats = {
@@ -45,7 +41,11 @@ function build(lang: Lang) {
     dir: (lang === 'ar' ? 'rtl' : 'ltr') as 'rtl' | 'ltr',
     c,
     /** Texts of the full property pages */
-    d: DETAIL_DICTS[lang],
+    d,
+    /** Content that only exists in the admin: promo blocks, statistics, chosen images */
+    x,
+    /** The image chosen in the admin, or the original one */
+    img: (key: string, original: string) => x.images[key] || original,
     n: (key: CountName, n: number) => {
       const forms = c.count[key]
       const cat = n === 0 && forms.zero ? 'zero' : plural.select(n)
@@ -55,7 +55,7 @@ function build(lang: Lang) {
     month: (d: Date) => month.format(d),
     // 2024-01-01 was a Monday
     weekdays: Array.from({ length: 7 }, (_, i) => weekday.format(new Date(2024, 0, 1 + i))),
-    room: (r: Room) => (r in c.rooms ? c.rooms[r as keyof typeof c.rooms] : DETAIL_DICTS[lang].rooms[r as keyof DetailDict['rooms']]),
+    room: (r: Room) => (r in c.rooms ? c.rooms[r as keyof typeof c.rooms] : d.rooms[r as keyof typeof d.rooms]),
     area: (id: AreaId) => c.areas[id].name,
     /** Named establishments keep their name in every language; sample listings are described. */
     nameOf: (p: Property) => {
@@ -69,17 +69,21 @@ export type I18n = ReturnType<typeof build>
 
 const Ctx = createContext<I18n | null>(null)
 
-export function I18nProvider({ lang, children }: { lang: Lang; children: ReactNode }) {
-  const value = useMemo(() => build(lang), [lang])
+/** `fixed`: used by the admin, whose interface language is not the visitor's choice. */
+export function I18nProvider({ lang, fixed, children }: { lang: Lang; fixed?: boolean; children: ReactNode }) {
+  const version = useSyncExternalStore(subscribeContent, contentVersion)
+  const value = useMemo(() => ({ ...build(lang), version }), [lang, version])
   useEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = value.dir
+    // A preview in the admin must not change the visitor's language
+    if (fixed || isPreview()) return
     try {
       localStorage.setItem(LANG_KEY, lang)
     } catch {
       /* storage unavailable */
     }
-  }, [lang, value.dir])
+  }, [lang, value.dir, fixed])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

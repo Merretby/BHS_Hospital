@@ -5,7 +5,7 @@ import { Seo } from '../components/Seo'
 import { ButtonLink, Img, PageHead } from '../components/ui'
 
 export default function WhoWeServe() {
-  const { c } = useI18n()
+  const { c, img } = useI18n()
   return (
     <>
       <Seo {...c.meta.who} />
@@ -19,7 +19,7 @@ export default function WhoWeServe() {
           const p = c.who.profiles[id]
           return (
             <section key={id} id={id} aria-labelledby={`${id}-title`} className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
-              <Img id={PROFILE_PHOTOS[id]} alt="" sizes="(min-width: 1024px) 580px, 100vw" className={`aspect-[16/11] w-full rounded-2xl ${i % 2 ? 'lg:order-2' : ''}`} />
+              <Img id={img(`who.${id}`, PROFILE_PHOTOS[id])} alt="" sizes="(min-width: 1024px) 580px, 100vw" className={`aspect-[16/11] w-full rounded-2xl ${i % 2 ? 'lg:order-2' : ''}`} />
               <div>
                 <h2 id={`${id}-title`} className="h2">{p.name}</h2>
                 <p className="mt-4">{p.text}</p>

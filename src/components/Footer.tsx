@@ -4,7 +4,8 @@ import { LanguageSelector, Logo, NAV } from './Header'
 import { L, WhatsAppIcon, WhatsAppLink } from './ui'
 
 export function Footer() {
-  const { c } = useI18n()
+  const { c, x } = useI18n()
+  const social = Object.entries(SITE.social).filter(([, url]) => url.startsWith('https://'))
   const a = 'inline-flex min-h-9 items-center gap-2 text-ivory/85 hover:text-ivory hover:underline hover:decoration-champagne hover:underline-offset-4'
   const h = 'mb-3 text-lg text-champagne'
   return (
@@ -14,6 +15,7 @@ export function Footer() {
           <Logo light />
           <p className="mt-5 max-w-xs text-[0.95rem]">{c.footer.text}</p>
           <LanguageSelector up className="mt-5 w-fit" />
+          {social.length > 0 && <ul className="mt-3 flex flex-wrap gap-x-5">{social.map(([name, url]) => <li key={name}><a className={a} href={url} target="_blank" rel="noopener noreferrer">{name}<span className="sr-only"> ({c.common.newWindow})</span></a></li>)}</ul>}
         </div>
         <div>
           <h2 className={h}>{c.footer.explore}</h2>
@@ -27,6 +29,8 @@ export function Footer() {
             <li><WhatsAppLink kind="new" className={a}><WhatsAppIcon className="size-4 text-champagne" />{c.footer.newEnquiry}</WhatsAppLink></li>
             <li><WhatsAppLink kind="guest" className={a}><WhatsAppIcon className="size-4 text-champagne" />{c.footer.guestHelp}</WhatsAppLink></li>
             <li className="text-sm text-ivory/70"><bdi dir="ltr">{SITE.mobilePhone}</bdi></li>
+            {SITE.address && <li className="mt-2 text-[0.95rem]"><bdi>{SITE.address}</bdi></li>}
+            {x.hours && <li className="whitespace-pre-line text-sm text-ivory/70">{x.hours}</li>}
           </ul>
         </div>
         <div>

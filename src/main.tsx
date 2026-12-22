@@ -8,6 +8,9 @@ import '@fontsource/ibm-plex-sans-arabic/arabic-400.css'
 import '@fontsource/ibm-plex-sans-arabic/arabic-600.css'
 import '@fontsource/noto-naskh-arabic/arabic-600.css'
 import './styles/index.css'
+import { startContent } from './cms/store'
 import App from './App'
+
+startContent()
 
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

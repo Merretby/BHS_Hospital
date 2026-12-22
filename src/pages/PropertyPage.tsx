@@ -54,14 +54,15 @@ export default function PropertyPage() {
 }
 
 function Detail({ p }: { p: Property }) {
-  const { c, area, nameOf } = useI18n()
+  const { c, d, area, nameOf } = useI18n()
   const [params] = useSearchParams()
   const { known, pending } = useFacts(p)
   const { open, lightbox } = useLightbox(p.photos)
   const t = c.property
   const query = params.toString()
   const name = nameOf(p)
-  const lead = p.sample ? t.sampleLead : fill(p.kind === 'hotel' ? t.hotelLead : t.residenceLead, { name })
+  const texts = d.properties[p.slug]
+  const lead = texts?.lead || (p.sample ? t.sampleLead : fill(p.kind === 'hotel' ? t.hotelLead : t.residenceLead, { name }))
   const quote = enquiryPath(query, { property: p.slug })
   const similar = PROPERTIES.filter((x) => x.kind === p.kind && x.slug !== p.slug).sort((a, b) => Number(b.area === p.area) - Number(a.area === p.area)).slice(0, 3)
   const back = withQuery('/accommodation', p.kind === 'hotel' && !query.includes('kind=') ? 'kind=hotel' : query)
@@ -114,7 +115,7 @@ function Detail({ p }: { p: Property }) {
 
             {p.kind === 'apartment' && (
               <Section title={t.keysTitle}>
-                <p className="max-w-2xl">{t.keysGeneric}</p>
+                <p className="max-w-2xl whitespace-pre-line">{texts?.arrival || t.keysGeneric}</p>
               </Section>
             )}
 

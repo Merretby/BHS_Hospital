@@ -1,14 +1,12 @@
 import type { Photo, Room } from '../types'
 
 /**
- * Full property pages. To add one:
- *  1. put its approved photos in public/images/<folder>/ and log them in docs/IMAGE-SOURCES.md
- *  2. describe it here
- *  3. add its texts to src/i18n/details/ (a missing translation fails the build)
+ * Starting content of the full property pages. To add one:
+ *  use the admin (Properties, then Categories), or describe it here as the starting content.
  * Facts come from BHS_Hospitality_Fiches_Produits.pdf and the official property pages, read on 21.12.2026.
  * Leave a fact out when it is not verified: the page then shows it as pending.
  */
-export type CategoryId = 'studio' | 'one-bedroom' | 'two-bedroom' | 'three-bedroom' | 'classic-double' | 'classic-family' | 'superior' | 'deluxe-sauna' | 'royal-suite'
+export type CategoryId = string
 export type GroupId = 'apartments' | 'double' | 'superior' | 'suite'
 export type Equipment =
   | 'kitchen' | 'dishwasher' | 'washer' | 'dryer' | 'dining' | 'seating' | 'desk' | 'tv' | 'safe' | 'iron' | 'bathShower' | 'air' | 'fridge' | 'espresso' | 'sauna' | 'terrace' | 'livingRoom'
@@ -16,7 +14,6 @@ export type Equipment =
 export type Status = 'confirmed' | 'validate' | 'optional' | 'condition' | 'onsite' | 'request'
 export type ServiceId = 'internet' | 'housekeeping' | 'linen' | 'gym' | 'keys' | 'parking' | 'cleaning'
 export type FacilityId = 'reception' | 'breakfast' | 'restaurant' | 'bar' | 'fitness' | 'meeting'
-export type DetailSlug = 'thon-residence-florence' | 'thon-hotel-bristol-stephanie'
 
 export interface Category {
   id: CategoryId
@@ -32,16 +29,18 @@ export interface Category {
 }
 export interface Place { name: string; address: string; photo: string }
 export interface Detail {
-  slug: DetailSlug
+  slug: string
   hero: string
   /** The first five fill the mosaic */
   gallery: Photo[]
   groups: { id: GroupId; categories: Category[] }[]
-  services?: { photo: Photo; items: { id: ServiceId; status: Status }[] }
+  services?: { photo?: Photo; items: { id: ServiceId; status: Status }[] }
   facilities?: { id: FacilityId; status: Status; photo: string }[]
   groupStays?: { photo: string }
   /** With `keys`, guests collect their keys in another building */
   arrival: { place: Place; keys?: Place }
+  /** Facts checked against the establishment's own information */
+  official?: boolean
 }
 
 const set = (folder: string, category: CategoryId | undefined, list: [string, Room][]): Photo[] => list.map(([id, room]) => ({ id: `${folder}/${id}`, room, category }))
@@ -68,7 +67,7 @@ const all = (...lists: Photo[][]) => lists.flat()
 /** Mosaic first, then everything else in category order. */
 const gallery = (first: string[], photos: Photo[]) => [...first.map((id) => photos.find((p) => p.id === id)!), ...photos.filter((p) => !first.includes(p.id))]
 
-export const DETAILS: Record<DetailSlug, Detail> = {
+export const BASE_DETAILS: Record<string, Detail> = {
   'thon-residence-florence': {
     slug: 'thon-residence-florence',
     hero: 'florence/two-dining',
@@ -124,7 +123,11 @@ export const DETAILS: Record<DetailSlug, Detail> = {
   },
 }
 
-export const findDetail = (slug?: string | null): Detail | undefined => (slug && Object.hasOwn(DETAILS, slug) ? DETAILS[slug as DetailSlug] : undefined)
+/** What the public site shows. Replaced by cms/store.ts with the published version. */
+let DETAILS = BASE_DETAILS
+export const setDetails = (d: Record<string, Detail>) => { DETAILS = d }
+
+export const findDetail = (slug?: string | null): Detail | undefined => (slug && Object.hasOwn(DETAILS, slug) ? DETAILS[slug] : undefined)
 export const categoriesOf = (slug?: string | null): Category[] => findDetail(slug)?.groups.flatMap((g) => g.categories) ?? []
 export const findCategory = (slug?: string | null, id?: string | null) => categoriesOf(slug).find((c) => c.id === id)
 /** A search for two bedrooms opens Florence with the two-bedroom apartment selected. */

@@ -2,6 +2,7 @@ import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from 'reac
 import { Link, type LinkProps } from 'react-router-dom'
 import { useI18n } from '../i18n'
 import { waHref } from '../config/site'
+import { MEDIA, photoSrc } from '../data/media'
 
 type Tone = 'primary' | 'gold' | 'outline' | 'light'
 const tones: Record<Tone, string> = {
@@ -44,11 +45,13 @@ export function WhatsAppLink({ kind, children, ...rest }: { kind: 'new' | 'guest
   )
 }
 
-/** Representative photo at two widths. */
+/** Photo from the media library, at two widths. A description written in the admin replaces the automatic one. */
 export function Img({ id, alt, className = '', sizes = '100vw', eager }: { id: string; alt: string; className?: string; sizes?: string; eager?: boolean }) {
+  const { lang } = useI18n()
+  const src = photoSrc(id)
   return (
     <img
-      src={`/images/${id}-800.webp`} srcSet={`/images/${id}-800.webp 800w, /images/${id}-1600.webp 1600w`} sizes={sizes} alt={alt}
+      src={src} srcSet={src.startsWith('data:') ? undefined : `${src} 800w, ${photoSrc(id, 1600)} 1600w`} sizes={sizes} alt={alt && (MEDIA.alt[id]?.[lang] || alt)}
       loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" className={`object-cover ${className}`}
     />
   )

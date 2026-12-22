@@ -1,5 +1,3 @@
-import type { CategoryId } from './data/details'
-
 export type Lang = 'en' | 'fr' | 'ar'
 export type Kind = 'apartment' | 'hotel'
 export type AreaId = 'louise' | 'european-quarter' | 'city-centre' | 'saint-gilles' | 'ixelles' | 'sablon'
@@ -10,9 +8,7 @@ export type Room = 'living' | 'dining' | 'kitchen' | 'bedroom' | 'bathroom' | 's
 export type ProfileId = 'companies' | 'embassies' | 'patients' | 'families'
 export type BedConfig = 'double' | 'doubleTwin' | 'doubleTwinTwin' | 'sofa'
 
-/** Ids with a folder (`florence/…`) are official photos of that property. The others are representative. */
-export interface Photo { id: string; room: Room; category?: CategoryId }
-export const isOfficial = (photoId: string) => photoId.includes('/')
+export interface Photo { id: string; room: Room; category?: string }
 
 /**
  * Every fact is optional on purpose. `undefined` means "not verified yet":

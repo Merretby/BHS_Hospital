@@ -1,7 +1,7 @@
 import { ArrowRight, ArrowUpDown, Bath, BedDouble, Check, CookingPot, SquareParking, Users, Wifi } from 'lucide-react'
 import { useI18n } from '../i18n'
-import { findDetail } from '../data/details'
-import { isOfficial, type Property } from '../types'
+import { isOfficial } from '../data/media'
+import type { Property } from '../types'
 import { withQuery } from '../utils/criteria'
 import { Img, KeyTag, L, btn } from './ui'
 
@@ -16,8 +16,7 @@ export const enquiryPath = (query: string, extra: Record<string, string>) => {
 export function PropertyCard({ p, query }: { p: Property; query: string }) {
   const { c, d, n, area, nameOf, room } = useI18n()
   const official = isOfficial(p.photos[0].id)
-  const detail = findDetail(p.slug)
-  const text = detail ? d.properties[detail.slug].short : p.kind === 'hotel' ? c.acc.cardText.hotel : p.sample ? c.acc.cardText[p.type ?? 'apartment'] : c.acc.cardText.residence
+  const text = d.properties[p.slug]?.short || (p.kind === 'hotel' ? c.acc.cardText.hotel : p.sample ? c.acc.cardText[p.type ?? 'apartment'] : c.acc.cardText.residence)
   const amenities = [
     p.kitchen && { icon: CookingPot, label: c.facts.kitchen },
     p.lift && { icon: ArrowUpDown, label: c.facts.lift },
