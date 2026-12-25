@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { ArrowRight, ChevronDown, Globe, Menu, Phone, Search, X } from 'lucide-react'
+import { ArrowRight, ChevronDown, Globe, Menu, Phone, Search, UserRound, X } from 'lucide-react'
 import { SITE, telHref } from '../config/site'
 import { useClickOutside } from '../hooks/useClickOutside'
 import { photoSrc } from '../data/media'
@@ -153,6 +153,7 @@ export function Header() {
           <div className="flex items-center gap-5 max-md:w-full max-md:justify-between lg:gap-7">
             <a href={telHref(SITE.officePhone)} className={small}><Phone className="size-4 text-champagne" strokeWidth={1.5} aria-hidden /><bdi dir="ltr">{SITE.officePhone}</bdi></a>
             <WhatsAppLink kind="guest" className={`${small} max-lg:hidden`}><WhatsAppIcon className="size-4 text-champagne" />{c.footer.guestHelp}</WhatsAppLink>
+            <Link to="/espace-client" className={`${small} max-md:hidden`}><UserRound className="size-4 text-champagne" strokeWidth={1.5} aria-hidden />{c.footer.portal}</Link>
             <LanguageSelector />
           </div>
         </div>

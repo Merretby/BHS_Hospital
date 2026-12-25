@@ -12,16 +12,20 @@ const KEY = 'bhs.admin-lang'
 const read = (): Lang => {
   try {
     const v = localStorage.getItem(KEY)
-    return v === 'fr' || v === 'ar' ? v : 'en'
+    return v === 'en' || v === 'ar' ? v : 'fr'
   } catch {
-    return 'en'
+    return 'fr'
   }
 }
-let lang = read()
+let chosen = read()
+let lang = chosen
 export const adminLang = () => lang
+/** The clients section and the client portal exist in French only. They call this before they render. */
+export const frenchOnly = (on: boolean) => { lang = on ? 'fr' : chosen }
+export const isFrenchOnly = () => lang !== chosen
 export const locale = () => LOCALES[lang]
 export function setAdminLang(next: Lang) {
-  lang = next
+  chosen = lang = next
   try {
     localStorage.setItem(KEY, next)
   } catch {
@@ -29,7 +33,7 @@ export function setAdminLang(next: Lang) {
   }
   contentChanged()
 }
-window.addEventListener('storage', (e) => { if (e.key === KEY) { lang = read(); contentChanged() } })
+window.addEventListener('storage', (e) => { if (e.key === KEY) { chosen = lang = read(); contentChanged() } })
 
 type Vars = Record<string, string | number>
 // In Arabic, Latin names inside a sentence are isolated so the punctuation stays in place

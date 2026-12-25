@@ -3,6 +3,7 @@ import { findProperty } from '../data/properties'
 import { useI18n } from '../i18n'
 import { EMPTY_CRITERIA } from '../utils/criteria'
 import { PROFILE_PHOTOS, PROFILES } from '../utils/enquiry'
+import { Banner } from '../components/Banner'
 import { PropertyCard } from '../components/PropertyCard'
 import { SearchPanel } from '../components/SearchPanel'
 import { Seo } from '../components/Seo'
@@ -17,7 +18,7 @@ export default function Home() {
     <>
       <Seo {...c.meta.home} />
       <section className="relative">
-        <Img id={img('home.hero', 'living-kitchen')} eager sizes="(min-width: 1024px) 53vw, 100vw" alt={alt('living')} className="aspect-[4/3] w-full sm:aspect-[16/9] lg:absolute lg:end-0 lg:top-0 lg:aspect-auto lg:h-[38rem] lg:w-[56%] lg:rounded-es-[2.5rem]" />
+        <Banner slides={x.banner} seconds={x.bannerSeconds} className="relative aspect-[4/3] w-full sm:aspect-[16/9] lg:absolute lg:end-0 lg:top-0 lg:aspect-auto lg:h-[38rem] lg:w-[56%] lg:rounded-es-[2.5rem]" />
         <div className="wrap lg:flex lg:h-[38rem] lg:items-center lg:pb-24">
           <div className="pb-8 pt-8 lg:w-[40%] lg:py-0">
             <h1 className="h1">{h.title}</h1>

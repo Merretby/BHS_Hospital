@@ -16,6 +16,7 @@ const fr: Dict = {
     cta: 'Trouver un hébergement', ctaShort: 'Trouver', openMenu: 'Ouvrir le menu', closeMenu: 'Fermer le menu', language: 'Langue', skip: 'Aller au contenu', main: 'Navigation principale',
   },
   common: {
+    slides: 'Images de la page d’accueil', slideOf: 'Image {a} sur {b}', slidePause: 'Mettre les images en pause', slidePlay: 'Faire défiler les images',
     close: 'Fermer', previous: 'Précédent', next: 'Suivant', reset: 'Réinitialiser les filtres', edit: 'Modifier', optional: 'facultatif', any: 'Indifférent', apply: 'Appliquer', yes: 'Oui', no: 'Non',
     bookDirect: 'Réservez directement auprès de BHS', requestRates: 'Demander disponibilités et tarifs', viewDetails: 'Voir la fiche', requestQuote: 'Demander un devis',
     whatsapp: 'WhatsApp', whatsappMessage: 'Écrire à BHS sur WhatsApp', office: 'Bureau', email: 'E-mail', newWindow: 'ouvre une nouvelle fenêtre',
@@ -193,7 +194,7 @@ const fr: Dict = {
     },
     directTitle: 'Vous préférez nous parler ?', directText: 'Pour une nouvelle demande d’hébergement', guestTitle: 'Vous séjournez déjà chez nous ?', guestText: 'N’utilisez pas ce formulaire. Écrivez-nous avec votre référence de réservation.',
   },
-  footer: { text: 'Fournisseur d’hébergement indépendant à Bruxelles. Appartements avec services, hôtels et suites, réservés directement auprès de BHS.', explore: 'Explorer', contact: 'Contact', legal: 'Informations légales', newEnquiry: 'Nouvelle demande sur WhatsApp', guestHelp: 'Assistance séjour sur WhatsApp', privacy: 'Politique de confidentialité', cookies: 'Politique de cookies', notice: 'Mentions légales' },
+  footer: { text: 'Fournisseur d’hébergement indépendant à Bruxelles. Appartements avec services, hôtels et suites, réservés directement auprès de BHS.', explore: 'Explorer', contact: 'Contact', legal: 'Informations légales', newEnquiry: 'Nouvelle demande sur WhatsApp', guestHelp: 'Assistance séjour sur WhatsApp', portal: 'Espace client', privacy: 'Politique de confidentialité', cookies: 'Politique de cookies', notice: 'Mentions légales' },
   legal: {
     pending: 'Texte en attente de validation juridique par BHS',
     privacy: { title: 'Politique de confidentialité', body: [

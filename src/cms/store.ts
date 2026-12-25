@@ -5,8 +5,8 @@ import { setProperties } from '../data/properties'
 import { DETAIL_DICTS, DICTS, LANGS, setLive, type CategoryText, type LiveTexts, type PropertyText } from '../i18n/dicts'
 import type { Lang, Photo, Property } from '../types'
 import { DEMO_LOG, DEMO_USERS } from './demo'
-import { PAGE_IDS, TIER_BEDROOMS, TIER_GROUP, type CategoryData, type ContactData, type DocId, type DocValue, type LogEntry, type MediaInfo, type PageData, type PropertyData, type SettingsData, type User } from './model'
-import { MEDIA_SEEDS, SEEDS, seedPages } from './seeds'
+import { PAGE_IDS, ROLE_PERMS, TIER_BEDROOMS, TIER_GROUP, type CategoryData, type ContactData, type DocId, type DocValue, type LogEntry, type MediaInfo, type PageData, type PropertyData, type SettingsData, type User } from './model'
+import { bannerOf, MEDIA_SEEDS, SEEDS, seedPages } from './seeds'
 import { contentChanged } from './signal'
 
 seedPages((l) => DICTS[l])
@@ -17,7 +17,7 @@ const UPLOADS = 'bhs.cms-uploads'
 export const SESSION = 'bhs.admin-session'
 
 export interface StoredDoc { draft?: DocValue; published?: DocValue; deleted?: boolean; updatedAt?: string; updatedBy?: string; publishedAt?: string }
-interface State { docs: Record<string, StoredDoc>; media: Record<string, Partial<MediaInfo>>; users: User[]; log: LogEntry[]; seen?: string }
+interface State { docs: Record<string, StoredDoc>; media: Record<string, Partial<MediaInfo>>; users: User[]; log: LogEntry[]; seen?: string; /** Set once the accounts know the clients section */ clients?: boolean }
 
 const fresh = (): State => ({ docs: {}, media: {}, users: DEMO_USERS, log: DEMO_LOG })
 const parse = <T,>(key: string, fallback: T): T => {
@@ -27,7 +27,12 @@ const parse = <T,>(key: string, fallback: T): T => {
     return fallback
   }
 }
-let state = parse(KEY, fresh())
+/** Accounts saved before the clients section existed receive it with their role. */
+function load(): State {
+  const s = parse(KEY, fresh())
+  return s.clients ? s : { ...s, clients: true, users: s.users.map((u) => (ROLE_PERMS[u.role].includes('clients') && !u.perms.includes('clients') ? { ...u, perms: [...u.perms, 'clients'] } : u)) }
+}
+let state = load()
 export const getState = () => state
 
 export function hasSession() {
@@ -154,6 +159,8 @@ export function applyContent() {
     const x = {
       images: Object.assign({}, ...texts.map((v) => v.data.images ?? {})) as Record<string, string>,
       featured: home.data.featured ?? [],
+      banner: bannerOf(home.data).map((s) => ({ ...s, room: mediaInfo(s.image)?.room ?? 'living' })),
+      bannerSeconds: home.data.bannerSeconds ?? 6,
       promos: (home.data.promos ?? []).filter((p) => p.on).map((p) => ({ ...p, title: text(home, `promo.${p.id}.title`, lang), text: text(home, `promo.${p.id}.text`, lang), cta: text(home, `promo.${p.id}.cta`, lang) })),
       stats: (about.data.stats ?? []).map((s) => ({ ...s, label: text(about, `stat.${s.id}`, lang) })),
       faq: (faq.data.items ?? []).map((i) => ({ category: i.category, q: text(faq, `q.${i.id}`, lang), a: text(faq, `a.${i.id}`, lang) })),
@@ -169,7 +176,7 @@ export function startContent() {
   applyContent()
   window.addEventListener('storage', (e) => {
     if (e.key !== KEY && e.key !== UPLOADS && e.key !== null) return
-    state = parse(KEY, fresh())
+    state = load()
     applyContent()
   })
 }
@@ -177,6 +184,6 @@ export function startContent() {
 export function resetContent() {
   localStorage.removeItem(KEY)
   localStorage.removeItem(UPLOADS)
-  state = fresh()
+  state = load()
   applyContent()
 }

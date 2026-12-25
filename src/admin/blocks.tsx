@@ -1,20 +1,61 @@
 import { useState } from 'react'
 import { ArrowDown, ArrowUp, Plus, Trash2 } from 'lucide-react'
-import { FAQ_CATEGORIES, type ContactData, type FaqCategory, type PageData, type SettingsData } from '../cms/model'
-import { propertyDocs } from '../cms/store'
+import { BANNER_MAX, BANNER_SECONDS, FAQ_CATEGORIES, type ContactData, type FaqCategory, type PageData, type SettingsData, type Slide } from '../cms/model'
+import { bannerOf } from '../cms/seeds'
+import { mediaInfo, propertyDocs } from '../cms/store'
+import { isForeign, isOfficial } from '../data/media'
 import { LANG_NAMES, LANGS } from '../i18n'
 import type { Lang } from '../types'
 import { tx } from './i18n'
 import { newId } from './core'
 import { TextField, type Editor } from './editor'
 import { FAQ_NAMES, propertyName, type Group } from './fields'
-import { PhotoField, Thumb } from './photos'
+import { PhotoField, PhotoPicker, Thumb } from './photos'
 import { Btn, Chips, Choice, IconBtn, Input, Switch, Tick, useUi } from './ui'
 
 const LINKS = [['/accommodation', 'All accommodation'], ['/accommodation?kind=apartment', 'Serviced apartments'], ['/accommodation?kind=hotel', 'Hotels and suites'], ['/who-we-serve', 'Who we serve'], ['/our-services', 'Our services'], ['/about-us', 'About us'], ['/contact', 'Request a quote']] as const
 const swap = <T,>(list: T[], i: number, by: number) => { const n = [...list]; [n[i], n[i + by]] = [n[i + by], n[i]]; return n }
-function Order({ i, n, name, onMove, onRemove }: { i: number; n: number; name: string; onMove: (by: number) => void; onRemove: () => void }) {
-  return <span className="ms-auto flex"><IconBtn label={tx('Move {name} up', { name })} disabled={!i} onClick={() => onMove(-1)}><ArrowUp className="size-4" /></IconBtn><IconBtn label={tx('Move {name} down', { name })} disabled={i === n - 1} onClick={() => onMove(1)}><ArrowDown className="size-4" /></IconBtn><IconBtn label={tx('Delete {name}', { name })} className="text-error" onClick={onRemove}><Trash2 className="size-4" strokeWidth={1.75} /></IconBtn></span>
+function Order({ i, n, name, onMove, onRemove }: { i: number; n: number; name: string; onMove: (by: number) => void; onRemove?: () => void }) {
+  return <span className="ms-auto flex"><IconBtn label={tx('Move {name} up', { name })} disabled={!i} onClick={() => onMove(-1)}><ArrowUp className="size-4" /></IconBtn><IconBtn label={tx('Move {name} down', { name })} disabled={i === n - 1} onClick={() => onMove(1)}><ArrowDown className="size-4" /></IconBtn><IconBtn label={tx('Delete {name}', { name })} className="text-error" disabled={!onRemove} onClick={onRemove}><Trash2 className="size-4" strokeWidth={1.75} /></IconBtn></span>
+}
+
+/** The moving pictures at the top of the homepage. */
+function BannerFields({ slides, seconds, links, onChange }: { slides: Slide[]; seconds: number; links: readonly (readonly [string, string])[]; onChange: (x: Partial<PageData>) => void }) {
+  const [picking, setPicking] = useState<number | 'new'>()
+  const set = (banner: Slide[]) => onChange({ banner })
+  const full = slides.length >= BANNER_MAX
+  return (
+    <div className="space-y-4 border-b border-line pb-6">
+      <h3 className="text-lg">{tx('Banner pictures')}</h3>
+      <ol className="space-y-3">{slides.map((s, i) => {
+        const name = mediaInfo(s.image)?.name ?? s.image
+        const slug = s.link.split('/accommodation/')[1]
+        return (
+          <li key={s.id} className="flex flex-wrap items-center gap-4 rounded-lg border border-line p-3">
+            <Thumb id={s.image} className="aspect-[4/3] w-32 shrink-0 rounded-md max-sm:w-full" />
+            <div className="min-w-0 flex-1 basis-56">
+              <p className="mb-2 leading-snug"><span className="text-sm text-muted">{tx('Picture {a}', { a: i + 1 })}</span><span dir="auto" className="block truncate font-semibold text-navy rtl:text-right">{name}</span></p>
+              <Choice label="A click opens" value={links.some(([v]) => v === s.link) ? s.link : ''} options={[['', 'Nothing'], ...links]} onValue={(link) => set(slides.map((x) => (x === s ? { ...x, link } : x)))} />
+              {slug && (isForeign(s.image, slug) || !isOfficial(s.image)) && <p className="mt-1.5 text-sm text-muted">{tx('This picture does not show that property. The website labels it as a representative photo.')}</p>}
+            </div>
+            <div className="flex items-center max-sm:w-full">
+              <Btn aria-label={tx('Replace {name}', { name })} onClick={() => setPicking(i)}>{tx('Replace')}</Btn>
+              <Order i={i} n={slides.length} name={name} onMove={(by) => set(swap(slides, i, by))} onRemove={slides.length > 1 ? () => set(slides.filter((x) => x !== s)) : undefined} />
+            </div>
+          </li>
+        )
+      })}</ol>
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <Btn disabled={full} onClick={() => setPicking('new')}><Plus className="size-4" aria-hidden />{tx('Add pictures')}</Btn>
+        {slides.length > 1 && <div className="w-full sm:w-56"><Choice label="Time per picture" value={String(seconds)} options={BANNER_SECONDS.map((x) => [String(x), tx('{n} seconds', { n: x })] as const)} onValue={(v) => onChange({ bannerSeconds: Number(v) })} /></div>}
+      </div>
+      <p className="text-sm text-muted">{tx('Up to {n} pictures. Wide pictures work best. Publish to show the changes on the website.', { n: BANNER_MAX })}</p>
+      {picking !== undefined && <PhotoPicker multiple={picking === 'new'} onClose={() => setPicking(undefined)} onPick={(ids) => {
+        set(picking === 'new' ? [...slides, ...ids.map((image) => ({ id: newId(), image, link: '' }))].slice(0, BANNER_MAX) : slides.map((x, i) => (i === picking ? { ...x, image: ids[0] } : x)))
+        setPicking(undefined)
+      }} />}
+    </div>
+  )
 }
 
 /** The parts of a page that are more than text: lists that the BHS team can grow and reorder. */
@@ -31,6 +72,8 @@ export function Blocks({ kind, editor, lang }: { kind: NonNullable<Group['custom
   }
   const field = (key: string, label: string, long?: boolean, error?: string) => <TextField key={key} field={{ key, label, long }} value={value} lang={lang} onText={editor.text} error={error} />
 
+  const links = [...LINKS, ...propertyDocs().filter((x) => !x.value.data.sample).map((x) => [`/accommodation/${x.value.data.slug}`, propertyName(x.value.data)] as const)]
+  if (kind === 'banner') return <BannerFields slides={bannerOf(d)} seconds={d.bannerSeconds ?? 6} links={links} onChange={patch} />
   if (kind === 'featured') {
     const list = d.featured ?? []
     const docs = propertyDocs()
@@ -57,7 +100,7 @@ export function Blocks({ kind, editor, lang }: { kind: NonNullable<Group['custom
             <div className="space-y-4">
               <PhotoField label="Image" value={p.image} onChange={(image) => patch({ promos: list.map((x) => (x === p ? { ...x, image: image || 'living-kitchen' } : x)) })} />
               {field(`promo.${p.id}.title`, 'Title', false, problems[`promo.${p.id}`])}{field(`promo.${p.id}.text`, 'Text', true)}{field(`promo.${p.id}.cta`, 'Button text')}
-              <Choice label="The button opens" value={p.link} onValue={(link) => patch({ promos: list.map((x) => (x === p ? { ...x, link } : x)) })} options={[...LINKS, ...propertyDocs().filter((x) => !x.value.data.sample).map((x) => [`/accommodation/${x.value.data.slug}`, propertyName(x.value.data)] as const)]} />
+              <Choice label="The button opens" value={p.link} onValue={(link) => patch({ promos: list.map((x) => (x === p ? { ...x, link } : x)) })} options={links} />
             </div>
           </article>
         ))}

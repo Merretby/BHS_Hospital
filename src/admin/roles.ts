@@ -8,7 +8,7 @@ export const ROLE_INFO: Record<Role, { name: string; text: string }> = {
   reservations: { name: 'Reservations Manager', text: 'Enquiries and booking statuses' },
 }
 export const PERM_NAMES: Record<Perm, string> = {
-  properties: 'Properties', categories: 'Room & apartment categories', enquiries: 'Enquiries', media: 'Media library', content: 'Website content', translations: 'Translations',
+  properties: 'Properties', categories: 'Room & apartment categories', enquiries: 'Enquiries', clients: 'Clients & organisations', media: 'Media library', content: 'Website content', translations: 'Translations',
   publish: 'Publish to the public website', users: 'Users & permissions', activity: 'Activity log', settings: 'Website settings',
 }
 export const STATUS_NAMES: Record<RequestStatus, string> = { new: 'New', review: 'Under review', quote: 'Quote sent', confirmed: 'Confirmed', cancelled: 'Cancelled' }

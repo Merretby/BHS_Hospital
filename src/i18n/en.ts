@@ -15,6 +15,7 @@ const en = {
     cta: 'Find accommodation', ctaShort: 'Find a stay', openMenu: 'Open menu', closeMenu: 'Close menu', language: 'Language', skip: 'Skip to content', main: 'Main navigation',
   },
   common: {
+    slides: 'Homepage pictures', slideOf: 'Picture {a} of {b}', slidePause: 'Pause the pictures', slidePlay: 'Play the pictures',
     close: 'Close', previous: 'Previous', next: 'Next', reset: 'Reset filters', edit: 'Edit', optional: 'optional', any: 'Any', apply: 'Apply', yes: 'Yes', no: 'No',
     bookDirect: 'Book directly with BHS', requestRates: 'Request availability & rates', viewDetails: 'View details', requestQuote: 'Request a quote',
     whatsapp: 'WhatsApp', whatsappMessage: 'Message BHS on WhatsApp', office: 'Office', email: 'Email', newWindow: 'opens in a new window',
@@ -192,7 +193,7 @@ const en = {
     },
     directTitle: 'Prefer to talk to us?', directText: 'For a new accommodation enquiry', guestTitle: 'Already staying with us?', guestText: 'Do not use this form. Message us with your booking reference.',
   },
-  footer: { text: 'Independent accommodation provider in Brussels. Serviced apartments, hotels and suites, booked directly with BHS.', explore: 'Explore', contact: 'Contact', legal: 'Legal', newEnquiry: 'New enquiry on WhatsApp', guestHelp: 'Guest assistance on WhatsApp', privacy: 'Privacy Policy', cookies: 'Cookie Policy', notice: 'Legal Notice' },
+  footer: { text: 'Independent accommodation provider in Brussels. Serviced apartments, hotels and suites, booked directly with BHS.', explore: 'Explore', contact: 'Contact', legal: 'Legal', newEnquiry: 'New enquiry on WhatsApp', guestHelp: 'Guest assistance on WhatsApp', portal: 'Client area', privacy: 'Privacy Policy', cookies: 'Cookie Policy', notice: 'Legal Notice' },
   legal: {
     pending: 'Text pending legal validation by BHS',
     privacy: { title: 'Privacy Policy', body: [

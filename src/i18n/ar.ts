@@ -16,6 +16,7 @@ const ar: Dict = {
     cta: 'ابحث عن إقامة', ctaShort: 'ابحث عن إقامة', openMenu: 'فتح القائمة', closeMenu: 'إغلاق القائمة', language: 'اللغة', skip: 'انتقل إلى المحتوى', main: 'التنقل الرئيسي',
   },
   common: {
+    slides: 'صور الصفحة الرئيسية', slideOf: 'الصورة {a} من {b}', slidePause: 'إيقاف حركة الصور', slidePlay: 'تشغيل حركة الصور',
     close: 'إغلاق', previous: 'السابق', next: 'التالي', reset: 'إعادة ضبط عوامل التصفية', edit: 'تعديل', optional: 'اختياري', any: 'الكل', apply: 'تطبيق', yes: 'نعم', no: 'لا',
     bookDirect: 'احجز مباشرة مع BHS', requestRates: 'اطلب التوافر والأسعار', viewDetails: 'عرض التفاصيل', requestQuote: 'اطلب عرض سعر',
     whatsapp: 'واتساب', whatsappMessage: 'راسل BHS عبر واتساب', office: 'المكتب', email: 'البريد الإلكتروني', newWindow: 'يفتح في نافذة جديدة',
@@ -193,7 +194,7 @@ const ar: Dict = {
     },
     directTitle: 'تفضّل التحدث إلينا؟', directText: 'لطلب إقامة جديد', guestTitle: 'تقيم لدينا بالفعل؟', guestText: 'لا تستخدم هذا النموذج. راسلنا مع ذكر رقم حجزك.',
   },
-  footer: { text: 'مزوّد إقامة مستقل في بروكسل. شقق فندقية وفنادق وأجنحة تُحجز مباشرة مع BHS.', explore: 'استكشف', contact: 'التواصل', legal: 'معلومات قانونية', newEnquiry: 'طلب جديد عبر واتساب', guestHelp: 'مساعدة المقيمين عبر واتساب', privacy: 'سياسة الخصوصية', cookies: 'سياسة ملفات تعريف الارتباط', notice: 'الإشعار القانوني' },
+  footer: { text: 'مزوّد إقامة مستقل في بروكسل. شقق فندقية وفنادق وأجنحة تُحجز مباشرة مع BHS.', explore: 'استكشف', contact: 'التواصل', legal: 'معلومات قانونية', newEnquiry: 'طلب جديد عبر واتساب', guestHelp: 'مساعدة المقيمين عبر واتساب', portal: 'مساحة العملاء', privacy: 'سياسة الخصوصية', cookies: 'سياسة ملفات تعريف الارتباط', notice: 'الإشعار القانوني' },
   legal: {
     pending: 'النص بانتظار المراجعة القانونية من BHS',
     privacy: { title: 'سياسة الخصوصية', body: [

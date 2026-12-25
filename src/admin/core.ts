@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
 import { DEMO_PASSWORD } from '../cms/demo'
-import type { DocId, DocValue, LogEntry, Perm, User } from '../cms/model'
+import type { DocId, DocValue, LogEntry, Perm, Role, User } from '../cms/model'
 import { getDoc, getState, SESSION, update, type Doc } from '../cms/store'
 import { contentChanged, contentVersion, subscribeContent } from '../cms/signal'
 import { LANGS } from '../i18n/dicts'
@@ -37,11 +37,23 @@ export function logout() {
   localStorage.removeItem(SESSION)
   contentChanged()
 }
+/** Demo: continue as the first active account with this role. The page stays open, so its access can be compared. */
+export const accountFor = (role: Role) => getState().users.find((u) => u.role === role && u.active)
+export function switchRole(role: Role) {
+  const user = accountFor(role)
+  if (!user) return
+  ;(localStorage.getItem(SESSION) ? localStorage : sessionStorage).setItem(SESSION, user.id)
+  contentChanged()
+}
 export const can = (perm?: Perm, user = currentUser()) => !perm || !!user?.perms.includes(perm)
 
 /** People see the log of the sections they can open. Enquiry entries contain guest names. */
-const LOG_PERM: Record<string, Perm> = { Properties: 'properties', Categories: 'categories', Enquiries: 'enquiries', 'Media library': 'media', 'Website content': 'content', Translations: 'translations', Users: 'users', Settings: 'settings' }
-export const visibleLog = () => getState().log.filter((l) => can(LOG_PERM[l.module]))
+const LOG_PERM: Record<string, Perm> = { Properties: 'properties', Categories: 'categories', Enquiries: 'enquiries', Clients: 'clients', 'Media library': 'media', 'Website content': 'content', Translations: 'translations', Users: 'users', Settings: 'settings' }
+export function visibleLog() {
+  const me = currentUser()
+  // Client entries name members, quotes and invoices: only roles with full access to the profiles read them all
+  return getState().log.filter((l) => can(LOG_PERM[l.module]) && (l.module !== 'Clients' || me?.role === 'super' || me?.role === 'reservations' || l.user === me?.name))
+}
 
 const docTitle = (id: DocId, value?: DocValue) => inEnglish(() => title(id, value))
 /** What an entry is about, in the language of the reader. Names stay as they are. */

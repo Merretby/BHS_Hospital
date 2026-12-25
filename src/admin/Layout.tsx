@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
-import { BedDouble, Bell, Building2, Check, ChevronDown, ExternalLink, FileText, Globe, History, Image, Languages, LayoutDashboard, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, UserRound, Users, X, type LucideIcon } from 'lucide-react'
-import type { DocId, Perm } from '../cms/model'
+import { BedDouble, Bell, BriefcaseBusiness, Building2, Check, ChevronDown, ExternalLink, FileText, Globe, History, Image, Languages, LayoutDashboard, LogOut, Mail, Menu, PanelLeftClose, PanelLeftOpen, Search, Settings, UserRound, UserRoundCog, Users, X, type LucideIcon } from 'lucide-react'
+import { ROLES, type DocId, type Perm } from '../cms/model'
+import { canSeeClients, may, searchText, staffViews } from '../clients/access'
 import { allDocs, draftDocs, update } from '../cms/store'
 import { useClickOutside } from '../hooks/useClickOutside'
 import { SITE } from '../config/site'
@@ -10,18 +11,20 @@ import type { Lang } from '../types'
 import { photoSrc } from '../data/media'
 import { loadRequests, REQUESTS_KEY } from '../utils/requests'
 import { contentChanged } from '../cms/signal'
-import { adminLang, setAdminLang, tx } from './i18n'
-import { can, currentUser, logout, useCms } from './core'
+import { adminLang, isFrenchOnly, setAdminLang, tx } from './i18n'
+import { accountFor, can, currentUser, logout, switchRole, useCms } from './core'
 import { docTitle } from './fields'
 import { ROLE_INFO } from './roles'
 import { IconBtn, time } from './ui'
 
 export const NAV: [string, string, LucideIcon, Perm?][] = [
-  ['', 'Dashboard', LayoutDashboard], ['properties', 'Properties', Building2, 'properties'], ['categories', 'Room & apartment categories', BedDouble, 'categories'], ['enquiries', 'Enquiries', Mail, 'enquiries'],
+  ['', 'Dashboard', LayoutDashboard], ['properties', 'Properties', Building2, 'properties'], ['categories', 'Room & apartment categories', BedDouble, 'categories'], ['enquiries', 'Enquiries', Mail, 'enquiries'], ['clients', 'Clients & organisations', BriefcaseBusiness, 'clients'],
   ['media', 'Media library', Image, 'media'], ['content', 'Website content', FileText, 'content'], ['translations', 'Translations', Languages, 'translations'], ['users', 'Users & permissions', Users, 'users'], ['activity', 'Activity log', History, 'activity'], ['settings', 'Settings', Settings, 'settings'],
 ]
 /** Menu groups, in the order of a working day. */
-const GROUPS: [string, string[]][] = [['', ['', 'enquiries']], ['Accommodation', ['properties', 'categories']], ['Website', ['content', 'media', 'translations']], ['Administration', ['users', 'activity', 'settings']]]
+const GROUPS: [string, string[]][] = [['', ['', 'enquiries', 'clients']], ['Accommodation', ['properties', 'categories']], ['Website', ['content', 'media', 'translations']], ['Administration', ['users', 'activity', 'settings']]]
+/** The clients section also depends on the role: a Content Manager never opens it. */
+const allowed = (to: string, perm?: Perm) => can(perm) && (to !== 'clients' || canSeeClients())
 const SHORT: Record<string, string> = { categories: 'Rooms & apartments', users: 'Users' }
 const sectionOf = (id: DocId): Perm => (id.startsWith('property:') ? 'properties' : id.startsWith('category:') ? 'categories' : id === 'settings' ? 'settings' : 'content')
 export const editPath = (id: DocId) => {
@@ -58,9 +61,10 @@ function GlobalSearch() {
   const words = q.trim().toLowerCase()
   const has = (s: string) => s.toLowerCase().includes(words)
   const found: { to: string; title: string; kind: string }[] = !words ? [] : [
-    ...NAV.filter(([, name, , perm]) => can(perm) && has(tx(name))).map(([to, name]) => ({ to: `/admin/${to}`, title: tx(name), kind: 'Section' })),
+    ...NAV.filter(([to, name, , perm]) => allowed(to, perm) && has(tx(name))).map(([to, name]) => ({ to: `/admin/${to}`, title: tx(name), kind: 'Section' })),
     ...allDocs().filter((d) => canEdit(d.id) && has(docTitle(d.id))).map((d) => ({ to: editPath(d.id), title: docTitle(d.id), kind: d.id.startsWith('property:') ? 'Property' : d.id.startsWith('category:') ? 'Category' : 'Page' })),
     ...(can('enquiries') ? loadRequests().filter((r) => has(`${r.reference} ${r.data.fullName} ${r.data.email}`)).map((r) => ({ to: `/admin/enquiries/${r.reference}`, title: r.data.fullName || r.reference, kind: 'Enquiry' })) : []),
+    ...staffViews().filter((v) => searchText(v).includes(words)).map((v) => ({ to: `/admin/clients/${v.id}`, title: v.name, kind: 'Client profile' })),
   ].slice(0, 9)
   return (
     <div ref={m.box} onKeyDown={(e) => {
@@ -88,11 +92,29 @@ export function LangMenu() {
   const now = adminLang()
   return (
     <div ref={m.box} onKeyDown={m.onKeyDown} className="relative">
-      <button type="button" aria-expanded={m.open} aria-label={tx('Language of the admin: {name}', { name: LANG_NAMES[now] })} onClick={() => m.setOpen(!m.open)} className="flex min-h-10 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-navy transition-colors hover:bg-champagne-soft"><Globe className="size-5" strokeWidth={1.5} aria-hidden /><span className="max-sm:hidden">{LANG_NAMES[now]}</span></button>
+      <button type="button" aria-expanded={m.open} aria-label={tx('Language of the admin: {name}', { name: LANG_NAMES[now] })} onClick={() => m.setOpen(!m.open)} className="flex min-h-10 items-center gap-2 rounded-lg px-2.5 text-sm font-semibold text-navy transition-colors hover:bg-champagne-soft"><Globe className="size-5" strokeWidth={1.5} aria-hidden /><span className="max-xl:hidden">{LANG_NAMES[now]}</span></button>
       {m.open && (
         <ul className={`${sheet} end-0 w-48 p-1.5 max-sm:start-auto`}>
           {(['en', 'fr', 'ar'] as Lang[]).map((l) => <li key={l}><button type="button" lang={l} aria-current={l === now || undefined} onClick={() => { setAdminLang(l); m.setOpen(false) }} className={`flex min-h-11 w-full items-center justify-between gap-3 rounded-lg px-3 text-[0.95rem] text-navy hover:bg-champagne-soft ${l === now ? 'font-semibold' : ''}`}>{LANG_NAMES[l]}{l === now && <Check className="size-4 text-gold" strokeWidth={2} aria-hidden />}</button></li>)}
+          {isFrenchOnly() && <li className="border-t border-line px-3 pb-2 pt-2.5 text-sm leading-snug">{tx('Cette section existe en français. Votre choix s’applique aux autres pages.')}</li>}
         </ul>
+      )}
+    </div>
+  )
+}
+
+/** Demo only: changes role without signing out, on the page that is open. */
+function RoleSwitcher() {
+  const m = useMenu()
+  const now = currentUser()!.role
+  return (
+    <div ref={m.box} onKeyDown={m.onKeyDown} className="relative">
+      <button type="button" aria-expanded={m.open} aria-label={tx('Demo role: {name}', { name: tx(ROLE_INFO[now].name) })} onClick={() => m.setOpen(!m.open)} className="flex min-h-10 items-center gap-2 rounded-lg border border-champagne bg-champagne-soft/50 px-2.5 text-sm font-semibold text-navy transition-colors hover:bg-champagne-soft"><UserRoundCog className="size-5" strokeWidth={1.5} aria-hidden /><span className="whitespace-nowrap max-xl:hidden">{tx(ROLE_INFO[now].name)}</span><ChevronDown className="size-4 max-xl:hidden" strokeWidth={1.75} aria-hidden /></button>
+      {m.open && (
+        <div className={`${sheet} end-0 w-80 p-1.5 max-sm:w-auto`}>
+          <p className="px-3 pb-2 pt-1.5 text-sm">{tx('Demonstration: see the admin as another role.')}</p>
+          <ul>{ROLES.map((r) => <li key={r}><button type="button" aria-current={r === now || undefined} disabled={!accountFor(r)} onClick={() => { m.setOpen(false); switchRole(r) }} className="flex w-full items-center justify-between gap-3 rounded-lg px-3 py-2 text-start text-navy enabled:hover:bg-champagne-soft disabled:opacity-50"><span className="leading-snug"><span className="block text-[0.95rem] font-semibold">{tx(ROLE_INFO[r].name)}</span><span className="text-sm text-muted">{accountFor(r) ? tx(ROLE_INFO[r].text) : tx('No active account')}</span></span>{r === now && <Check className="size-4 shrink-0 text-gold" strokeWidth={2} aria-hidden />}</button></li>)}</ul>
+        </div>
       )}
     </div>
   )
@@ -103,6 +125,7 @@ function Notifications() {
   const { seen = '' } = useCms()
   const items = [
     ...(can('enquiries') ? loadRequests().filter((r) => r.status === 'new').map((r) => ({ to: `/admin/enquiries/${r.reference}`, title: tx('New enquiry: {a}', { a: r.data.fullName || r.reference }), at: r.receivedAt })) : []),
+    ...(may('requests') ? staffViews().flatMap((v) => (v.requests ?? []).filter((r) => r.status === 'new').map((r) => ({ to: `/admin/clients/${v.id}/demandes?ref=${r.id}`, title: tx('New client request: {a}', { a: v.name }), at: r.createdAt }))) : []),
     ...draftDocs().filter((d) => canEdit(d.id)).map((d) => ({ to: editPath(d.id), title: tx('Draft to publish: {a}', { a: docTitle(d.id) }), at: d.updatedAt ?? '' })),
   ].sort((a, b) => b.at.localeCompare(a.at))
   const fresh = items.filter((i) => i.at > seen).length
@@ -127,13 +150,14 @@ function Profile() {
     <div ref={m.box} onKeyDown={m.onKeyDown} className="relative">
       <button type="button" aria-expanded={m.open} aria-label={tx('Account: {name}', { name: user.name })} onClick={() => m.setOpen(!m.open)} className="flex min-h-10 items-center gap-2.5 rounded-lg px-1.5 text-start hover:bg-champagne-soft">
         <span className="grid size-9 shrink-0 place-items-center rounded-full bg-navy text-sm font-semibold text-ivory" aria-hidden>{user.name.split(' ').map((w) => w[0]).slice(0, 2).join('')}</span>
-        <span className="leading-tight max-lg:hidden"><span className="block text-sm font-semibold text-navy">{user.name}</span><span className="block text-xs text-muted">{tx(ROLE_INFO[user.role].name)}</span></span>
+        <span className="whitespace-nowrap leading-tight max-lg:hidden"><span className="block text-sm font-semibold text-navy">{user.name}</span><span className="block text-xs text-muted">{tx(ROLE_INFO[user.role].name)}</span></span>
         <ChevronDown className="size-4 text-navy max-lg:hidden" strokeWidth={1.75} aria-hidden />
       </button>
       {m.open && (
         <div className={`${sheet} end-0 w-72 p-1.5 max-sm:w-auto`}>
           <p className="border-b border-line px-3 pb-3 pt-2 text-[0.95rem] leading-snug"><span className="block font-semibold text-navy">{user.name}</span><span className="block break-all">{user.email}</span><span className="mt-1 block text-sm text-muted">{tx(ROLE_INFO[user.role].name)}</span></p>
           <a href="/" target="_blank" rel="noopener" className={`${row} mt-1.5`}><ExternalLink className="size-4" strokeWidth={1.5} aria-hidden />{tx('View the website')}</a>
+          <a href="/espace-client" target="_blank" rel="noopener" className={row}><ExternalLink className="size-4" strokeWidth={1.5} aria-hidden />{tx('Open the client portal')}</a>
           {can('users') && <Link to="/admin/users" className={row}><UserRound className="size-4" strokeWidth={1.5} aria-hidden />{tx('Manage accounts')}</Link>}
           <button type="button" className={row} onClick={logout}><LogOut className="size-4" strokeWidth={1.5} aria-hidden />{tx('Sign out')}</button>
         </div>
@@ -156,12 +180,14 @@ export function Layout({ children }: { children: ReactNode }) {
   }, [])
   const fold = () => { localStorage.setItem('bhs.admin-narrow', narrow ? '' : '1'); setNarrow(!narrow) }
   const small = narrow && !open
+  // Only the people who answer requests get the reminder
+  const asked = may('requests') ? staffViews().flatMap((v) => v.requests ?? []).filter((r) => r.status === 'new').length : 0
   const waiting = can('enquiries') ? loadRequests().filter((r) => r.status === 'new').length : 0
   return (
     <div data-admin className="min-h-dvh bg-[#f7f5f1] lg:flex" onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}>
       <a href="#admin-main" onClick={(e) => { e.preventDefault(); main.current?.focus() }} className="sr-only focus:not-sr-only focus:fixed focus:start-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-navy focus:px-4 focus:py-2 focus:text-ivory">{tx('Skip to content')}</a>
       {open && <div className="fixed inset-0 z-40 bg-navy-deep/60 lg:hidden" onClick={() => setOpen(false)} aria-hidden />}
-      <aside className={`z-50 flex flex-col bg-navy text-ivory/85 max-lg:fixed max-lg:inset-y-0 max-lg:start-0 max-lg:w-72 max-lg:max-w-[85vw] max-lg:transition-transform lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 ${open ? '' : 'max-lg:invisible ltr:max-lg:-translate-x-full rtl:max-lg:translate-x-full'} ${narrow ? 'lg:w-[4.5rem]' : 'lg:w-64'}`}>
+      <aside className={`z-50 flex flex-col bg-navy text-ivory/85 max-lg:fixed max-lg:inset-y-0 max-lg:start-0 max-lg:w-72 max-lg:max-w-[85vw] max-lg:transition-transform lg:sticky lg:top-0 lg:h-dvh lg:shrink-0 ${open ? '' : 'max-lg:invisible ltr:max-lg:-translate-x-full rtl:max-lg:translate-x-full'} ${narrow ? 'lg:w-[4.5rem]' : 'lg:w-[17.75rem]'}`}>
         <div className="flex h-16 items-center justify-between gap-2 px-4">
           <Link to="/admin" className="flex items-center gap-3" aria-label={tx('BHS admin, dashboard')}>
             {small ? <span className="grid size-10 place-items-center font-serif text-xl text-ivory">{tx('BHS')}</span> : <><img src={SITE.logo ? photoSrc(SITE.logo) : '/brand/bhs-logo.png'} alt="" className={`h-9 w-auto ${SITE.logo ? '' : 'brightness-0 invert'}`} /><span className="border-s border-ivory/40 ps-3 text-ivory">{tx('Admin')}</span></>}
@@ -170,12 +196,12 @@ export function Layout({ children }: { children: ReactNode }) {
         </div>
         <nav aria-label={tx('Admin')} className="flex-1 overflow-y-auto px-3 pb-4 pt-2">
           {GROUPS.map(([group, ids]) => {
-            const items = NAV.map(([to, label, ...rest]) => [to, tx(label), ...rest] as (typeof NAV)[number]).filter(([to, , , perm]) => ids.includes(to) && can(perm))
+            const items = NAV.map(([to, label, ...rest]) => [to, tx(label), ...rest] as (typeof NAV)[number]).filter(([to, , , perm]) => ids.includes(to) && allowed(to, perm))
             return items.length > 0 && (
               <div key={group} className={group ? (small ? 'mt-3 border-t border-ivory/15 pt-3' : 'mt-5') : ''}>
                 {group && !small && <p className="mb-1.5 px-3 text-[0.8rem] text-ivory/60">{tx(group)}</p>}
                 <ul className="space-y-0.5">{items.map(([to, label, Icon]) => {
-                  const n = to === 'enquiries' ? waiting : 0
+                  const n = to === 'enquiries' ? waiting : to === 'clients' ? asked : 0
                   return (
                     <li key={to}><NavLink to={`/admin/${to}`.replace(/\/$/, '')} end={!to} title={small ? label : undefined} aria-label={n ? tx('{label}, {n} new', { label, n }) : label} className={({ isActive }) => `group/nav relative flex min-h-9 items-center gap-3 rounded-lg px-3 text-[0.925rem] leading-snug transition-colors max-lg:min-h-11 ${isActive ? 'bg-ivory/12 font-semibold text-ivory' : 'hover:bg-ivory/6 hover:text-ivory'}`}>
                       <Icon className="size-[1.15rem] shrink-0 text-ivory/65 transition-colors group-hover/nav:text-ivory group-aria-[current=page]/nav:text-champagne" strokeWidth={1.5} aria-hidden />
@@ -197,7 +223,7 @@ export function Layout({ children }: { children: ReactNode }) {
         <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-white px-3 sm:gap-4 sm:px-6">
           <IconBtn label="Open menu" className="lg:hidden" aria-expanded={open} onClick={() => setOpen(true)}><Menu className="size-5" strokeWidth={1.75} /></IconBtn>
           <GlobalSearch />
-          <div className="ms-auto flex items-center gap-1 sm:gap-2"><LangMenu /><Notifications /><Profile /></div>
+          <div className="ms-auto flex items-center gap-1 sm:gap-2"><RoleSwitcher /><LangMenu /><Notifications /><Profile /></div>
         </header>
         <main ref={main} id="admin-main" tabIndex={-1} className="mx-auto w-full max-w-[90rem] px-4 py-6 outline-none sm:px-6 lg:px-8">{children}</main>
         <p className="mx-auto max-w-[90rem] px-4 pb-6 text-sm text-muted sm:px-6 lg:px-8">{tx('Demonstration. Everything is stored in this browser, and nothing is sent to BHS or to guests.')}</p>

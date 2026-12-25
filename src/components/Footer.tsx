@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { SITE, telHref } from '../config/site'
 import { useI18n } from '../i18n'
 import { LanguageSelector, Logo, NAV } from './Header'
@@ -19,7 +20,7 @@ export function Footer() {
         </div>
         <div>
           <h2 className={h}>{c.footer.explore}</h2>
-          <ul>{NAV.map(([k, to]) => <li key={k}><L to={to} className={a}>{c.nav[k]}</L></li>)}</ul>
+          <ul>{NAV.map(([k, to]) => <li key={k}><L to={to} className={a}>{c.nav[k]}</L></li>)}<li><Link to="/espace-client" className={a}>{c.footer.portal}</Link></li></ul>
         </div>
         <div>
           <h2 className={h}>{c.footer.contact}</h2>

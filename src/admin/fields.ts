@@ -8,7 +8,7 @@ import { adminLang, known, tx } from './i18n'
 
 export interface Field { key: string; label: string; long?: boolean; hint?: string }
 export interface Slot { key: string; label: string; original: string }
-export interface Group { id: string; title: string; note?: string; fields: Field[]; slots?: Slot[]; custom?: 'featured' | 'promos' | 'stats' | 'faq' | 'contact' | 'general' | 'languages' | 'social' }
+export interface Group { id: string; title: string; note?: string; fields: Field[]; slots?: Slot[]; custom?: 'banner' | 'featured' | 'promos' | 'stats' | 'faq' | 'contact' | 'general' | 'languages' | 'social' }
 
 const at = (root: unknown, path: string) => path.split('.').reduce<unknown>((o, k) => (o as Record<string, unknown> | undefined)?.[k], root)
 /** The text the website was delivered with. Empty for content created in the admin. */
@@ -36,7 +36,7 @@ const slot = (key: string, label: string, original: string): Slot => ({ key, lab
 
 const PAGES: Record<PageId, { title: string; path: string; groups: Group[] }> = {
   home: { title: 'Homepage', path: '', groups: [
-    g('hero', 'Hero', 'home', 'title lead', { slots: [slot('home.hero', 'Main image', 'living-kitchen')] }),
+    g('hero', 'Hero', 'home', 'title lead', { custom: 'banner', note: 'The pictures slide to the left, one after the other, in this order. A single picture stays still.' }),
     g('search', 'Search button', 'search', 'submit note'),
     g('spaces', 'Apartments and hotels', 'home', 'spaceTitle apartments hotels', { slots: [slot('home.apartments', 'Apartments image', 'living-beige'), slot('home.hotels', 'Hotels image', 'hotel-calm')] }),
     g('featured', 'Featured properties', 'home', 'featuredTitle featuredCta', { custom: 'featured', note: 'Shown in this order. The first one also appears in the Accommodation menu.' }),

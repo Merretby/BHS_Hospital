@@ -50,11 +50,15 @@ export interface CategoryData {
 }
 
 export interface Promo { id: string; on: boolean; image: string; link: string }
+/** One picture of the homepage banner. link: the page it opens, or empty */
+export interface Slide { id: string; image: string; link: string }
+export const BANNER_SECONDS = [4, 6, 8, 10] as const
+export const BANNER_MAX = 10
 export interface Stat { id: string; value: string }
 export const FAQ_CATEGORIES = ['booking', 'arrival', 'stay', 'other'] as const
 export type FaqCategory = (typeof FAQ_CATEGORIES)[number]
 export interface FaqItem { id: string; category: FaqCategory }
-export interface PageData { images?: Record<string, string>; featured?: string[]; promos?: Promo[]; stats?: Stat[]; items?: FaqItem[] }
+export interface PageData { images?: Record<string, string>; featured?: string[]; banner?: Slide[]; bannerSeconds?: number; promos?: Promo[]; stats?: Stat[]; items?: FaqItem[] }
 export interface ContactData { email: string; officePhone: string; mobilePhone: string; address: string }
 export interface SettingsData { siteName: string; logo: string; defaultLang: Lang; languages: Lang[]; social: Record<string, string> }
 
@@ -64,13 +68,13 @@ export type DocId = PageId | `property:${string}` | `category:${string}`
 
 export const ROLES = ['super', 'content', 'property', 'reservations'] as const
 export type Role = (typeof ROLES)[number]
-export const PERMS = ['properties', 'categories', 'enquiries', 'media', 'content', 'translations', 'publish', 'users', 'activity', 'settings'] as const
+export const PERMS = ['properties', 'categories', 'enquiries', 'clients', 'media', 'content', 'translations', 'publish', 'users', 'activity', 'settings'] as const
 export type Perm = (typeof PERMS)[number]
 export const ROLE_PERMS: Record<Role, readonly Perm[]> = {
   super: PERMS,
   content: ['media', 'content', 'translations', 'publish', 'activity'],
-  property: ['properties', 'categories', 'media', 'publish', 'activity'],
-  reservations: ['enquiries', 'activity'],
+  property: ['properties', 'categories', 'clients', 'media', 'publish', 'activity'],
+  reservations: ['enquiries', 'clients', 'activity'],
 }
 export interface User { id: string; name: string; email: string; role: Role; active: boolean; perms: Perm[]; lastLogin?: string }
 

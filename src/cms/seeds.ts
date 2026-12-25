@@ -4,7 +4,7 @@ import { BASE_PROPERTIES } from '../data/properties'
 import { DETAIL_DICTS, LANGS } from '../i18n/dicts'
 import { isThonPhoto } from '../data/media'
 import type { Lang, Photo } from '../types'
-import { PAGE_IDS, type CategoryData, type DocId, type DocValue, type FaqCategory, type MediaInfo, type PageData, type PropertyData, type Texts, type Tier } from './model'
+import { PAGE_IDS, type CategoryData, type DocId, type DocValue, type FaqCategory, type MediaInfo, type PageData, type PropertyData, type Slide, type Texts, type Tier } from './model'
 
 const each = (make: (l: Lang) => Record<string, string>): Texts => Object.fromEntries(LANGS.map((l) => [l, make(l)]))
 const HOTEL = 'Thon Hotel Bristol Stephanie'
@@ -34,8 +34,15 @@ BASE_PROPERTIES.forEach((p, order) => {
 })
 
 const FAQ: FaqCategory[] = ['booking', 'booking', 'booking', 'arrival', 'stay', 'stay']
+const BANNER: Slide[] = [
+  { id: 'b1', image: 'living-kitchen', link: '' },
+  { id: 'b2', image: 'florence/two-living', link: '/accommodation/thon-residence-florence' },
+  { id: 'b3', image: 'bristol/suite-living', link: '/accommodation/thon-hotel-bristol-stephanie' },
+]
+/** Pages saved before the banner existed keep the single picture that was chosen then. */
+export const bannerOf = (d: PageData): Slide[] => (d.banner?.length ? d.banner : d.images?.['home.hero'] ? [{ ...BANNER[0], image: d.images['home.hero'] }, ...BANNER.slice(1)] : BANNER)
 const pages: Record<(typeof PAGE_IDS)[number], object> = {
-  home: { images: {}, featured: ['thon-residence-florence', 'thon-hotel-bristol-stephanie'], promos: [] } satisfies PageData,
+  home: { images: {}, banner: BANNER, bannerSeconds: 6, featured: ['thon-residence-florence', 'thon-hotel-bristol-stephanie'], promos: [] } satisfies PageData,
   about: { images: {}, stats: [{ id: 'units', value: '250+' }] } satisfies PageData,
   who: { images: {} }, services: { images: {} },
   contact: { email: SITE_BASE.email, officePhone: SITE_BASE.officePhone, mobilePhone: SITE_BASE.mobilePhone, address: '' },

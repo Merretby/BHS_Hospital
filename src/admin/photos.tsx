@@ -1,6 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react'
 import { ArrowLeft, ArrowRight, ImagePlus, Trash2, Upload } from 'lucide-react'
 import { isForeign, isOfficial, isThonPhoto, photoSrc } from '../data/media'
+import { bannerOf } from '../cms/seeds'
 import { mediaIds, mediaInfo, saveUpload } from '../cms/store'
 import type { DocId, PageData, PropertyData, CategoryData } from '../cms/model'
 import { allDocs, type Doc } from '../cms/store'
@@ -11,13 +12,13 @@ import { docTitle, pageSlots } from './fields'
 import { Btn, Chips, FULL, IconBtn, Modal, SearchBox, useUi } from './ui'
 
 /** Shrinks the image in the browser, so a few of them fit in the demo storage. */
-async function shrink(file: File): Promise<string> {
+export async function shrink(file: File, max = 1400): Promise<string> {
   const url = URL.createObjectURL(file)
   try {
     const img = new Image()
     img.src = url
     await img.decode()
-    const scale = Math.min(1, 1400 / Math.max(img.naturalWidth, img.naturalHeight))
+    const scale = Math.min(1, max / Math.max(img.naturalWidth, img.naturalHeight))
     const canvas = document.createElement('canvas')
     canvas.width = Math.max(1, Math.round(img.naturalWidth * scale))
     canvas.height = Math.max(1, Math.round(img.naturalHeight * scale))
@@ -75,7 +76,7 @@ export function usesOf(photo: string): { id: DocId; title: string }[] {
     if (d.id.startsWith('property:')) { const p = v.data as PropertyData; return p.hero === photo || p.groupPhoto === photo || p.photos.some((x) => x.id === photo) || p.facilities.some((f) => f.photo === photo) }
     if (d.id.startsWith('category:')) return (v.data as CategoryData).photos.some((x) => x.id === photo)
     const data = v.data as PageData & { logo?: string }
-    return data.logo === photo || !!data.promos?.some((p) => p.image === photo) || pageSlots.some((s) => s.page === d.id && (data.images?.[s.key] || s.original) === photo)
+    return data.logo === photo || (d.id === 'home' && bannerOf(data).some((s) => s.image === photo)) || !!data.promos?.some((p) => p.image === photo) || pageSlots.some((s) => s.page === d.id && (data.images?.[s.key] || s.original) === photo)
   })
   return allDocs().filter(inDoc).map((d) => ({ id: d.id, title: docTitle(d.id) }))
 }

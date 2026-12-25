@@ -26,7 +26,9 @@ Every page exists in `/fr` (default), `/en` and `/ar` (right-to-left).
 | `/en/who-we-serve`, `/en/our-services`, `/en/about-us` | Content pages, FAQ |
 | `/en/contact` | Two-step enquiry form |
 | `/en/privacy-policy`, `/en/cookie-policy`, `/en/legal-notice` | Legal placeholders |
-| `/admin` | Admin dashboard and CMS demo, in English, French and Arabic. Demo accounts are shown on its sign-in page |
+| `/admin` | Admin dashboard and CMS demo, in French (default), English and Arabic. Demo accounts are shown on its sign-in page |
+| `/admin/clients` | Client profiles: organisations and individuals, in French only |
+| `/espace-client` | Client portal demo, in French only: sign in, create an account, or enter with a demo account |
 
 To see the form's error state, open `/en/contact?simulate=failure`: the first submission fails, the answers are kept and a retry works.
 
@@ -40,6 +42,12 @@ src/
   cms/store.ts        Drafts and published versions (localStorage), and how they reach the public pages
   cms/seeds.ts        Starting content, built from the files below
   cms/demo.ts         Demo accounts, sample activity and invented page views
+  clients/model.ts    Client data, roles and the access matrix
+  clients/access.ts   What each admin role may read and do
+  clients/portal.ts   What each client account may read and do
+  clients/seed.ts     Fictional clients, requests, quotes, bookings and invoices
+  clients/logins.ts   Accounts with a password: sign-up, sign-in, first login
+  portal/             Client portal pages. Entry.tsx holds sign-in and sign-up
   config/site.ts      Starting contact details
   data/properties.ts  Starting property data. A missing fact is shown as pending, never guessed
   data/details.ts     Full property pages: categories, photos, services, arrival
@@ -67,11 +75,25 @@ docs/BRAND.md         Logo, colours, typefaces
 - **Language of the admin.** The globe button changes the interface, not the website. English is written in the components; a text without translation shows in English. The activity log is stored in English and translated on screen.
 - **Reset.** Settings, then "Reset the demonstration", restores the starting state.
 
+## How client profiles work
+
+- **Same data on both sides.** The admin and the client portal read the same records, so a change on one side shows on the other. Everything is stored in this browser under `bhs.clients`.
+- **Access.** Pages never read the records directly. `access.ts` and `portal.ts` return a copy without the restricted parts, and check the role again on every action. Change the rules in `ACCESS` in `clients/model.ts`; "Gestion des accès" displays them.
+- **Try the roles.** The role menu in the admin's top bar switches between the four roles.
+- **Accounts.** A client creates an account for one of the four profiles, and it appears in the admin at once. Someone added by BHS or by their organisation chooses a password with "Première connexion". Demo accounts have no password.
+- **Passwords** are kept as a salted hash in this browser only. This needs https or localhost. There is no reset by e-mail, because the demo sends none.
+- **Internal notes** never reach the portal.
+- **Separate from the website form.** "Demandes" lists enquiries from the public form. Requests made in the portal are in the client's profile.
+- **Languages.** The French text is the source, passed through `tx()`, so other languages can be added later.
+- **No medical data.** Forms ask for practical needs only.
+
+**Homepage banner:** Website content, Homepage, Hero. Add up to 10 pictures, order them, choose the page each one opens and the time per picture, then publish. They always slide to the left. Visitors can pause them, and they stay still on devices set to reduce movement. A picture linked to a property that it does not show is labelled as representative.
+
 To give a property a full page: add at least one category to it in the admin. To change the starting content for everyone, edit `src/data/` and `src/i18n/`. Confirm in writing that new photos may be used, and log them in `docs/IMAGE-SOURCES.md`.
 The admin does not let anyone publish the supplied Thon photos for another property.
 
 ## Before launch
 
-**The `/admin` sign-in and roles are a simulation and protect nothing.** They run in the browser, and the demo password is in the code. Before launch, the admin needs a server that stores the content, real accounts, permission checks on every request, and privacy rules for guest data.
+**The `/admin` and `/espace-client` sign-ins and roles are a simulation and protect nothing.** They run in the browser, and the demo password is in the code. Before launch, the admin needs a server that stores the content, real accounts, permission checks on every request, and privacy rules for guest data.
 
 Remove the `noindex` tag in `index.html`, connect the form (in `src/pages/Contact.tsx`, the timer stands in for the network call), and work through `docs/VALIDATION.md`.

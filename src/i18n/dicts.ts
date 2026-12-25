@@ -1,4 +1,4 @@
-import type { Lang } from '../types'
+import type { Lang, Photo } from '../types'
 import dEn, { type DetailDict } from './details/en'
 import dFr from './details/fr'
 import dAr from './details/ar'
@@ -20,11 +20,15 @@ export interface LiveExtras {
   images: Record<string, string>
   featured: string[]
   promos: LivePromo[]
+  banner: LiveSlide[]
+  bannerSeconds: number
   stats: { id: string; value: string; label: string }[]
   faq: { q: string; a: string; category: string }[]
   hours: string
 }
+/** A picture of the homepage banner, with the page it opens */
+export interface LiveSlide { id: string; image: string; link: string; room: Photo['room'] }
 export interface LiveTexts { c: Dict; d: LiveDetailDict; x: LiveExtras }
-const start = (l: Lang): LiveTexts => ({ c: DICTS[l], d: DETAIL_DICTS[l] as unknown as LiveDetailDict, x: { images: {}, featured: [], promos: [], stats: [], faq: [], hours: '' } })
+const start = (l: Lang): LiveTexts => ({ c: DICTS[l], d: DETAIL_DICTS[l] as unknown as LiveDetailDict, x: { images: {}, featured: [], promos: [], banner: [], bannerSeconds: 6, stats: [], faq: [], hours: '' } })
 export let LIVE: Record<Lang, LiveTexts> = { en: start('en'), fr: start('fr'), ar: start('ar') }
 export const setLive = (v: Record<Lang, LiveTexts>) => { LIVE = v }

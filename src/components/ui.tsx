@@ -46,13 +46,13 @@ export function WhatsAppLink({ kind, children, ...rest }: { kind: 'new' | 'guest
 }
 
 /** Photo from the media library, at two widths. A description written in the admin replaces the automatic one. */
-export function Img({ id, alt, className = '', sizes = '100vw', eager }: { id: string; alt: string; className?: string; sizes?: string; eager?: boolean }) {
+export function Img({ id, alt, className = '', sizes = '100vw', eager }: { id: string; alt: string; className?: string; sizes?: string; /** low: loads at once, after the more important ones */ eager?: boolean | 'low' }) {
   const { lang } = useI18n()
   const src = photoSrc(id)
   return (
     <img
       src={src} srcSet={src.startsWith('data:') ? undefined : `${src} 800w, ${photoSrc(id, 1600)} 1600w`} sizes={sizes} alt={alt && (MEDIA.alt[id]?.[lang] || alt)}
-      loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} decoding="async" className={`object-cover ${className}`}
+      loading={eager ? 'eager' : 'lazy'} fetchPriority={eager === 'low' ? 'low' : eager ? 'high' : undefined} decoding="async" className={`object-cover ${className}`}
     />
   )
 }

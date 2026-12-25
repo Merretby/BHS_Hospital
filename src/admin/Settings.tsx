@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { resetContent } from '../cms/store'
 import { contentChanged } from '../cms/signal'
+import { resetClients } from '../clients/store'
 import { resetRequests } from '../utils/requests'
 import { tx } from './i18n'
 import { currentUser, logout } from './core'
@@ -12,9 +13,10 @@ export default function Settings() {
   const { ask, toast } = useUi()
   const [round, setRound] = useState(0)
   const reset = async () => {
-    if (!(await ask({ title: 'Reset the whole demonstration?', text: 'All drafts, published changes, uploaded images, users, enquiries and the activity log of this browser go back to their starting state. This cannot be undone.', confirm: 'Reset everything', danger: true }))) return
+    if (!(await ask({ title: 'Reset the whole demonstration?', text: 'All drafts, published changes, uploaded images, users, enquiries, clients and the activity log of this browser go back to their starting state. This cannot be undone.', confirm: 'Reset everything', danger: true }))) return
     resetContent()
     resetRequests()
+    resetClients()
     if (!currentUser()) logout()
     contentChanged()
     setRound(round + 1)

@@ -2,7 +2,7 @@ import { lazy, Suspense, type ReactNode } from 'react'
 import { Link, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { I18nProvider } from '../i18n'
 import type { Perm } from '../cms/model'
-import { adminLang, tx } from './i18n'
+import { adminLang, frenchOnly, tx } from './i18n'
 import { can, currentUser, useCms } from './core'
 import Dashboard from './Dashboard'
 import { Layout } from './Layout'
@@ -20,6 +20,9 @@ const Content = lazy(() => import('./Content'))
 const ContentEdit = lazy(() => import('./ContentEdit'))
 const Translations = lazy(() => import('./Translations'))
 const TranslationEdit = lazy(() => import('./TranslationEdit'))
+const Clients = lazy(() => import('./Clients'))
+const ClientDetail = lazy(() => import('./ClientDetail'))
+const ClientAccess = lazy(() => import('./ClientAccess'))
 const Users = lazy(() => import('./Users'))
 const Activity = lazy(() => import('./Activity'))
 const Settings = lazy(() => import('./Settings'))
@@ -38,6 +41,7 @@ export default function AdminApp() {
   const { pathname } = useLocation()
   const user = currentUser()
   const here = pathname.replace(/^\/admin\/?/i, '').replace(/\/$/, '')
+  frenchOnly(/^clients(\/|$)/i.test(here))
   let page: ReactNode
   if (!user) page = here === 'login' ? <Login /> : <Navigate to="/admin/login" replace />
   else if (here === 'login') page = <Navigate to="/admin" replace />
@@ -53,6 +57,9 @@ export default function AdminApp() {
             <Route path="categories/:id" element={<Need perm="categories"><CategoryEdit /></Need>} />
             <Route path="enquiries" element={<Need perm="enquiries"><Enquiries /></Need>} />
             <Route path="enquiries/:reference" element={<Need perm="enquiries"><EnquiryDetail /></Need>} />
+            <Route path="clients" element={<Clients />} />
+            <Route path="clients/acces" element={<ClientAccess />} />
+            <Route path="clients/:id/:tab?" element={<ClientDetail />} />
             <Route path="media" element={<Need perm="media"><Media /></Need>} />
             <Route path="content" element={<Need perm="content"><Content /></Need>} />
             <Route path="content/:id" element={<Need perm="content"><ContentEdit /></Need>} />
