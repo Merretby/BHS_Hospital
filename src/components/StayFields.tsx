@@ -26,7 +26,7 @@ export function DateFields({ value, onChange, errors = {}, idPrefix, required }:
   const trigger = (k: 'checkIn' | 'checkOut') => (
     <div className="min-w-0">
       <span className="label" id={`${idPrefix}-${k}-label`}>{c.dates[k]}{star}</span>
-      <button type="button" id={`${idPrefix}-${k}`} className={`field truncate ${value[k] ? '' : 'text-muted'}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-invalid={!!errors[k]} aria-labelledby={`${idPrefix}-${k}-label ${idPrefix}-${k}`} aria-describedby={errors[k] ? `${idPrefix}-${k}-error` : undefined}>
+      <button type="button" id={`${idPrefix}-${k}`} className={`field truncate max-sm:px-2 ${value[k] ? '' : 'text-muted max-sm:text-[0.85rem]'}`} onClick={() => setOpen(!open)} aria-expanded={open} aria-invalid={!!errors[k]} aria-labelledby={`${idPrefix}-${k}-label ${idPrefix}-${k}`} aria-describedby={errors[k] ? `${idPrefix}-${k}-error` : undefined}>
         {value[k] ? date(value[k]) : c.dates.add}
       </button>
       <ErrorText id={`${idPrefix}-${k}-error`}>{err(k)}</ErrorText>
@@ -68,7 +68,7 @@ export function DateFields({ value, onChange, errors = {}, idPrefix, required }:
 export function DateToggles({ value, onChange }: Pick<Props, 'value' | 'onChange'>) {
   const { c } = useI18n()
   return (
-    <div className="flex flex-wrap gap-x-8">
+    <div className="flex flex-wrap gap-x-8 max-sm:flex-col">
       <Check label={c.dates.flexible} checked={value.flexible} onChange={(flexible) => onChange({ flexible })} />
       <Check label={c.dates.unsure} checked={value.unsure} onChange={(unsure) => onChange({ unsure, checkOut: '', duration: '' })} />
     </div>

@@ -17,7 +17,7 @@ export function Logo({ light }: { light?: boolean }) {
   return (
     <L to="/" className="flex shrink-0 items-center gap-3" dir="ltr" aria-label="BHS Hospitality">
       <img src={SITE.logo ? photoSrc(SITE.logo) : '/brand/bhs-logo.png'} alt="" width={SITE.logo ? undefined : 285} height={SITE.logo ? undefined : 119} className={`h-10 w-auto sm:h-[3.25rem] ${light && !SITE.logo ? 'brightness-0 invert' : ''}`} />
-      <span className={`border-s ps-3 text-base ${light ? 'border-ivory/40 text-ivory' : 'hidden border-champagne text-navy min-[400px]:block'}`}>Hospitality</span>
+      <span className={`border-s ps-3 text-base ${light ? 'border-ivory/40 text-ivory' : 'hidden border-champagne text-navy min-[480px]:block'}`}>Hospitality</span>
     </L>
   )
 }
@@ -113,7 +113,7 @@ export function Header() {
   const [open, setOpen] = useState(false)
   const [menuTop, setMenuTop] = useState(0)
   const bar = useRef<HTMLElement>(null)
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
   const toggle = useRef<HTMLButtonElement>(null)
   useEffect(() => setOpen(false), [pathname])
   useEffect(() => {
@@ -167,7 +167,7 @@ export function Header() {
               : <NavLink key={k} to={href(to)} end={to === '/'} className={({ isActive }) => navItem(isActive)}>{c.nav[k]}</NavLink>)}
           </nav>
           <div className="flex items-center gap-1 sm:gap-3">
-            <ButtonLink to="/accommodation" className="min-h-11 whitespace-nowrap px-4 text-sm sm:px-5 sm:text-[0.95rem]"><Search className="size-4 max-[380px]:hidden" strokeWidth={2} aria-hidden /><span className="sm:hidden">{c.nav.ctaShort}</span><span className="max-sm:hidden">{c.nav.cta}</span></ButtonLink>
+            <ButtonLink to="/accommodation" className="min-h-11 whitespace-nowrap px-3.5 text-sm sm:px-5 sm:text-[0.95rem]"><Search className="size-4 max-[380px]:hidden" strokeWidth={2} aria-hidden /><span className="sm:hidden">{c.nav.ctaShort}</span><span className="max-sm:hidden">{c.nav.cta}</span></ButtonLink>
             <button ref={toggle} type="button" className="-me-2 grid size-11 place-items-center rounded-lg text-navy xl:hidden" onClick={toggleMenu} aria-expanded={open} aria-controls="mobile-menu" aria-label={open ? c.nav.closeMenu : c.nav.openMenu}>{open ? <X strokeWidth={1.75} /> : <Menu strokeWidth={1.75} />}</button>
           </div>
         </div>
@@ -175,9 +175,18 @@ export function Header() {
           <div id="mobile-menu" style={{ top: menuTop }} className="fixed inset-x-0 bottom-0 overflow-y-auto bg-ivory xl:hidden">
             <div className="wrap flex min-h-full flex-col pb-8 pt-3">
               <nav aria-label={c.nav.main}>
-                {NAV.map(([k, to]) => <NavLink key={k} to={href(to)} end={to === '/'} onClick={() => setOpen(false)} className={({ isActive }) => `flex min-h-15 items-center justify-between border-b border-line font-serif text-2xl text-navy ${isActive ? 'border-champagne' : ''}`}>{c.nav[k]}<ArrowRight className="size-5 text-gold rtl:-scale-x-100" strokeWidth={1.5} aria-hidden /></NavLink>)}
+                {NAV.map(([k, to]) => <NavLink key={k} to={href(to)} end={to === '/'} onClick={() => setOpen(false)} className={({ isActive }) => `flex min-h-13 items-center justify-between border-b border-line font-serif text-xl text-navy ${isActive ? 'border-champagne' : ''}`}>{c.nav[k]}<ArrowRight className="size-5 text-gold rtl:-scale-x-100" strokeWidth={1.5} aria-hidden /></NavLink>)}
               </nav>
-              <div className="mt-auto space-y-3 pt-8">
+              <div className="mt-3 flex flex-wrap items-center gap-x-6 text-navy">
+                <Link to="/espace-client" className="inline-flex min-h-11 items-center gap-2 font-semibold"><UserRound className="size-5 text-gold" strokeWidth={1.5} aria-hidden />{c.footer.portal}</Link>
+                <a href={telHref(SITE.officePhone)} className="inline-flex min-h-11 items-center gap-2 font-semibold"><Phone className="size-5 text-gold" strokeWidth={1.5} aria-hidden /><bdi dir="ltr">{SITE.officePhone}</bdi></a>
+              </div>
+              {SITE.languages.length > 1 && (
+                <ul aria-label={c.nav.language} className="mt-3 flex gap-2">
+                  {SITE.languages.map((l) => <li key={l} className="flex-1"><Link to={`/${l}${pathname.replace(/^\/[^/]+/, '')}${search}`} replace preventScrollReset state={{ keepScroll: true }} hrefLang={l} lang={l} aria-current={l === lang || undefined} onClick={() => setOpen(false)} className={`grid min-h-11 place-items-center rounded-lg border px-2 text-[0.95rem] ${l === lang ? 'border-navy bg-navy font-semibold text-ivory' : 'border-line bg-paper text-navy'}`}>{LANG_NAMES[l]}</Link></li>)}
+                </ul>
+              )}
+              <div className="mt-auto space-y-3 pt-6">
                 <WhatsAppLink kind="new" className={btn('primary', 'w-full')}><WhatsAppIcon />{c.footer.newEnquiry}</WhatsAppLink>
                 <WhatsAppLink kind="guest" className={btn('outline', 'w-full')}><WhatsAppIcon />{c.footer.guestHelp}</WhatsAppLink>
               </div>

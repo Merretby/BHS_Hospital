@@ -48,7 +48,7 @@ export function CategoryCard({ category: k, kind, selected, bed, wide, quote, on
         <p className="mt-2">{t.text}</p>
         <dl className="mt-5 grid grid-cols-2 gap-x-6 border-t border-line text-[0.95rem] sm:grid-cols-3">
           {facts.map(([Icon, label, value], i) => (
-            <div key={label} className={`border-b border-line py-3 ${i === 3 ? 'col-span-full' : i === 2 ? 'max-sm:col-span-full' : ''}`}>
+            <div key={label} className={`border-b border-line py-3 ${i === 3 ? 'sm:col-span-full' : ''}`}>
               <dt className="flex items-center gap-2 text-sm text-muted"><Icon className="size-4 text-gold" strokeWidth={1.5} aria-hidden />{label}</dt>
               <dd className={`mt-0.5 ${value ? 'font-semibold text-navy' : 'text-muted'}`}>{value ?? c.common.pending}</dd>
             </div>

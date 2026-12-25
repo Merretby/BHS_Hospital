@@ -21,16 +21,16 @@ export default function Services() {
     <>
       <Seo {...c.meta.services} />
       <PageHead title={s.title} lead={s.lead} photo={img('services.header', 'hotel-salon')} />
-      <div className="wrap py-12 sm:py-16">
+      <div className="wrap py-8 sm:py-16">
         <dl className="card grid px-6 md:grid-cols-3">
           {(['included', 'optional', 'confirm'] as const).map((k) => <div key={k} className="border-line py-5 max-md:not-first:border-t md:not-first:border-s md:not-first:ps-6 md:pe-6"><dt className="flex items-center gap-2.5 font-semibold text-navy"><Mark k={k} />{s.legend[k]}</dt><dd className="mt-1 text-[0.95rem]">{s.legendText[k]}</dd></div>)}
         </dl>
       </div>
       <section className="wrap">
         <h2 className="h2">{s.coreTitle}</h2>
-        <div className="mt-8 grid gap-5 lg:grid-cols-3">
+        <div className="mt-6 grid gap-4 sm:mt-8 sm:gap-5 lg:grid-cols-3">
           {CORE.map((id) => (
-            <article key={id} className="card flex flex-col p-6 sm:p-8">
+            <article key={id} className="card flex flex-col p-5 sm:p-8">
               <h3 className="h3">{s.items[id].title}</h3>
               <p className="mb-6 mt-3">{s.items[id].text}</p>
               <ul className="mt-auto space-y-2 border-t border-line pt-5 text-[0.95rem] text-navy">{s.items[id].points.map((x) => <li key={x} className="flex gap-2.5"><Check className="mt-1 size-4 shrink-0 text-gold" strokeWidth={1.75} aria-hidden />{x}</li>)}</ul>
@@ -38,9 +38,9 @@ export default function Services() {
           ))}
         </div>
       </section>
-      <section className="wrap py-20">
+      <section className="wrap py-14 sm:py-20">
         <h2 className="h2">{s.extraTitle}</h2>
-        <div className="mt-10 grid gap-10 lg:grid-cols-3 lg:gap-8">
+        <div className="mt-7 grid gap-10 sm:mt-10 lg:grid-cols-3 lg:gap-8">
           {EXTRA.map(({ id, photo, status }) => (
             <article key={id}>
               <Img id={img(`services.${id}`, photo)} alt="" sizes="(min-width: 1024px) 380px, 100vw" className="aspect-[16/10] w-full rounded-2xl" />

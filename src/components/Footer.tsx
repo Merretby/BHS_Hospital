@@ -7,11 +7,11 @@ import { L, WhatsAppIcon, WhatsAppLink } from './ui'
 export function Footer() {
   const { c, x } = useI18n()
   const social = Object.entries(SITE.social).filter(([, url]) => url.startsWith('https://'))
-  const a = 'inline-flex min-h-9 items-center gap-2 text-ivory/85 hover:text-ivory hover:underline hover:decoration-champagne hover:underline-offset-4'
-  const h = 'mb-3 text-lg text-champagne'
+  const a = 'inline-flex min-h-11 sm:min-h-9 items-center gap-2 text-ivory/85 hover:text-ivory hover:underline hover:decoration-champagne hover:underline-offset-4'
+  const h = 'mb-1 sm:mb-3 text-lg text-champagne'
   return (
     <footer className="bg-navy text-ivory/85">
-      <div className="wrap grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.4fr_1fr]">
+      <div className="wrap grid gap-8 py-10 sm:gap-10 sm:py-14 sm:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1.4fr_1fr]">
         <div>
           <Logo light />
           <p className="mt-5 max-w-xs text-[0.95rem]">{c.footer.text}</p>
@@ -20,7 +20,7 @@ export function Footer() {
         </div>
         <div>
           <h2 className={h}>{c.footer.explore}</h2>
-          <ul>{NAV.map(([k, to]) => <li key={k}><L to={to} className={a}>{c.nav[k]}</L></li>)}<li><Link to="/espace-client" className={a}>{c.footer.portal}</Link></li></ul>
+          <ul className="max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-6">{NAV.map(([k, to]) => <li key={k}><L to={to} className={a}>{c.nav[k]}</L></li>)}<li><Link to="/espace-client" className={a}>{c.footer.portal}</Link></li></ul>
         </div>
         <div>
           <h2 className={h}>{c.footer.contact}</h2>

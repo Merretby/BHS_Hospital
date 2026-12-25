@@ -16,14 +16,14 @@ export function SearchPanel({ initial }: { initial: Criteria }) {
     navigate(withQuery(`/${lang}/accommodation`, writeCriteria(v)))
   }
   return (
-    <form onSubmit={submit} role="search" aria-label={c.search.label} className="rounded-2xl border border-line bg-paper p-5 shadow-panel sm:p-7">
-      <div className="grid items-end gap-4 lg:grid-cols-[1.7fr_0.7fr_0.8fr_auto]">
+    <form onSubmit={submit} role="search" aria-label={c.search.label} className="rounded-2xl border border-line bg-paper p-4 shadow-panel sm:p-7">
+      <div className="grid items-end gap-3 sm:gap-4 lg:grid-cols-[1.7fr_0.7fr_0.8fr_auto]">
         <DateFields idPrefix="search" value={v} onChange={patch} />
-        <div className="grid grid-cols-2 gap-3 lg:contents">
+        <div className="grid grid-cols-[1fr_1.15fr] gap-3 sm:grid-cols-2 lg:contents">
           <GuestSelect value={v.guests} onChange={(guests) => patch({ guests })} id="search-guests" />
           <div>
             <label className="label" htmlFor="search-bedrooms">{c.search.bedrooms}</label>
-            <select id="search-bedrooms" className="field" value={v.bedrooms} onChange={(e) => patch({ bedrooms: e.target.value === '' ? '' : (Number(e.target.value) as 0) })}>
+            <select id="search-bedrooms" className="field max-sm:pe-8 max-sm:ps-3" value={v.bedrooms} onChange={(e) => patch({ bedrooms: e.target.value === '' ? '' : (Number(e.target.value) as 0) })}>
               <option value="">{c.search.bedroomsAny}</option>
               {[0, 1, 2, 3].map((b) => <option key={b} value={b}>{n('bedrooms', b)}</option>)}
             </select>

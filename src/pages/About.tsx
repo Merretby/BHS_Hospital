@@ -12,7 +12,7 @@ export default function About() {
     <>
       <Seo {...c.meta.about} />
       <PageHead title={a.title} lead={a.lead} photo={img('about.header', 'brussels-grand-place')} />
-      <section className="wrap grid gap-8 py-16 sm:py-24 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+      <section className="wrap grid gap-8 py-12 sm:py-24 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
         <h2 className="h2">{a.bodyTitle}</h2>
         <div>
           {a.body.map((p, i) => <p key={p} className={i ? 'mt-4' : 'font-serif text-2xl leading-snug text-navy sm:text-[1.75rem]'}>{p}</p>)}
@@ -20,7 +20,7 @@ export default function About() {
           <ButtonLink to="/accommodation" tone="outline" className="mt-7">{c.nav.cta}</ButtonLink>
         </div>
       </section>
-      <section className="frame"><div className="rounded-2xl bg-navy px-6 py-14 text-ivory/85 sm:px-12 sm:py-20 xl:px-20 grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
+      <section className="frame"><div className="rounded-2xl bg-navy px-6 py-10 text-ivory/85 sm:px-12 sm:py-20 xl:px-20 grid gap-12 lg:grid-cols-[1fr_1.4fr] lg:gap-20">
         <div>
           {founder ? <Img id={founder} alt={a.founderTitle} sizes="320px" className="aspect-[4/5] w-full max-w-72 rounded-2xl" /> : <div className="grid aspect-square max-w-48 place-items-center rounded-2xl border border-champagne/60 font-serif text-6xl text-champagne" aria-hidden dir="ltr">FE</div>}
           <h2 className="h2 mt-6 text-ivory">{a.founderTitle}</h2>
@@ -32,7 +32,7 @@ export default function About() {
           <ul className="mt-6">{a.founderQuestions.map((q) => <li key={q} className="border-t border-ivory/20 py-5 font-serif text-xl text-ivory sm:text-2xl">{q}</li>)}</ul>
         </div>
       </div></section>
-      <section id="faq" className="wrap grid gap-10 py-20 lg:grid-cols-[1fr_1.9fr] lg:gap-16">
+      <section id="faq" className="wrap grid gap-10 py-14 sm:py-20 lg:grid-cols-[1fr_1.9fr] lg:gap-16">
         <div>
           <h2 className="h2">{a.faqTitle}</h2>
           <p className="mb-4 mt-6 font-semibold text-navy">{a.askTitle}</p>

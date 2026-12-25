@@ -19,7 +19,7 @@ export function ServicesSection({ services, own }: { services: NonNullable<Detai
   const main = services.items.filter((s) => s.status === 'confirmed' || s.status === 'validate')
   const extra = services.items.filter((s) => !main.includes(s))
   return (
-    <section id="services" className="wrap scroll-mt-40 py-16 sm:py-24">
+    <section id="services" className="wrap scroll-mt-40 py-12 sm:py-24">
       <div className={`grid items-start gap-10 lg:gap-16 ${services.photo ? 'lg:grid-cols-[1fr_1.35fr]' : ''}`}>
         {services.photo && <figure className="lg:sticky lg:top-40">
           <Img id={services.photo.id} alt={t.photoCaption} sizes="(min-width: 1024px) 560px, 100vw" className="aspect-[4/3] w-full rounded-2xl lg:aspect-[4/5]" />
@@ -50,7 +50,7 @@ export function FacilitiesSection({ facilities, own, onOpen }: { own: boolean; f
   const { c, d } = useI18n()
   const t = d.facilities
   return (
-    <section id="facilities" className="wrap scroll-mt-40 py-16 sm:py-24">
+    <section id="facilities" className="wrap scroll-mt-40 py-12 sm:py-24">
       <h2 className="h2">{own ? t.title : d.sections.facilities}</h2>
       <div className="mt-8 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
         {facilities.map(({ id, status, photo }) => (
@@ -117,7 +117,7 @@ export function ArrivalSection({ arrival, kind, steps, own }: { arrival: Detail[
   const t = d.arrival
   const { place, keys } = arrival
   return (
-    <section id="arrival" className="scroll-mt-36 py-16 sm:py-24">
+    <section id="arrival" className="scroll-mt-36 py-12 sm:py-24">
       <div className="wrap">
         <h2 className="h2">{keys ? t.keysTitle : kind === 'hotel' ? t.hotelTitle : d.sections.arrival}</h2>
         <p className="lead mt-4 max-w-2xl">{keys ? t.keysLead : kind === 'hotel' ? t.hotelLead : c.property.keysGeneric}</p>

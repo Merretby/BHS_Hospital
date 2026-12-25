@@ -44,7 +44,7 @@ export default function Contact() {
       {sent && !query ? <Success /> : (
         <>
           <PageHead title={c.contact.title} lead={c.contact.lead} />
-          <div className="wrap grid grid-cols-1 items-start gap-10 pb-24 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
+          <div className="wrap grid grid-cols-1 items-start gap-10 pb-16 sm:pb-24 lg:grid-cols-[minmax(0,1fr)_22rem] lg:gap-14">
             <EnquiryForm failOnce={failOnce} />
             <Aside />
           </div>
@@ -312,7 +312,7 @@ function Success() {
   const title = useRef<HTMLHeadingElement>(null)
   useEffect(() => title.current?.focus({ preventScroll: true }), [])
   return (
-    <div className="wrap max-w-5xl pb-24 pt-12 sm:pt-20">
+    <div className="wrap max-w-5xl pb-16 sm:pb-24 pt-12 sm:pt-20">
       <h1 ref={title} tabIndex={-1} className="h1 max-w-3xl outline-none">{s.title}</h1>
       <p className="lead mt-5 max-w-2xl">{s.text}</p>
       <div className="mt-9 grid items-center gap-6 rounded-2xl bg-navy p-6 text-ivory sm:grid-cols-[auto_1fr] sm:gap-12 sm:p-8">

@@ -63,26 +63,26 @@ export function PropertyExperience({ p, detail }: { p: Property; detail: Detail 
       <div className="frame">
         <picture>
           {PHONE_CROPS.includes(detail.hero) && <source media="(max-width: 639px)" srcSet={`/images/${detail.hero}-m.webp`} />}
-          <img src={photoSrc(detail.hero, 1600)} alt={name} fetchPriority="high" className="aspect-[4/5] max-h-[70vh] w-full rounded-2xl object-cover sm:aspect-[16/9] lg:aspect-auto lg:h-[38rem] lg:max-h-none" />
+          <img src={photoSrc(detail.hero, 1600)} alt={name} fetchPriority="high" className="aspect-[4/5] max-h-[52svh] w-full rounded-2xl object-cover sm:aspect-[16/9] lg:aspect-auto lg:h-[38rem] lg:max-h-none" />
         </picture>
       </div>
       <header className="wrap relative -mt-16 sm:-mt-24 lg:-mt-32">
-        <div className="card grid gap-x-16 gap-y-7 p-6 shadow-panel sm:p-10 lg:grid-cols-[1.5fr_1fr] lg:items-end">
+        <div className="card grid gap-x-16 gap-y-5 sm:gap-y-7 p-5 shadow-panel sm:p-10 lg:grid-cols-[1.5fr_1fr] lg:items-end">
           <div>
             <nav aria-label={d.breadcrumb}>
               <ol className="flex flex-wrap items-center gap-x-2 text-sm text-muted [&>li:not(:first-child)]:before:me-2 [&>li:not(:first-child)]:before:content-['/']">
                 <li><L to="/" className="hover:text-navy hover:underline">{c.nav.home}</L></li>
                 <li><L to={catalogue} className="hover:text-navy hover:underline">{c.acc.tabs[p.kind]}</L></li>
-                <li aria-current="page" className="text-navy"><bdi>{name}</bdi></li>
+                <li aria-current="page" className="text-navy max-sm:sr-only"><bdi>{name}</bdi></li>
               </ol>
             </nav>
-            <h1 className="h1 mt-4"><bdi>{name}</bdi></h1>
+            <h1 className="h1 mt-2 sm:mt-4"><bdi>{name}</bdi></h1>
             <p className="mt-4"><KeyTag>{t.district}</KeyTag></p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
-            <ButtonLink to={quote} className="sm:flex-1 lg:flex-none">{d.requestRate}</ButtonLink>
+            <ButtonLink to={quote} className="max-lg:hidden">{d.requestRate}</ButtonLink>
             {group && <ButtonLink tone="outline" to={group} className="sm:flex-1 lg:flex-none">{d.planGroup}</ButtonLink>}
-            <a href="#gallery" className="link self-center py-2">{d.explore}</a>
+            <a href="#gallery" className="link self-center py-2 max-sm:self-start">{d.explore}</a>
           </div>
           <div className="border-t border-line pt-6 lg:col-span-2"><p className="lead max-w-4xl">{t.lead}</p></div>
         </div>
@@ -98,9 +98,9 @@ export function PropertyExperience({ p, detail }: { p: Property; detail: Detail 
         </div>
       </div>
 
-      <div className="wrap scroll-mt-40 pt-12 lg:pt-14"><Gallery photos={detail.gallery} name={name} onOpen={open} /></div>
+      <div className="wrap scroll-mt-40 pt-8 sm:pt-12 lg:pt-14"><Gallery photos={detail.gallery} name={name} onOpen={open} /></div>
 
-      <div id="categories" className="wrap scroll-mt-36 space-y-16 pt-16 sm:pt-24">
+      <div id="categories" className="wrap scroll-mt-36 space-y-12 pt-12 sm:space-y-16 sm:pt-24">
         {detail.groups.map((g) => (
           <section key={g.id} aria-labelledby={`group-${g.id}`}>
             <h2 id={`group-${g.id}`} className="h2">{d.groups[g.id].title}</h2>

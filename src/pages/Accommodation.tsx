@@ -107,7 +107,7 @@ export default function Accommodation() {
             >{c.acc.tabs[k]}</button>
           ))}
         </div>
-        <div className="rounded-b-xl rounded-se-xl border border-line border-t-2 border-t-navy bg-paper p-5 shadow-card sm:p-6 max-sm:rounded-se-none">
+        <div className="rounded-b-xl rounded-se-xl border border-line border-t-2 border-t-navy bg-paper p-4 shadow-card sm:p-6 max-sm:rounded-se-none">
           <div className="grid gap-4 md:grid-cols-[2fr_1fr] lg:max-w-3xl">
             <DateFields idPrefix="acc" value={v} onChange={patch} />
             <GuestSelect id="acc-guests" value={v.guests} onChange={(guests) => patch({ guests })} />
@@ -120,7 +120,7 @@ export default function Accommodation() {
         {v.kind === 'hotel' && <p className="mt-6 max-w-3xl">{c.acc.hotelIntro}</p>}
       </div>
 
-      <div className="wrap grid gap-10 pb-24 pt-8 lg:grid-cols-[18.5rem_minmax(0,1fr)]">
+      <div className="wrap grid gap-10 pb-16 pt-6 sm:pb-24 sm:pt-8 lg:grid-cols-[18.5rem_minmax(0,1fr)]">
         <aside className="hidden lg:block">
           <div className="card top-28 p-5 [@media(min-height:50rem)]:sticky">
             <div className="mb-4 flex min-h-9 items-center justify-between gap-3">
@@ -131,9 +131,10 @@ export default function Accommodation() {
           </div>
         </aside>
         <section id="results" role="tabpanel" aria-labelledby={`tab-${v.kind}`}>
-          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+          {/* Phones: the filter row stays under the navigation while the list scrolls */}
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4 max-sm:contents">
             <p className="font-serif text-xl text-navy" aria-live="polite">{n('results', matches.length)}</p>
-            <div className="flex w-full gap-3 sm:w-auto">
+            <div className="flex w-full gap-3 max-sm:sticky max-sm:top-[4.25rem] max-sm:z-20 max-sm:-mx-5 max-sm:mb-2 max-sm:w-auto max-sm:border-b max-sm:border-line max-sm:bg-ivory max-sm:px-5 max-sm:py-3 sm:w-auto">
               <Button tone="outline" className="flex-none px-4 lg:hidden" onClick={() => sheet.current?.showModal()}><SlidersHorizontal className="size-4" aria-hidden />{c.acc.filters}{active > 0 && ` (${active})`}</Button>
               <label className="flex min-w-0 flex-1 items-center gap-3 text-sm">
                 <span className="whitespace-nowrap max-sm:sr-only">{c.acc.sort}</span>
@@ -170,12 +171,12 @@ export default function Accommodation() {
       </div>
 
       {v.kind === 'apartment' && (
-        <section className="border-t border-line py-20">
+        <section className="border-t border-line py-14 sm:py-20">
           <div className="wrap">
             <h2 className="h2">{c.acc.sizesTitle}</h2>
-            <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="mt-6 grid gap-3 sm:mt-10 sm:gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {c.acc.sizes.map((s, i) => (
-                <div key={i} className="card flex flex-col p-6">
+                <div key={i} className="card flex flex-col p-5 sm:p-6">
                   <h3 className="text-xl">{s.title}</h3>
                   <p className="mb-4 mt-2 text-[0.95rem]">{s.text}</p>
                   <button type="button" className="link mt-auto min-h-11 self-start text-start" onClick={() => { patch({ bedrooms: i as 0 }); document.getElementById('results')?.scrollIntoView() }}>{c.acc.showResults}</button>

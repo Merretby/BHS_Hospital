@@ -70,9 +70,9 @@ export function KeyTag({ children, className = '' }: { children: ReactNode; clas
 export function PageHead({ title, lead, photo, position = '', children }: { title: string; lead?: string; photo?: string; position?: string; children?: ReactNode }) {
   if (!photo) {
     return (
-      <header className="wrap pb-10 pt-10 sm:pb-12 sm:pt-16">
+      <header className="wrap pb-7 pt-7 sm:pb-12 sm:pt-16">
         <h1 className="h1 max-w-4xl">{title}</h1>
-        {lead && <p className="lead mt-5 max-w-2xl">{lead}</p>}
+        {lead && <p className="lead mt-3 max-w-2xl sm:mt-5">{lead}</p>}
         {children}
       </header>
     )
@@ -80,9 +80,9 @@ export function PageHead({ title, lead, photo, position = '', children }: { titl
   return (
     <div className="frame">
       <header className="relative grid overflow-hidden rounded-2xl bg-navy text-ivory/90 lg:min-h-[25rem] lg:grid-cols-[1fr_1.05fr]">
-        <div className="flex flex-col justify-center px-6 py-9 sm:px-10 sm:py-12 lg:px-14 xl:px-20">
+        <div className="flex flex-col justify-center px-6 py-7 sm:px-10 sm:py-12 lg:px-14 xl:px-20">
           <h1 className="h1 text-ivory">{title}</h1>
-          {lead && <p className="lead mt-5 max-w-xl">{lead}</p>}
+          {lead && <p className="lead mt-3 max-w-xl sm:mt-5">{lead}</p>}
           {children}
         </div>
         <div className="relative max-lg:order-first max-lg:h-48 sm:max-lg:h-64">
