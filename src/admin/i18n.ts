@@ -20,8 +20,12 @@ const read = (): Lang => {
 let chosen = read()
 let lang = chosen
 export const adminLang = () => lang
-/** The clients section and the client portal exist in French only. They call this before they render. */
-export const frenchOnly = (on: boolean) => { lang = on ? 'fr' : chosen }
+/** Texts of the client portal, looked up by their French wording. Set only while the portal is shown. */
+let extra: Record<string, string> | undefined
+/** The clients section of the admin exists in French only. It calls this before it renders. */
+export const frenchOnly = (on: boolean) => { lang = on ? 'fr' : chosen; extra = undefined }
+/** The client portal follows the language of the website, not the one of the admin. */
+export const portalLang = (l: Lang, texts?: Record<string, string>) => { lang = l; extra = texts }
 export const isFrenchOnly = () => lang !== chosen
 export const locale = () => LOCALES[lang]
 export function setAdminLang(next: Lang) {
@@ -41,7 +45,7 @@ const put = (s: string, vars?: Vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: s
 const TEXTS: Partial<Record<Lang, Record<string, string>>> = { fr: FR, ar: AR }
 export const known = (text: string) => lang === 'en' || text in TEXTS[lang]!
 /** Translates an interface text. A text without translation, such as a name, is returned as it is. */
-export const tx = (text: string, vars?: Vars) => put(TEXTS[lang]?.[text] ?? text, vars)
+export const tx = (text: string, vars?: Vars) => put(extra?.[text] ?? TEXTS[lang]?.[text] ?? text, vars)
 /** The same for anything React can show. */
 export const show = <T,>(node: T): T => (typeof node === 'string' ? (tx(node) as T) : node)
 
@@ -55,6 +59,11 @@ const EN_COUNT: Record<Counts, Partial<Record<Intl.LDMLPluralRule, string>>> = {
   newEnquiry: { one: '{n} new enquiry to answer', other: '{n} new enquiries to answer' },
   moreDraft: { one: '{n} more draft', other: '{n} more drafts' },
   toValidate: { one: '{n} property to validate', other: '{n} properties to validate' },
+  guest: { one: '{n} guest', other: '{n} guests' },
+  person: { one: '{n} person', other: '{n} people' },
+  unit: { one: '{n} unit', other: '{n} units' },
+  toPay: { one: '{n} invoice to pay', other: '{n} invoices to pay' },
+  late: { one: '{n} invoice is past its due date.', other: '{n} invoices are past their due date.' },
   toComplete: { one: '{n} text to complete in {lang}', other: '{n} texts to complete in {lang}' },
 }
 export function count(key: Counts, n: number, vars?: Vars) {

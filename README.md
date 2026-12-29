@@ -29,7 +29,7 @@ Every page exists in `/fr` (default), `/en` and `/ar` (right to left). The Arabi
 | `/en/privacy-policy`, `/en/cookie-policy`, `/en/legal-notice` | Legal placeholders |
 | `/admin` | Admin dashboard and CMS demo, in French (default), English and Arabic. Demo accounts are shown on its sign-in page |
 | `/admin/clients` | Client profiles: organisations and individuals, in French only |
-| `/espace-client` | Client portal demo, in French only: sign in, create an account, or enter with a demo account |
+| `/espace-client` | Client portal demo, in French, English and Arabic (it follows the language of the website): sign in, create an account, or enter with a demo account |
 
 To see the form's error state, open `/en/contact?simulate=failure`: the first submission fails, the answers are kept and a retry works.
 
@@ -49,7 +49,7 @@ src/
   clients/portal.ts   What each client account may read and do
   clients/seed.ts     Fictional clients, requests, quotes, bookings and invoices
   clients/logins.ts   Accounts with a password: sign-up, sign-in, first login
-  portal/             Client portal pages. Entry.tsx holds sign-in and sign-up
+  portal/             Client portal pages. Entry.tsx holds sign-in and sign-up, stays.tsx the stay cards, NewRequest.tsx the guided request
   config/site.ts      Starting contact details
   data/properties.ts  Starting property data. A missing fact is left out, never guessed
   data/details.ts     Full property pages: categories, photos, services, arrival
@@ -98,7 +98,7 @@ docs/BRAND.md         Logo, colours, typefaces
 - **Passwords** are kept as a salted hash in this browser only. This needs https or localhost. There is no reset by e-mail, because the demo sends none.
 - **Internal notes** never reach the portal.
 - **Separate from the website form.** "Demandes" lists enquiries from the public form. Requests made in the portal are in the client's profile.
-- **Languages.** The French text is the source, passed through `tx()`, so other languages can be added later.
+- **Languages.** The French text is the source, passed through `tx()`. English and Arabic for the client portal are in `src/portal/texts.ts`. The admin section `/admin/clients` stays in French.
 - **No medical data.** Forms ask for practical needs only.
 
 **Homepage banner:** Website content, Homepage, Hero. Add up to 10 pictures, order them, choose the page each one opens and the time per picture, then publish. They always slide to the left. Visitors can pause them, and they stay still on devices set to reduce movement. A picture linked to a property that it does not show is labelled as representative.

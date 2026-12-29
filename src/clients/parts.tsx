@@ -25,6 +25,7 @@ export const InvoiceTag = ({ invoice }: { invoice: Invoice }) => { const s = inv
 /* ---------- properties ---------- */
 export const propertyName = (slug: string) => (getDoc(`property:${slug}`) ? docTitle(`property:${slug}`) : slug || tx('À définir'))
 export const propertyOptions = () => propertyDocs().filter((d) => d.published && d.value.data.active).map((d) => [d.value.data.slug, docTitle(d.id)] as const)
+export const propertyPhoto = (slug: string) => { const d = getDoc<PropertyData>(`property:${slug}`)?.value.data; return d?.hero || d?.photos[0]?.id || '' }
 export const isHotel = (slug: string) => getDoc<PropertyData>(`property:${slug}`)?.value.data.kind === 'hotel'
 
 /* ---------- tables ---------- */
@@ -111,7 +112,7 @@ export const INVOICE_COLUMNS: Column<Invoice>[] = [
 /* ---------- reading and editing a group of fields ---------- */
 const shownValue = (f: Field, v = '') => (!v ? '' : f.type === 'country' ? countryName(v) : f.type === 'bool' ? tx('Oui') : f.type === 'multi' ? v.split(',').map((x) => tx(f.options!.find(([k]) => k === x)?.[1] ?? x)).join(', ') : f.type === 'select' ? tx(f.options!.find(([k]) => k === v)?.[1] ?? v) : v)
 export function Facts({ rows, one }: { rows: [string, ReactNode][]; one?: boolean }) {
-  return <dl className={`grid gap-x-8 gap-y-4 text-[0.95rem] ${one ? '' : 'sm:grid-cols-2 2xl:grid-cols-3'}`}>{rows.map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-sm text-muted">{tx(label)}</dt><dd className="mt-0.5 whitespace-pre-line break-words text-navy">{value || <span className="text-muted">{tx('Non renseigné')}</span>}</dd></div>)}</dl>
+  return <dl className={`grid gap-x-8 gap-y-4 text-[0.95rem] ${one ? '' : 'sm:grid-cols-2 2xl:grid-cols-3'}`}>{rows.map(([label, value]) => <div key={label} className="min-w-0"><dt className="text-sm text-muted">{tx(label)}</dt><dd className="mt-0.5 whitespace-pre-line break-words text-navy">{typeof value === 'string' && value ? <bdi>{value}</bdi> : value || <span className="text-muted">{tx('Non renseigné')}</span>}</dd></div>)}</dl>
 }
 export function FieldInput({ f, value, error, onValue }: { f: Field; value: string; error?: string; onValue: (v: string) => void }) {
   const id = useId()
@@ -148,7 +149,7 @@ export function SectionCard({ section, title: own, values, onSave, hidden = [], 
   return (
     <Panel title={title} note={note} action={onSave && !editing && <Btn onClick={() => setEditing(true)} aria-label={`${tx('Modifier')} : ${tx(title)}`}><Pencil className="size-4" strokeWidth={1.75} aria-hidden />{tx('Modifier')}</Btn>}>
       {children}
-      {editing && onSave ? <SectionForm fields={fields} values={values} onSave={onSave} onClose={() => setEditing(false)} /> : <Facts rows={fields.filter((f) => !f.when || values[f.when]).map((f) => [f.label.replace(' (facultatif)', ''), f.type === 'bool' && !values[f.key] ? tx('Non') : shownValue(f, values[f.key])])} />}
+      {editing && onSave ? <SectionForm fields={fields} values={values} onSave={onSave} onClose={() => setEditing(false)} /> : <Facts rows={fields.filter((f) => !f.when || values[f.when]).map((f) => [tx(f.label).replace(tx(' (facultatif)'), ''), f.type === 'bool' && !values[f.key] ? tx('Non') : shownValue(f, values[f.key])])} />}
     </Panel>
   )
 }

@@ -48,7 +48,7 @@ html[lang='ar'] {
 }
 
 @layer components {
-  /* Admin only: the teal of the BHS logo on a pale ground, white cards and one typeface. The website and the client area keep navy and gold. */
+  /* Admin only: the teal of the BHS logo on a pale ground, white cards and one typeface. The website keeps navy and gold. */
   .admin {
     --color-action: #007b7e; --color-action-soft: #00666a; --color-gold: #007b7e;
     --color-champagne: #62b4b6; --color-champagne-soft: #dff0f1; --color-ivory: #f0f8f8;
@@ -58,6 +58,15 @@ html[lang='ar'] {
   }
   .admin :is(h1, h2, h3) { font-weight: 650; line-height: 1.3; }
   .admin .font-serif { font-weight: 650; }
+  /* Client area: grey ground, white cards without outline, the teal and green of the logo. --bar keeps messages above the menu at the bottom of phones */
+  .portal {
+    --color-action: #007b7e; --color-action-soft: #00666a; --color-gold: #007b7e;
+    --color-champagne: #62b4b6; --color-champagne-soft: #e2f4ea; --color-ivory: #f4f6f8;
+    --color-line: #e7ebef; --color-edge: #cdd5db; --color-track: #e7ebef;
+    --radius-xl: 0.75rem; --font-serif: var(--font-sans);
+  }
+  .portal :is(h1, h2, h3), .portal .font-serif { font-weight: 650; line-height: 1.3; }
+  @media (width < 64rem) { .portal { --bar: 4.25rem; } }
   .wrap { @apply mx-auto w-full max-w-[84rem] px-5 sm:px-8; }
   .frame { @apply mx-auto w-full max-w-[104rem] px-3 pt-3 sm:px-5 sm:pt-5; }
   .h1 { @apply text-[2.05rem] sm:text-5xl lg:text-[3.5rem]; }
@@ -86,3 +95,6 @@ html[lang='ar'] {
 html[dir='rtl'] [data-admin] :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-chevron-right, .lucide-panel-left-close, .lucide-panel-left-open, .lucide-external-link) { transform: scaleX(-1); }
 
 dialog::backdrop { background: rgb(11 34 54 / 0.72); }
+html[dir='rtl'] .portal :is(.lucide-arrow-right, .lucide-arrow-left, .lucide-log-out) { transform: scaleX(-1); }
+/* Cards of the client area stand out by their shadow, not by an outline */
+.portal .rounded-xl.border-line:not(.shadow-panel, a, label) { border-color: transparent; box-shadow: 0 1px 3px rgb(17 46 70 / 0.07); }

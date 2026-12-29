@@ -18,6 +18,7 @@
 - [ ] Client profiles: French terms, and how long client and traveller data is kept.
 - [ ] Remove the fictional clients in `src/clients/seed.ts` before real use.
 - [ ] French and Arabic texts of the admin interface (`src/admin/texts.fr.ts`, `texts.ar.ts`), reviewed by a native speaker.
+- [ ] English and Arabic texts of the client portal (`src/portal/texts.ts`), Arabic reviewed by a native speaker.
 - [ ] Company statistics (only "250+" is shown), social media addresses and any promotional block.
 - [ ] Steigenberger Icon Wiltcher’s: exact name, and agreement to show it.
 - [ ] Legal notice, privacy and cookie texts.

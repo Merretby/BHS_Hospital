@@ -84,7 +84,7 @@ function AddForm({ category, setCategory, onClose }: { category: Category; setCa
   return (
     <Modal wide title="Créer une fiche client" onClose={onClose} footer={<Foot onClose={onClose} onSave={save} label="Créer la fiche" />}>
       <div className="grid gap-5 sm:grid-cols-2">
-        <div className="sm:col-span-2"><Choice label="Catégorie de client" value={category} options={CATEGORIES.map((c) => [c, CATEGORY_NAMES[c]] as const)} onValue={(c) => setCategory(c as Category)} hint={org ? 'Le contact principal devient l’administrateur de l’organisation. Il choisit son mot de passe dans l’espace client, avec « Première connexion ».' : 'Le client est aussi ajouté à ses voyageurs. Il choisit son mot de passe dans l’espace client, avec « Première connexion ».'} /></div>
+        <div className="sm:col-span-2"><Choice label="Catégorie de client" value={category} options={CATEGORIES.map((c) => [c, CATEGORY_NAMES[c]] as const)} onValue={(c) => setCategory(c as Category)} hint={org ? 'Le contact principal devient l’administrateur de l’organisation. Il choisit son mot de passe dans l’espace client, avec « Choisir mon mot de passe ».' : 'Le client est aussi ajouté à ses voyageurs. Il choisit son mot de passe dans l’espace client, avec « Première connexion ».'} /></div>
         {form.inputs}
       </div>
     </Modal>

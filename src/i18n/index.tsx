@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useLayoutEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react'
 import type { AreaId, Lang, Property, Room } from '../types'
 import { SITE } from '../config/site'
 import { isPreview } from '../cms/store'
@@ -19,6 +19,15 @@ export function savedLang(): Lang {
     return isLang(v) ? v : SITE.defaultLang
   } catch {
     return SITE.defaultLang
+  }
+}
+
+/** The client area shares the visitor's language, but its address does not contain it. */
+export function saveLang(lang: Lang) {
+  try {
+    localStorage.setItem(LANG_KEY, lang)
+  } catch {
+    /* storage unavailable */
   }
 }
 
@@ -69,9 +78,12 @@ const Ctx = createContext<I18n | null>(null)
 export function I18nProvider({ lang, fixed, children }: { lang: Lang; fixed?: boolean; children: ReactNode }) {
   const version = useSyncExternalStore(subscribeContent, contentVersion)
   const value = useMemo(() => ({ ...build(lang), version }), [lang, version])
-  useEffect(() => {
+  // Before the page is painted, so that Arabic never appears left to right first
+  useLayoutEffect(() => {
     document.documentElement.lang = lang
     document.documentElement.dir = value.dir
+  }, [lang, value.dir])
+  useEffect(() => {
     // A preview in the admin must not change the visitor's language
     if (fixed || isPreview()) return
     try {
@@ -79,7 +91,7 @@ export function I18nProvider({ lang, fixed, children }: { lang: Lang; fixed?: bo
     } catch {
       /* storage unavailable */
     }
-  }, [lang, value.dir, fixed])
+  }, [lang, fixed])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }
 

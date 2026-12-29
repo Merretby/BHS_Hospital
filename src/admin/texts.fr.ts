@@ -1,4 +1,4 @@
-export type Counts = 'image' | 'addImage' | 'addedImage' | 'category' | 'withCategory' | 'night' | 'newEnquiry' | 'moreDraft' | 'toValidate' | 'toComplete'
+export type Counts = 'image' | 'addImage' | 'addedImage' | 'category' | 'withCategory' | 'night' | 'newEnquiry' | 'moreDraft' | 'toValidate' | 'toComplete' | 'guest' | 'person' | 'unit' | 'toPay' | 'late'
 
 /** French interface of the admin, by English text. To be reviewed by a native speaker. */
 export const FR: Record<string, string> = {
@@ -813,5 +813,10 @@ export const FR_COUNT: Record<Counts, Partial<Record<Intl.LDMLPluralRule, string
   newEnquiry: { one: '{n} nouvelle demande à traiter', other: '{n} nouvelles demandes à traiter' },
   moreDraft: { one: '{n} autre brouillon', other: '{n} autres brouillons' },
   toValidate: { one: '{n} établissement à valider', other: '{n} établissements à valider' },
+  guest: { one: '{n} voyageur', other: '{n} voyageurs' },
+  person: { one: '{n} personne', other: '{n} personnes' },
+  unit: { one: '{n} logement', other: '{n} logements' },
+  toPay: { one: '{n} facture à payer', other: '{n} factures à payer' },
+  late: { one: '{n} facture a dépassé son échéance.', other: '{n} factures ont dépassé leur échéance.' },
   toComplete: { one: '{n} texte à compléter en {lang}', other: '{n} textes à compléter en {lang}' },
 }

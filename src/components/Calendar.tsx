@@ -4,10 +4,10 @@ import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useI18n } from '../i18n'
 import { fromISO, toISO, today } from '../utils/dates'
 
-interface Props { checkIn: string; checkOut: string; onChange: (checkIn: string, checkOut: string) => void; months: 1 | 2; single?: boolean }
+interface Props { checkIn: string; checkOut: string; onChange: (checkIn: string, checkOut: string) => void; months: 1 | 2; single?: boolean; /** The page already says which day to choose next */ quiet?: boolean }
 
 /** Monday-first range calendar. It never shows availability: BHS checks that on request. */
-export function Calendar({ checkIn, checkOut, onChange, months, single }: Props) {
+export function Calendar({ checkIn, checkOut, onChange, months, single, quiet }: Props) {
   const { c, month, weekdays, date } = useI18n()
   const [view, setView] = useState(() => startOfMonth(checkIn ? fromISO(checkIn) : today()))
   const [hover, setHover] = useState('')
@@ -46,7 +46,7 @@ export function Calendar({ checkIn, checkOut, onChange, months, single }: Props)
       <button type="button" className={`${nav} start-0`} disabled={view <= startOfMonth(today())} onClick={() => setView(addMonths(view, -1))} aria-label={c.dates.prev}><ChevronLeft className="size-5 rtl:-scale-x-100" /></button>
       <button type="button" className={`${nav} end-0`} onClick={() => setView(addMonths(view, 1))} aria-label={c.dates.next}><ChevronRight className="size-5 rtl:-scale-x-100" /></button>
       <div className="flex gap-8">{Array.from({ length: months }, (_, i) => grid(addMonths(view, i)))}</div>
-      <p className="mt-4 text-center text-sm text-muted" aria-live="polite">{pickingOut ? c.dates.pickOut : c.dates.pickIn}</p>
+      {!quiet && <p className="mt-4 text-center text-sm text-muted" aria-live="polite">{pickingOut ? c.dates.pickOut : c.dates.pickIn}</p>}
     </div>
   )
 }

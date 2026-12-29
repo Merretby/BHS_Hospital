@@ -42,7 +42,7 @@ export function MemberForm({ member, members, onSave, onClose }: { member?: Memb
     <Modal title={member ? tx('Modifier {name}', { name: fullName(member) }) : 'Ajouter un membre'} onClose={onClose} footer={<Foot onClose={onClose} onSave={save} />}>
       <div className="grid gap-5 sm:grid-cols-2">{form.inputs}</div>
       <fieldset className="mt-5"><legend className="label">{tx('Rôle dans l’organisation')}</legend><div className="grid gap-2">{ORG_ROLES.map((r) => <label key={r} className={`flex items-start gap-3 rounded-lg border px-3.5 py-2 ${role === r ? 'border-navy bg-champagne-soft/50' : 'border-line hover:border-navy'} ${locked && r !== 'admin' ? 'opacity-50' : ''}`}><input type="radio" name="org-role" className="mt-1.5 size-4 accent-navy" checked={role === r} disabled={locked && r !== 'admin'} onChange={() => setRole(r)} /><span className="leading-snug"><span className="block font-semibold text-navy">{tx(ORG_ROLE_INFO[r].name)}</span><span className="text-sm">{tx(ORG_ROLE_INFO[r].text)}</span></span></label>)}</div></fieldset>
-      <div className="mt-5"><Choice label="Statut du compte" value={status} disabled={locked} options={ACCOUNT_STATUSES.map((s) => [s, ACCOUNT_NAMES[s]] as const)} onValue={(s) => setStatus(s as AccountStatus)} hint={locked ? 'Dernier administrateur : son rôle et son accès ne peuvent pas être retirés.' : member ? undefined : 'Démonstration : aucune invitation n’est envoyée. Dans l’espace client, « Première connexion » permet de choisir un mot de passe.'} /></div>
+      <div className="mt-5"><Choice label="Statut du compte" value={status} disabled={locked} options={ACCOUNT_STATUSES.map((s) => [s, ACCOUNT_NAMES[s]] as const)} onValue={(s) => setStatus(s as AccountStatus)} hint={locked ? 'Dernier administrateur : son rôle et son accès ne peuvent pas être retirés.' : member ? undefined : 'Démonstration : aucune invitation n’est envoyée. Dans l’espace client, « Choisir mon mot de passe » permet de choisir un mot de passe.'} /></div>
     </Modal>
   )
 }
@@ -88,13 +88,15 @@ export function checkStay(s: StayDraft, past: boolean) {
 }
 export const stayOf = (s: StayDraft): Stay => ({ ...s, guests: +s.guests, rooms: +s.rooms, ops: s.ops.trim() })
 
+/** Before a property is chosen, every kind of accommodation is possible. */
+export const tiersFor = (slug: string): readonly Tier[] => (slug ? TIERS[isHotel(slug) ? 'hotel' : 'apartment'] : [...TIERS.apartment, ...TIERS.hotel])
 export function StayInputs({ s, set, errors, travellers }: { s: StayDraft; set: (s: StayDraft) => void; errors: Partial<Record<keyof StayDraft, string>>; travellers: Traveller[] }) {
-  const tiers: readonly Tier[] = TIERS[isHotel(s.property) ? 'hotel' : 'apartment']
+  const tiers = tiersFor(s.property)
   const options = propertyOptions()
   const listed = !s.property || options.some(([slug]) => slug === s.property) ? options : [[s.property, propertyName(s.property)] as const, ...options]
   return (
     <div className="grid gap-5 sm:grid-cols-2">
-      <Choice label="Hébergement souhaité" value={s.property} error={errors.property} options={[['', 'Choisir'], ...listed]} onValue={(property) => { const next: readonly Tier[] = TIERS[isHotel(property) ? 'hotel' : 'apartment']; set({ ...s, property, tier: next.includes(s.tier) ? s.tier : next[0] }) }} />
+      <Choice label="Hébergement souhaité" value={s.property} error={errors.property} options={[['', 'Choisir'], ...listed]} onValue={(property) => { const next = tiersFor(property); set({ ...s, property, tier: next.includes(s.tier) ? s.tier : next[0] }) }} />
       <Choice label="Catégorie d’hébergement" value={s.tier} options={tiers.map((t) => [t, TIER_FR[t]] as const)} onValue={(t) => set({ ...s, tier: t as Tier })} />
       <Input label="Arrivée" type="date" value={s.checkIn} error={errors.checkIn} onValue={(checkIn) => set({ ...s, checkIn })} />
       <Input label="Départ" type="date" min={s.checkIn} value={s.checkOut} error={errors.checkOut} onValue={(checkOut) => set({ ...s, checkOut })} />

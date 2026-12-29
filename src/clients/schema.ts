@@ -99,10 +99,10 @@ export const keysOf = (...list: Section[]) => list.flatMap((s) => SECTIONS[s].fi
 /** The main contact is a member, so those values come from the member's own record. */
 export const valuesOf = (v: Pick<View, 'fields' | 'main'>, s: Section): Record<string, string> => (s === 'contact' && v.main ? { ...v.fields, ...v.main } : v.fields)
 
-let names: Intl.DisplayNames | undefined
-export const countryName = (iso?: string) => (iso ? ((names ??= new Intl.DisplayNames(['fr'], { type: 'region' })).of(iso) ?? iso) : '')
-let countries: Options | undefined
-export const countryOptions = () => (countries ??= [...new Set(COUNTRIES.map((c) => c.iso))].map((iso) => [iso, countryName(iso)] as const).sort((a, b) => a[1].localeCompare(b[1], 'fr')))
+const names: Record<string, Intl.DisplayNames> = {}
+export const countryName = (iso?: string) => (iso ? ((names[locale()] ??= new Intl.DisplayNames([locale()], { type: 'region' })).of(iso) ?? iso) : '')
+const countries: Record<string, Options> = {}
+export const countryOptions = () => (countries[locale()] ??= [...new Set(COUNTRIES.map((c) => c.iso))].map((iso) => [iso, countryName(iso)] as const).sort((a, b) => a[1].localeCompare(b[1], locale())))
 
 export const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 export function check(fields: Field[], values: Record<string, string>) {
