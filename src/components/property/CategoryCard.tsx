@@ -22,12 +22,14 @@ export function CategoryCard({ category: k, kind, selected, bed, wide, quote, on
   const { c, d, n, room } = useI18n()
   const [photo, setPhoto] = useState(k.photos[0])
   const t = d.categories[k.id]
-  const facts: [LucideIcon, string, string | undefined][] = [
+  const facts: [LucideIcon, string, string | number | undefined][] = [
     [Users, d.facts.guests, k.guests && fill(d.facts.upTo, { n: k.guests })],
     [Ruler, d.facts.size, k.sizeFrom && fill(d.facts.sizeFrom, { n: k.sizeFrom })],
     [Bath, d.facts.bathrooms, k.bathrooms && n('bathrooms', k.bathrooms)],
     [BedDouble, d.facts.beds, t.beds],
-  ].map(([i, l, v]) => [i, l, v || undefined] as [LucideIcon, string, string | undefined])
+  ]
+  // A fact that is not verified is left out
+  const known = facts.filter((f): f is [LucideIcon, string, string] => !!f[2])
   const thumbs = k.photos.slice(0, 4)
   return (
     <article id={`category-${k.id}`} className={`card flex scroll-mt-40 flex-col overflow-hidden transition-[border-color,box-shadow] duration-200 ${selected ? 'border-navy shadow-panel ring-1 ring-navy' : ''} ${wide ? 'lg:flex-row' : ''}`}>
@@ -46,11 +48,11 @@ export function CategoryCard({ category: k, kind, selected, bed, wide, quote, on
       <div className="flex flex-1 flex-col p-5 sm:p-7">
         <h3 className="text-2xl"><bdi>{t.name}</bdi></h3>
         <p className="mt-2">{t.text}</p>
-        <dl className="mt-5 grid grid-cols-2 gap-x-6 border-t border-line text-[0.95rem] sm:grid-cols-3">
-          {facts.map(([Icon, label, value], i) => (
-            <div key={label} className={`border-b border-line py-3 ${i === 3 ? 'sm:col-span-full' : ''}`}>
+        <dl className="mt-5 grid grid-cols-2 gap-x-6 border-t border-line text-[0.95rem]">
+          {known.map(([Icon, label, value]) => (
+            <div key={label} className={`border-b border-line py-3 ${Icon === BedDouble ? 'col-span-full' : ''}`}>
               <dt className="flex items-center gap-2 text-sm text-muted"><Icon className="size-4 text-gold" strokeWidth={1.5} aria-hidden />{label}</dt>
-              <dd className={`mt-0.5 ${value ? 'font-semibold text-navy' : 'text-muted'}`}>{value ?? c.common.pending}</dd>
+              <dd className="mt-0.5 font-semibold text-navy">{value}</dd>
             </div>
           ))}
         </dl>

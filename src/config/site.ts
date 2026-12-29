@@ -4,9 +4,11 @@ import type { Lang } from '../types'
  * Single place to update BHS contact details.
  * Source: BHS_Hospitality_Brief_Web.pdf (v02, 21.12.2026), "Coordonnées actuelles à tester".
  */
+/** The portrait and biography of the founder stay off the website until Fouad El Mheddeb approves them. See components/Founder.tsx */
+export const FOUNDER_APPROVED: boolean = false
+
 export const SITE_BASE = {
   name: 'BHS Hospitality',
-  contactName: 'Fouad El Mheddeb',
   email: 'fouad@bhsagency.com',
   officePhone: '+32 2 899 05 99',
   mobilePhone: '+32 483 02 02 25',

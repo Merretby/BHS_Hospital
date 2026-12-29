@@ -3,6 +3,8 @@ import { PROPERTIES } from '../data/properties'
 import { cleanDate } from './dates'
 
 export const AREAS: AreaId[] = ['louise', 'european-quarter', 'city-centre', 'saint-gilles', 'ixelles', 'sablon']
+/** Neighbourhoods with at least one address of this kind */
+export const areasOf = (kind: Kind) => AREAS.filter((a) => PROPERTIES.some((p) => p.kind === kind && p.area === a))
 export const TYPES: PropertyType[] = ['studio', 'apartment', 'duplex']
 export const FACILITIES: Facility[] = ['kitchen', 'lift', 'stepFree', 'parking']
 export const DURATIONS = ['w1', 'w2', 'm1', 'm3', 'm6', 'long', 'unknown'] as const
@@ -82,6 +84,10 @@ export const withQuery = (path: string, query: string) => (query ? `${path}?${qu
 
 type Verdict = 'match' | 'ask' | 'no'
 
+/** A residence with several apartment sizes offers a studio if one of them has no separate bedroom. Duplexes are only known apartment by apartment. */
+const typeMatches = (p: Property, type: PropertyType) =>
+  p.type ? p.type === type : !p.bedroomOptions || type === 'duplex' ? undefined : type === 'studio' ? p.bedroomOptions.includes(0) : p.bedroomOptions.some((b) => b > 0)
+
 /** `ask` = a criterion concerns a fact BHS has not verified yet. We neither claim a match nor hide it silently. */
 export function evaluate(p: Property, c: Criteria): Verdict {
   if (p.kind !== c.kind || (c.area && p.area !== c.area)) return 'no'
@@ -89,7 +95,7 @@ export function evaluate(p: Property, c: Criteria): Verdict {
   const checks: (boolean | undefined)[] = []
   if (c.guests) checks.push(p.guests === undefined ? undefined : p.guests >= c.guests)
   if (c.bedrooms !== '') checks.push(p.bedroomOptions ? p.bedroomOptions.includes(c.bedrooms) : p.bedrooms === undefined ? undefined : p.bedrooms === c.bedrooms)
-  if (c.type) checks.push(p.type === undefined ? undefined : p.type === c.type)
+  if (c.type) checks.push(typeMatches(p, c.type))
   for (const f of c.facilities) checks.push(p[f])
   if (checks.includes(false)) return 'no'
   return checks.includes(undefined) ? 'ask' : 'match'

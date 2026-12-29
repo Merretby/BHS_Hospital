@@ -35,7 +35,7 @@ function build(lang: Lang) {
     long: new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }),
   }
   const month = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric' })
-  const weekday = new Intl.DateTimeFormat(locale, { weekday: lang === 'ar' ? 'short' : 'narrow' })
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'narrow' })
   return {
     lang,
     dir: (lang === 'ar' ? 'rtl' : 'ltr') as 'rtl' | 'ltr',
@@ -57,12 +57,8 @@ function build(lang: Lang) {
     weekdays: Array.from({ length: 7 }, (_, i) => weekday.format(new Date(2024, 0, 1 + i))),
     room: (r: Room) => (r in c.rooms ? c.rooms[r as keyof typeof c.rooms] : d.rooms[r as keyof typeof d.rooms]),
     area: (id: AreaId) => c.areas[id].name,
-    /** Named establishments keep their name in every language; sample listings are described. */
-    nameOf: (p: Property) => {
-      if (p.name) return p.name
-      const key = p.type === 'duplex' ? 'duplex' : p.bedrooms ? (`b${p.bedrooms}` as 'b1' | 'b2' | 'b3') : 'studio'
-      return fill(c.acc.sampleName, { type: c.acc.sampleTypes[key], area: c.areas[p.area].name })
-    },
+    /** Establishments keep their name in every language. */
+    nameOf: (p: Property) => p.name ?? '',
   }
 }
 export type I18n = ReturnType<typeof build>

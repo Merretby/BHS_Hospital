@@ -28,7 +28,8 @@ function load(): State {
 interface Value extends State {
   update: (patch: Partial<Enquiry> | ((d: Enquiry) => Enquiry)) => void
   goTo: (step: 1 | 2) => void
-  complete: () => void
+  /** Sends the draft, or `data` from a form of its own such as the extended stays page */
+  complete: (data?: Enquiry) => void
   restart: () => void
 }
 const Ctx = createContext<Value | null>(null)
@@ -47,13 +48,13 @@ export function EnquiryProvider({ children }: { children: ReactNode }) {
   const update = useCallback<Value['update']>((patch) => setState((s) => ({ ...s, draft: typeof patch === 'function' ? patch(s.draft) : { ...s.draft, ...patch } })), [])
   const goTo = useCallback((step: 1 | 2) => setState((s) => ({ ...s, step })), [])
   // Clearing the draft on success means going back can never submit the same request twice
-  const complete = useCallback(() => {
-    if (latest.current.sent) return
-    const sent = { reference: makeReference(), data: latest.current.draft }
+  const complete = useCallback((data?: Enquiry) => {
+    if (latest.current.sent && !data) return
+    const sent = { reference: makeReference(), data: data ?? latest.current.draft }
     addRequest(sent.reference, sent.data)
-    setState({ step: 1, draft: EMPTY_ENQUIRY, sent })
+    setState((s) => ({ step: 1, draft: data ? s.draft : EMPTY_ENQUIRY, sent }))
   }, [])
-  const restart = useCallback(() => setState(INITIAL), [])
+  const restart = useCallback(() => setState((s) => ({ ...s, step: 1, sent: null })), [])
   const value = useMemo(() => ({ ...state, update, goTo, complete, restart }), [state, update, goTo, complete, restart])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

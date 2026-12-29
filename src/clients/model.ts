@@ -8,7 +8,7 @@ import type { RequestStatus } from '../utils/requests'
  */
 export const CATEGORIES = ['company', 'embassy', 'patient', 'family'] as const
 export type Category = (typeof CATEGORIES)[number]
-export const CATEGORY_NAMES: Record<Category, string> = { company: 'Entreprises & organisations internationales', embassy: 'Ambassades & délégations diplomatiques', patient: 'Patients & familles accompagnantes', family: 'Familles & voyageurs privés' }
+export const CATEGORY_NAMES: Record<Category, string> = { company: 'Entreprises et organisations internationales', embassy: 'Ambassades et délégations diplomatiques', patient: 'Séjours médicaux et familles accompagnantes', family: 'Familles et voyageurs individuels' }
 export const isOrg = (c: Category) => c === 'company' || c === 'embassy'
 export type Kind = 'org' | 'person'
 export const KIND_NAMES: Record<Kind, string> = { org: 'Organisation', person: 'Particulier' }
@@ -78,6 +78,8 @@ export const EVENTS = {
   quoteDraft: ['Devis préparé', 'Client quote prepared'],
   quoteSent: ['Devis envoyé', 'Client quote sent'],
   quoteUpdated: ['Devis modifié', 'Client quote updated'],
+  quoteAccepted: ['Devis accepté par le client', 'Quote accepted by the client'],
+  quoteDeclined: ['Devis refusé par le client', 'Quote declined by the client'],
   bookingConfirmed: ['Réservation confirmée', 'Client booking confirmed'],
   bookingUpdated: ['Réservation modifiée', 'Client booking updated'],
   invoiceCreated: ['Facture créée', 'Client invoice created'],

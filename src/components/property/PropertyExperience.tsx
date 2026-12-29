@@ -1,5 +1,5 @@
 import { useSearchParams } from 'react-router-dom'
-import { X } from 'lucide-react'
+import { KeyRound, X } from 'lucide-react'
 import { categoryForBedrooms, findCategory, type CategoryId, type Detail } from '../../data/details'
 import { PHONE_CROPS, photoSrc } from '../../data/media'
 import { fill, useI18n } from '../../i18n'
@@ -88,6 +88,16 @@ export function PropertyExperience({ p, detail }: { p: Property; detail: Detail 
         </div>
       </header>
 
+      {p.slug === FLORENCE && detail.arrival.keys && (
+        <section className="wrap mt-6" aria-labelledby="key-box">
+          <div className="flex gap-4 rounded-xl border border-champagne bg-champagne-soft p-5 sm:items-center sm:gap-6 sm:p-7">
+            <span className="grid size-11 shrink-0 place-items-center rounded-full bg-navy text-champagne" aria-hidden><KeyRound className="size-5" strokeWidth={1.5} /></span>
+            <div className="flex-1"><h2 id="key-box" className="text-xl">{d.arrival.boxTitle}</h2><p className="mt-1 max-w-3xl">{d.arrival.boxText}</p></div>
+            <a href="#arrival" className="link shrink-0 self-center max-sm:hidden">{d.arrival.keysTitle}</a>
+          </div>
+        </section>
+      )}
+
       <div className="sticky top-[4.25rem] z-30 mt-10 border-y border-line bg-ivory max-lg:hidden sm:top-[5.25rem]">
         <div className="wrap flex min-h-16 items-center justify-between gap-8">
           <nav aria-label={name} className="flex gap-7">{nav.map(([id, label]) => <a key={id} href={`#${id}`} className="py-4 text-navy hover:text-gold">{label}</a>)}</nav>
@@ -110,7 +120,7 @@ export function PropertyExperience({ p, detail }: { p: Property; detail: Detail 
             </div>
           </section>
         ))}
-        <p className="max-w-3xl text-sm text-muted">{detail.official ? d.factsNote : c.property.sampleNote}</p>
+        {detail.official && <p className="max-w-3xl text-sm text-muted">{d.factsNote}</p>}
       </div>
 
       {detail.services && <ServicesSection services={detail.services} own={p.slug === FLORENCE} />}

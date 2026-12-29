@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { Accessibility, ArrowUpDown, BedSingle, Building2, CookingPot, Layers2, LayoutGrid, MapPin, SlidersHorizontal, SquareParking, X, type LucideIcon } from 'lucide-react'
 import { useI18n } from '../i18n'
 import type { Facility, Kind, PropertyType } from '../types'
-import { AREAS, EMPTY_CRITERIA, FACILITIES, readCriteria, search, SORTS, TYPES, writeCriteria, type Criteria, type Sort } from '../utils/criteria'
+import { AREAS, areasOf, EMPTY_CRITERIA, FACILITIES, readCriteria, search, SORTS, TYPES, writeCriteria, type Criteria, type Sort } from '../utils/criteria'
 import { DateFields, DateToggles } from '../components/StayFields'
 import { GuestSelect } from '../components/SearchPanel'
 import { enquiryPath, PropertyCard } from '../components/PropertyCard'
@@ -25,7 +25,7 @@ function Filters({ v, patch, id }: { v: Criteria; patch: Patch; id: string }) {
     <div className="divide-y divide-line *:py-5 *:first:pt-0 *:last:pb-0">
       <div>
         <label className="label" htmlFor={`${id}-area`}>{c.acc.area}</label>
-        <Picker id={`${id}-area`} label={c.acc.area} value={v.area} onChange={(a) => patch({ area: a as Criteria['area'] })} options={[{ value: '', label: c.acc.areaAny }, ...AREAS.map((a) => ({ value: a, label: area(a) }))]}>{pin}<span className="min-w-0 flex-1 truncate">{v.area ? area(v.area) : c.acc.areaAny}</span></Picker>
+        <Picker id={`${id}-area`} label={c.acc.area} value={v.area} onChange={(a) => patch({ area: a as Criteria['area'] })} options={[{ value: '', label: c.acc.areaAny }, ...AREAS.filter((a) => a === v.area || areasOf(v.kind).includes(a)).map((a) => ({ value: a, label: area(a) }))]}>{pin}<span className="min-w-0 flex-1 truncate">{v.area ? area(v.area) : c.acc.areaAny}</span></Picker>
       </div>
       {v.kind === 'apartment' && (
         <>

@@ -21,7 +21,7 @@ export const DEMO_LOG = [
   seed(27, 'Paul Property', 'Property updated', 'Properties', 'Thon Residence Florence'),
   seed(30, 'Paul Property', 'New image added', 'Media library', 'Florence, living room'),
   seed(49, 'Camille Content', 'Page published', 'Website content', 'About us'),
-  seed(75, 'Rita Reservations', 'Enquiry status changed', 'Enquiries', 'Marc Modèle: Confirmed'),
+  seed(75, 'Rita Reservations', 'Enquiry status changed', 'Enquiries', 'Marc Modèle: Confirmed by BHS'),
   seed(98, 'Nora Admin', 'Account updated', 'Users', 'Paul Property'),
 ]
 /** Invented page views. A real site needs an analytics tool, and visitors' consent. */

@@ -16,7 +16,7 @@ export const enquiryPath = (query: string, extra: Record<string, string>) => {
 export function PropertyCard({ p, query }: { p: Property; query: string }) {
   const { c, d, n, area, nameOf, room } = useI18n()
   const official = isOfficial(p.photos[0].id)
-  const text = d.properties[p.slug]?.short || (p.kind === 'hotel' ? c.acc.cardText.hotel : p.sample ? c.acc.cardText[p.type ?? 'apartment'] : c.acc.cardText.residence)
+  const text = d.properties[p.slug]?.short || (c.acc.cardText[p.kind === 'hotel' ? 'hotel' : 'residence'])
   const amenities = [
     p.kitchen && { icon: CookingPot, label: c.facts.kitchen },
     p.lift && { icon: ArrowUpDown, label: c.facts.lift },
@@ -33,7 +33,7 @@ export function PropertyCard({ p, query }: { p: Property; query: string }) {
         {!official && <span className="absolute bottom-2 end-2 rounded bg-navy/75 px-2 py-0.5 text-xs text-ivory">{c.common.representative}</span>}
       </div>
       <div className="flex flex-1 flex-col p-4 sm:p-6">
-        <p className="flex flex-wrap justify-between gap-x-3 text-sm text-muted"><span>{c.facts.kinds[p.kind]}</span>{p.sample && <span className="text-gold">{c.common.sample}</span>}</p>
+        <p className="text-sm text-muted">{c.facts.kinds[p.kind]}</p>
         {/* The link stretches over the whole card, so the photo opens the page too */}
         <h3 className="mt-1 text-2xl"><L to={withQuery(`/accommodation/${p.slug}`, query)} className="outline-none after:absolute after:inset-0">{nameOf(p)}</L></h3>
         <p className="mt-2 text-[0.95rem]">{text}</p>
@@ -53,7 +53,7 @@ export function PropertyCard({ p, query }: { p: Property; query: string }) {
           </div>
         )}
         <div className="mt-auto pt-4 sm:pt-6">
-          <L to={enquiryPath(query, { property: p.slug })} className={btn('primary', 'relative z-10 w-full px-2 sm:px-4')}>{c.common.requestRates}</L>
+          <L to={enquiryPath(query, { property: p.slug })} className={btn('primary', 'relative z-10 w-full px-2 sm:px-4')}>{c.common.requestQuote}</L>
           <p className="mt-3 flex items-center justify-center gap-2 text-sm font-semibold text-navy" aria-hidden>{c.common.viewDetails}<ArrowRight className="size-4 transition-transform duration-200 group-hover:translate-x-1 rtl:-scale-x-100 rtl:group-hover:-translate-x-1" strokeWidth={1.75} /></p>
         </div>
       </div>

@@ -9,7 +9,7 @@ import { LANG_NAMES, useI18n } from '../i18n'
 import { btn, ButtonLink, Img, L, WhatsAppIcon, WhatsAppLink } from './ui'
 
 export const NAV = [
-  ['home', '/'], ['accommodation', '/accommodation'], ['who', '/who-we-serve'], ['services', '/our-services'], ['about', '/about-us'], ['contact', '/contact'],
+  ['home', '/'], ['accommodation', '/accommodation'], ['who', '/who-we-serve'], ['services', '/our-services'], ['extended', '/extended-stays'], ['about', '/about-us'], ['contact', '/contact'],
 ] as const
 
 /** Official BHS logo, unaltered, with the activity name set beside it. */
@@ -106,7 +106,7 @@ function AccommodationMenu({ active, href }: { active: boolean; href: (to: strin
   )
 }
 
-const navItem = (active: boolean) => `relative flex h-full items-center whitespace-nowrap px-3 text-base transition-colors after:absolute after:inset-x-3 after:bottom-0 after:h-[3px] after:rounded-t-sm after:transition-colors ${active ? 'text-navy after:bg-champagne' : 'text-ink after:bg-transparent hover:text-navy hover:after:bg-line'}`
+const navItem = (active: boolean) => `relative flex h-full items-center whitespace-nowrap px-1.5 text-[0.95rem] transition-colors after:absolute after:inset-x-1.5 min-[1400px]:px-2.5 min-[1400px]:text-base min-[1400px]:after:inset-x-2.5 after:bottom-0 after:h-[3px] after:rounded-t-sm after:transition-colors ${active ? 'text-navy after:bg-champagne' : 'text-ink after:bg-transparent hover:text-navy hover:after:bg-line'}`
 
 export function Header() {
   const { c, lang } = useI18n()
@@ -149,7 +149,7 @@ export function Header() {
       {/* Contact line: scrolls away, the navigation below stays */}
       <div className="relative z-50 bg-navy text-sm text-ivory/85">
         <div className="wrap flex min-h-10 items-center justify-between gap-6">
-          <p className="truncate max-md:hidden">{c.common.bookDirect}</p>
+          <p className="truncate max-md:hidden">{c.footer.text.split(/(?<=\.) /)[0]}</p>
           <div className="flex items-center gap-5 max-md:w-full max-md:justify-between lg:gap-7">
             <a href={telHref(SITE.officePhone)} className={small}><Phone className="size-4 text-champagne" strokeWidth={1.5} aria-hidden /><bdi dir="ltr">{SITE.officePhone}</bdi></a>
             <WhatsAppLink kind="guest" className={`${small} max-lg:hidden`}><WhatsAppIcon className="size-4 text-champagne" />{c.footer.guestHelp}</WhatsAppLink>

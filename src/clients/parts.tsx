@@ -24,7 +24,7 @@ export const InvoiceTag = ({ invoice }: { invoice: Invoice }) => { const s = inv
 
 /* ---------- properties ---------- */
 export const propertyName = (slug: string) => (getDoc(`property:${slug}`) ? docTitle(`property:${slug}`) : slug || tx('À définir'))
-export const propertyOptions = () => propertyDocs().filter((d) => d.published && d.value.data.active && !d.value.data.sample).map((d) => [d.value.data.slug, docTitle(d.id)] as const)
+export const propertyOptions = () => propertyDocs().filter((d) => d.published && d.value.data.active).map((d) => [d.value.data.slug, docTitle(d.id)] as const)
 export const isHotel = (slug: string) => getDoc<PropertyData>(`property:${slug}`)?.value.data.kind === 'hotel'
 
 /* ---------- tables ---------- */

@@ -12,7 +12,7 @@ export interface Photo { id: string; room: Room; category?: string }
 
 /**
  * Every fact is optional on purpose. `undefined` means "not verified yet":
- * the UI hides it or lists it as pending, and never guesses.
+ * the UI hides it and never guesses.
  */
 export interface Facts {
   bedrooms?: 0 | 1 | 2 | 3
@@ -34,10 +34,8 @@ export interface Facts {
 export interface Property extends Facts {
   slug: string
   kind: Kind
-  /** Real establishment named in the client brief. Absent for sample listings. */
+  /** Establishment named in the client brief. Empty only for a draft in the admin. */
   name?: string
-  /** Sample listing with invented, clearly labelled characteristics. */
-  sample?: boolean
   area: AreaId
   photos: Photo[]
   /** Establishment offering several sizes. `bedrooms` stays empty in that case. */

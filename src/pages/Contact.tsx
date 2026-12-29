@@ -1,19 +1,17 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { SITE, telHref } from '../config/site'
 import { useEnquiry } from '../context/EnquiryContext'
-import { splitInternational } from '../data/countries'
 import { categoriesOf, findCategory } from '../data/details'
 import { findProperty, PROPERTIES } from '../data/properties'
-import { fill, useI18n } from '../i18n'
+import { fill, LANGS, useI18n } from '../i18n'
 import type { Kind } from '../types'
 import { AREAS } from '../utils/criteria'
-import { BILLING, isGroup, PERIODS, prefill, PROFILES, validateReach, validateStay, type Enquiry, type Errors } from '../utils/enquiry'
-import { DateFields, DateToggles, ErrorText } from '../components/StayFields'
+import { BILLING, BREAKFAST, isGroup, PERIODS, prefill, PROFILES, validateReach, validateStay, type Enquiry, type Errors } from '../utils/enquiry'
+import { DateFields, DateToggles } from '../components/StayFields'
+import { DirectContact, Opt, ReachFields, Select, SendFailed, SubmitNotice, TextField, useSending } from '../components/EnquiryFields'
 import { Rows, useSummary } from '../components/EnquirySummary'
-import { CountryPicker } from '../components/CountryPicker'
 import { Seo } from '../components/Seo'
-import { btn, Button, ButtonLink, Check, Img, KeyTag, L, PageHead, Stepper, WhatsAppIcon, WhatsAppLink } from '../components/ui'
+import { btn, Button, ButtonLink, Check, Img, KeyTag, PageHead, Stepper, WhatsAppIcon, WhatsAppLink } from '../components/ui'
 
 const Group = ({ title, children }: { title: string; children: ReactNode }) => (
   <fieldset className="min-w-0 border-t border-line pt-7"><legend className="float-start mb-5 w-full font-serif text-xl text-navy">{title}</legend><div className="clear-both">{children}</div></fieldset>
@@ -67,24 +65,10 @@ function Aside() {
         <DirectContact />
       </div>
       <div className="rounded-xl bg-champagne-soft p-6">
-        <h2 className="text-xl">{c.contact.guestTitle}</h2>
-        <p className="mt-1 text-[0.95rem]">{c.contact.guestText}</p>
+        <p className="font-semibold text-navy">{c.contact.guestText}</p>
         <WhatsAppLink kind="guest" className="link mt-3 inline-flex min-h-11 items-center gap-2"><WhatsAppIcon />{c.home.stayWa}</WhatsAppLink>
       </div>
     </aside>
-  )
-}
-
-function DirectContact() {
-  const { c, x } = useI18n()
-  return (
-    <ul className="mt-3 space-y-1">
-      <li><WhatsAppLink kind="new" className="link inline-flex min-h-11 items-center gap-2"><WhatsAppIcon /><bdi dir="ltr">{SITE.mobilePhone}</bdi></WhatsAppLink></li>
-      <li>{c.common.office}: <a className="link inline-flex min-h-11 items-center" href={telHref(SITE.officePhone)}><bdi dir="ltr">{SITE.officePhone}</bdi></a></li>
-      <li><a className="link inline-flex min-h-11 items-center" href={`mailto:${SITE.email}`}><bdi dir="ltr">{SITE.email}</bdi></a></li>
-      {SITE.address && <li className="pt-1"><bdi>{SITE.address}</bdi></li>}
-      {x.hours && <li className="whitespace-pre-line text-sm text-muted">{x.hours}</li>}
-    </ul>
   )
 }
 
@@ -93,13 +77,12 @@ function EnquiryForm({ failOnce }: { failOnce: { current: boolean } }) {
   const { step, draft: e, update, goTo, complete } = useEnquiry()
   const t = c.contact
   const [errors, setErrors] = useState<Errors>({})
-  const [status, setStatus] = useState<'idle' | 'sending' | 'failed'>('idle')
   const heading = useRef<HTMLHeadingElement>(null)
-  const timer = useRef(0)
-  // A ref, not state: two clicks in the same frame must not both get through
-  const busy = useRef(false)
+  const { status, send, busy } = useSending(() => {
+    complete()
+    window.scrollTo({ top: 0, behavior: 'instant' })
+  }, failOnce)
   const { stay } = useSummary(e)
-  useEffect(() => () => clearTimeout(timer.current), [])
 
   const patch = (p: Partial<Enquiry>) => {
     update(p)
@@ -140,35 +123,12 @@ function EnquiryForm({ failOnce }: { failOnce: { current: boolean } }) {
     const found = validateReach(e)
     if (Object.keys(found).length) return fail(found, 'reach')
     setErrors({})
-    busy.current = true
-    setStatus('sending')
-    // Demo only: stands in for the network call. Add ?simulate=failure to the page address to see the error state.
-    timer.current = window.setTimeout(() => {
-      busy.current = false
-      if (failOnce.current) {
-        failOnce.current = false
-        setStatus('failed')
-        return
-      }
-      complete()
-      window.scrollTo({ top: 0, behavior: 'instant' })
-    }, 900)
+    send()
   }
-
-  const input = (k: 'fullName' | 'email' | 'organisation' | 'budget', props: Record<string, string>) => (
-    <div>
-      <label className="label" htmlFor={`reach-${k}`}>{t[k]}{k === 'fullName' && <Req />}{(k === 'organisation' || k === 'budget') && <Opt />}</label>
-      <input id={`reach-${k}`} name={k} className="field" value={e[k]} onChange={(ev) => patch({ [k]: ev.target.value })} aria-invalid={!!errors[k as 'email']} aria-describedby={errors[k as 'email'] ? `reach-${k}-error` : undefined} {...props} />
-      <ErrorText id={`reach-${k}-error`}>{errors[k as 'email'] && t.errors[errors[k as 'email']!]}</ErrorText>
-    </div>
-  )
-  // A number typed or filled in with its code, such as +33 6…, sets the country by itself
-  const setPhone = (phone: string, done = false) => {
-    const found = splitInternational(phone, e.phoneCountry)
-    patch(found && (done || found.rest.length > 3) ? { phoneCountry: found.iso, phone: found.rest } : { phone })
-  }
-  const Req = () => <span className="text-gold" aria-hidden> *</span>
-  const Opt = () => <span className="font-normal text-muted"> ({c.common.optional})</span>
+  const text = (k: 'organisation' | 'officeAddress' | 'hospital' | 'arrivals' | 'allocation' | 'billingNotes' | 'budget' | 'access' | 'notes', label: string, more: { rows?: number; hint?: string; strongHint?: boolean; attrs?: Record<string, string> } = {}) => <TextField k={k} label={label} value={e} onChange={patch} errors={errors} {...more} />
+  /** Organisations name a main contact. Private guests give their own name. */
+  const professional = e.profile === 'companies' || e.profile === 'embassies'
+  const group = isGroup(e)
   const hasErrors = Object.values(errors).some(Boolean)
   const categories = categoriesOf(e.property)
   const category = findCategory(e.property, e.category)
@@ -204,7 +164,7 @@ function EnquiryForm({ failOnce }: { failOnce: { current: boolean } }) {
             <div className="grid gap-5 sm:grid-cols-2">
               <Select id="kind" label={t.kind} value={e.kind} onChange={(v) => patch({ kind: v as Kind | '', ...(findProperty(e.property)?.kind === v || !v ? {} : { property: '', category: '', bed: '' }) })} options={[['', t.kindAny], ['apartment', c.acc.tabs.apartment], ['hotel', c.acc.tabs.hotel]]} />
               {e.kind !== 'hotel' && !categories.length && <Select id="bedrooms" label={t.bedrooms} value={String(e.bedrooms)} onChange={(v) => patch({ bedrooms: v === '' ? '' : (Number(v) as 0) })} options={[['', c.search.bedroomsAny], ...[0, 1, 2, 3].map((b) => [String(b), n('bedrooms', b)] as [string, string])]} />}
-              <div className="sm:col-span-2"><Select id="property" label={t.property} value={e.property} onChange={(v) => patch({ property: v, category: '', bed: '', ...(v ? { kind: findProperty(v)!.kind } : {}) })} options={[['', t.propertyAny], ...options.map((p) => [p.slug, p.sample ? `${nameOf(p)} (${c.common.sample})` : nameOf(p)] as [string, string])]} /></div>
+              <div className="sm:col-span-2"><Select id="property" label={t.property} value={e.property} onChange={(v) => patch({ property: v, category: '', bed: '', ...(v ? { kind: findProperty(v)!.kind } : {}) })} options={[['', t.propertyAny], ...options.map((p) => [p.slug, nameOf(p)] as [string, string])]} /></div>
               {categories.length > 0 && e.kind && (
                 <div className="flex items-end gap-4 sm:col-span-2">
                   {category && <Img id={category.photos[0].id} alt="" sizes="112px" className="h-19 w-28 rounded-lg max-sm:hidden" />}
@@ -231,58 +191,54 @@ function EnquiryForm({ failOnce }: { failOnce: { current: boolean } }) {
         <div className="space-y-9">
           <details className="rounded-lg border border-line bg-ivory px-4 lg:hidden"><summary className="flex min-h-12 items-center font-semibold text-navy">{t.summary}</summary><Rows rows={stay} /><button type="button" className="link min-h-12" onClick={() => change(1)}>{c.common.edit}</button></details>
           <div className="space-y-5">
-            {input('fullName', { autoComplete: 'name', 'aria-required': 'true' })}
-            <p className="text-[0.95rem]">{t.reachHint}</p>
-            {input('email', { type: 'email', autoComplete: 'email', dir: 'ltr', inputMode: 'email' })}
-            <div>
-              <label className="label" htmlFor="reach-phone">{t.phone}</label>
-              <div className="grid grid-cols-[8.2rem_minmax(0,1fr)] gap-3" dir="ltr">
-                <CountryPicker id="reach-country" value={e.phoneCountry} onChange={(phoneCountry) => patch({ phoneCountry })} />
-                <input id="reach-phone" name="phone" type="tel" inputMode="tel" autoComplete="tel" className="field" value={e.phone} onChange={(ev) => setPhone(ev.target.value)} onBlur={() => setPhone(e.phone, true)} aria-invalid={!!errors.phone} aria-describedby={errors.phone ? 'reach-phone-error' : undefined} />
-              </div>
-              <ErrorText id="reach-phone-error">{errors.phone && t.errors[errors.phone]}</ErrorText>
-            </div>
+            <ReachFields value={e} onChange={patch} errors={errors} nameLabel={professional ? t.mainContact : undefined} />
             <div className="grid gap-5 sm:grid-cols-2">
-              <Select id="language" label={<>{t.language}<Opt /></>} value={e.language} onChange={(v) => patch({ language: v as Enquiry['language'] })} options={[['', t.none], ...SITE.languages.map((l) => [l, t.languages[l]] as [string, string])]} />
-              {input('organisation', { autoComplete: 'organization' })}
+              <Select id="language" label={<>{t.language}<Opt /></>} value={e.language} onChange={(v) => patch({ language: v as Enquiry['language'] })} options={[['', t.none], ...LANGS.map((l) => [l, t.languages[l]] as [string, string])]} />
+              {(professional || group || !e.profile) && text('organisation', e.profile === 'companies' ? t.companyName : e.profile === 'embassies' ? t.embassyName : t.organisation, { attrs: { autoComplete: 'organization' } })}
+              {e.profile === 'companies' && <div className="sm:col-span-2">{text('officeAddress', t.officeAddress)}</div>}
             </div>
+            {e.profile === 'companies' && !group && <div><Check label={t.centralBilling} checked={e.billing === 'organisation'} onChange={(on) => patch({ billing: on ? 'organisation' : 'none' })} /><p className="text-sm text-muted">{t.billingInfo}</p></div>}
           </div>
 
-          {isGroup(e) && (
+          {group && (
             <Group title={d.form.groupTitle}>
               <p className="mb-5 text-[0.95rem]">{fill(d.form.guestsNote, { guests: n('guests', e.adults + e.children) })}</p>
-              <div className="grid gap-6 sm:grid-cols-2 sm:gap-10">
+              <div className="grid gap-5 sm:grid-cols-2">
                 <Stepper id="rooms" label={t.roomsCount} value={e.rooms} min={1} max={60} onChange={(rooms) => patch({ rooms })} />
+                {e.kind !== 'apartment' && <Select id="breakfast" label={<>{d.form.breakfast}<Opt /></>} hint={d.form.breakfastHint} value={e.breakfast} onChange={(v) => patch({ breakfast: v as Enquiry['breakfast'] })} options={BREAKFAST.map((b) => [b, d.form.breakfastOptions[b]])} />}
+                <div className="sm:col-span-2">{text('arrivals', t.arrivals, { rows: 2, hint: t.arrivalsHint })}</div>
+                <div className="sm:col-span-2">{text('allocation', t.allocation, { rows: 2 })}</div>
                 <Select id="billing" label={t.billing} value={e.billing} onChange={(v) => patch({ billing: v as Enquiry['billing'] })} options={BILLING.map((b) => [b, t.billingOptions[b]])} />
+                {text('billingNotes', t.billingNotes)}
               </div>
-              <div className="mt-4 flex flex-wrap gap-x-8"><Check label={t.staggered} checked={e.staggered} onChange={(staggered) => patch({ staggered })} /><Check label={d.form.meeting} checked={e.meeting} onChange={(meeting) => patch({ meeting })} /><Check label={d.form.meals} checked={e.meals} onChange={(meals) => patch({ meals })} /><Check label={t.transport} checked={e.transport} onChange={(transport) => patch({ transport })} /></div>
+              <p className="mt-2 text-sm text-muted">{t.billingInfo}</p>
+              <div className="mt-4 flex flex-wrap gap-x-8"><Check label={t.transport} checked={e.transport} onChange={(transport) => patch({ transport })} /><Check label={t.vip} checked={e.vip} onChange={(vip) => patch({ vip })} /><Check label={d.form.meeting} checked={e.meeting} onChange={(meeting) => patch({ meeting })} /><Check label={d.form.meals} checked={e.meals} onChange={(meals) => patch({ meals })} /></div>
+              <p className="mt-2 text-sm text-muted">{d.group.note}</p>
             </Group>
           )}
-          {e.profile === 'families' && (
-            <Group title={t.family}><div className="flex flex-wrap gap-x-8"><Check label={t.cot} checked={e.cot} onChange={(cot) => patch({ cot })} /><Check label={t.separateBeds} checked={e.separateBeds} onChange={(separateBeds) => patch({ separateBeds })} /><Check label={t.sameFloor} checked={e.sameFloor} onChange={(sameFloor) => patch({ sameFloor })} /></div></Group>
+          {(e.profile === 'families' || e.profile === 'patients') && (
+            <Group title={t.needs}>
+              {e.profile === 'patients' && <div className="mb-3">{text('hospital', t.hospital, { hint: t.hospitalHint })}</div>}
+              <div className="flex flex-wrap gap-x-8">
+                {(e.profile === 'patients' ? [['stepFree', c.facts.stepFree], ['relativeRoom', t.relativeRoom]] as const : [['kitchen', t.kitchen], ['separateBeds', t.separateBeds], ['cot', t.cot], ['parking', t.parking], ['sameFloor', t.sameFloor]] as const).map(([k, label]) => <Check key={k} label={label} checked={e[k]} onChange={(on) => patch({ [k]: on })} />)}
+              </div>
+              <p className="mt-1 text-sm text-muted">{t.needsNote}</p>
+            </Group>
           )}
 
           <Group title={t.prefs}>
             <div className="grid gap-5 sm:grid-cols-2">
               <div className="sm:col-span-2"><Select id="area" label={<>{t.area}<Opt /></>} value={e.area} onChange={(v) => patch({ area: v as Enquiry['area'] })} options={[['', c.acc.areaAny], ...AREAS.map((a) => [a, area(a)] as [string, string])]} /></div>
-              {input('budget', { inputMode: 'decimal', dir: 'ltr' })}
+              {text('budget', t.budget, { attrs: { inputMode: 'decimal', dir: 'ltr' } })}
               <Select id="budgetPer" label={t.budgetPer} value={e.budgetPer} onChange={(v) => patch({ budgetPer: v as Enquiry['budgetPer'] })} options={PERIODS.map((p) => [p, t.per[p]])} />
-              {(['access', 'notes'] as const).map((k) => (
-                <div key={k} className="sm:col-span-2">
-                  <label className="label" htmlFor={`reach-${k}`}>{t[k]}<Opt /></label>
-                  <textarea id={`reach-${k}`} rows={3} maxLength={500} className="field" value={e[k]} onChange={(ev) => patch({ [k]: ev.target.value })} aria-describedby={k === 'access' ? 'access-hint' : 'notes-hint'} />
-                  <p id={`${k}-hint`} className={`mt-1.5 text-sm ${k === 'notes' ? 'font-semibold text-navy' : 'text-muted'}`}>{k === 'access' ? t.accessHint : t.noSensitive}</p>
-                </div>
-              ))}
+              <div className="sm:col-span-2">{text('access', t.access, { rows: 2, hint: t.accessHint })}</div>
+              <div className="sm:col-span-2">{text('notes', t.notes, { rows: 3, hint: t.noSensitive, strongHint: true })}</div>
             </div>
           </Group>
 
-          {status === 'failed' && (
-            <div role="alert" className="rounded-lg border border-error/40 bg-error/5 p-5"><p className="font-semibold text-error">{t.failTitle}</p><p className="mt-1">{t.failText}</p><DirectContact /></div>
-          )}
+          {status === 'failed' && <SendFailed />}
           <div className="border-t border-line pt-7">
-            <p className="text-[0.95rem]">{t.terms} <L to="/privacy-policy" className="link">{t.privacy}</L></p>
-            <p className="mt-2 text-sm text-muted">{c.common.demoNote}</p>
+            <SubmitNotice />
             <div className="mt-6 flex flex-col-reverse gap-3 sm:flex-row sm:justify-between">
               <Button tone="outline" onClick={() => change(1)} disabled={status === 'sending'}>{t.back}</Button>
               <Button type="submit" disabled={status === 'sending'} className="sm:px-10">{status === 'sending' ? t.sending : status === 'failed' ? t.retry : t.submit}</Button>
@@ -291,15 +247,6 @@ function EnquiryForm({ failOnce }: { failOnce: { current: boolean } }) {
         </div>
       )}
     </form>
-  )
-}
-
-function Select({ id, label, value, onChange, options }: { id: string; label: ReactNode; value: string; onChange: (v: string) => void; options: [string, string][] }) {
-  return (
-    <div className="min-w-0">
-      <label className="label" htmlFor={`f-${id}`}>{label}</label>
-      <select id={`f-${id}`} className="field truncate" value={value} onChange={(e) => onChange(e.target.value)}>{options.map(([v, text]) => <option key={v} value={v}>{text}</option>)}</select>
-    </div>
   )
 }
 
@@ -324,7 +271,15 @@ function Success() {
       <h2 className="h2 mb-6 mt-14">{c.contact.summary}</h2>
       <div className="grid gap-x-12 border-t border-line sm:grid-cols-2"><Rows rows={stay} /><Rows rows={reach} /></div>
       <h2 className="h2 mb-6 mt-14">{s.nextTitle}</h2>
-      <ol className="grid gap-6 sm:grid-cols-3">{s.next.map((x, i) => <li key={x} className="card p-5"><KeyTag>{i + 1}</KeyTag><p className="mt-4">{x}</p></li>)}</ol>
+{/* Only the first step is done. The next ones are taken by BHS, then by the client, then by BHS again. */}
+      <ol className="grid gap-x-4 sm:grid-cols-5">
+        {s.next.map((x, i) => (
+          <li key={x} aria-current={i === 0 ? 'step' : undefined} className="flex gap-4 max-sm:pb-5 sm:block">
+            <span className="flex items-center max-sm:flex-col" aria-hidden><KeyTag className={i ? 'bg-champagne-soft' : ''}>{i + 1}</KeyTag>{i < s.next.length - 1 && <span className="flex-1 bg-champagne max-sm:w-px sm:h-px" />}</span>
+            <span className={`block sm:mt-3 sm:pe-3 ${i ? '' : 'font-semibold text-navy'}`}>{x}{i === 0 && <span className="block text-sm font-normal text-muted">{s.now}</span>}</span>
+          </li>
+        ))}
+      </ol>
       <div className="mt-12 flex flex-wrap gap-4"><ButtonLink to="/accommodation">{s.browse}</ButtonLink><button type="button" className={btn('outline')} onClick={restart}>{s.again}</button></div>
     </div>
   )

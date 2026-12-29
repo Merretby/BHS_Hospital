@@ -1,7 +1,7 @@
 # BHS Hospitality: website demo
 
 Frontend-only demo for client review. No backend, no payments, no real availability, and no request is ever sent.
-Built from `BHS_Hospitality_Brief_Web.pdf` (v02, 21.12.2026) and `BHS_Hospitality_Draft_01.pdf` (18.12.2026). Where they differ, v02 applies. The two Thon property pages follow `BHS_Hospitality_Fiches_Produits.pdf`.
+Texts follow `BHS_Hospitality_Revision_des_textes_FR_EN.docx` (December 2026). The site was first built from `BHS_Hospitality_Brief_Web.pdf` (v02, 21.12.2026) and `BHS_Hospitality_Draft_01.pdf` (18.12.2026). Where they differ, v02 applies. The two Thon property pages follow `BHS_Hospitality_Fiches_Produits.pdf`.
 
 ## Run it
 
@@ -15,7 +15,7 @@ When hosting, send unknown paths to `index.html` (single-page application).
 
 ## Pages
 
-Every page exists in `/fr` (default), `/en` and `/ar` (right-to-left).
+Every page exists in `/fr` (default), `/en` and `/ar` (right to left). The Arabic texts follow the French and English, but a native speaker still has to proofread them. To take a language off the website, untick it in Settings, Languages (this browser only), or remove it from `languages` in `src/cms/seeds.ts` and `src/config/site.ts` for every visitor.
 
 | Path | Page |
 | --- | --- |
@@ -24,7 +24,8 @@ Every page exists in `/fr` (default), `/en` and `/ar` (right-to-left).
 | `/en/accommodation/thon-residence-florence` | Full property page: apartments |
 | `/en/accommodation/thon-hotel-bristol-stephanie` | Full property page: hotel |
 | `/en/who-we-serve`, `/en/our-services`, `/en/about-us` | Content pages, FAQ |
-| `/en/contact` | Two-step enquiry form |
+| `/en/extended-stays` | Extended stays, with its own form |
+| `/en/contact` | Two-step enquiry form, adapted to the visitor's profile |
 | `/en/privacy-policy`, `/en/cookie-policy`, `/en/legal-notice` | Legal placeholders |
 | `/admin` | Admin dashboard and CMS demo, in French (default), English and Arabic. Demo accounts are shown on its sign-in page |
 | `/admin/clients` | Client profiles: organisations and individuals, in French only |
@@ -49,13 +50,15 @@ src/
   clients/logins.ts   Accounts with a password: sign-up, sign-in, first login
   portal/             Client portal pages. Entry.tsx holds sign-in and sign-up
   config/site.ts      Starting contact details
-  data/properties.ts  Starting property data. A missing fact is shown as pending, never guessed
+  data/properties.ts  Starting property data. A missing fact is left out, never guessed
   data/details.ts     Full property pages: categories, photos, services, arrival
   data/countries.ts   Dialling codes of all countries, with flags in public/flags (MIT licence)
   i18n/details/       Texts of the full property pages, in three languages
   i18n/               en.ts (reference), fr.ts, ar.ts. A missing translation fails the build
   utils/criteria.ts   Search criteria, URL format, filtering
   utils/enquiry.ts    Enquiry data, prefill, validation
+  components/EnquiryFields.tsx  Fields and notices shared by the two enquiry forms
+  components/Founder.tsx  Approved text, not published. See `FOUNDER_APPROVED` in config/site.ts
   utils/requests.ts   Demo requests: samples, plus those sent from this browser (localStorage)
   context/            Enquiry draft, kept in this browser tab only
   components/property/  Sections of the full property page
@@ -65,6 +68,16 @@ docs/VALIDATION.md    What BHS must confirm before launch
 docs/IMAGE-SOURCES.md Origin and permission of the photos
 docs/BRAND.md         Logo, colours, typefaces
 ```
+
+## From enquiry to booking
+
+1. **Enquiry submitted.** The form never reserves anything, and the notice next to each button says so.
+2. **Quote prepared**, when BHS records a quote.
+3. **Quote sent**, set by BHS. The client sees the quote in the portal from this step.
+4. **Accepted by the client**, in the portal, or recorded by BHS.
+5. **Confirmed by BHS**, only after acceptance and only by a BHS action. Arrival instructions then appear in the portal.
+
+"Under review" and "Cancelled" complete the list. The rules are in `canBecome` (`utils/requests.ts`) and `canBook` (`clients/deals.tsx`).
 
 ## How the admin works
 

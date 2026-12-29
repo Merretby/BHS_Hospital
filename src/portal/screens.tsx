@@ -4,13 +4,16 @@ import { Pencil, Plus, X } from 'lucide-react'
 import { tx } from '../admin/i18n'
 import { abtn, Btn, Empty, IconBtn, Panel, time, useUi } from '../admin/ui'
 import { RequestForm } from '../clients/forms'
-import { CATEGORY_NAMES, EVENTS, isOrg, type Booking, type Invoice, type Request, type View } from '../clients/model'
-import { AccountTag, bookingStatus, DataTable, Facts, Figures, INVOICE_COLUMNS, invoiceState, LogoField, QuoteTag, QUOTE_COLUMNS, ref, requestStatus, SectionCard, stayColumns, STORE_FULL, Sub } from '../clients/parts'
+import { CATEGORY_NAMES, EVENTS, isOrg, type Booking, type Invoice, type Quote, type Request, type View } from '../clients/model'
+import { AccountTag, bookingStatus, DataTable, Facts, Figures, INVOICE_COLUMNS, invoiceState, LogoField, propertyName, QuoteTag, QUOTE_COLUMNS, ref, requestStatus, SectionCard, stayColumns, STORE_FULL, Sub } from '../clients/parts'
 import { changePassword } from '../clients/logins'
 import { MembersPanel, TravellersPanel, type Act } from '../clients/people'
 import { allowed, enter, portalDo, requesterName, roleName, type Account, type PortalRight } from '../clients/portal'
-import { fullName, infoSections, money, prefSections, today, valuesOf, type Section } from '../clients/schema'
-import { isActive, isUpcoming, putFields, syncPerson } from '../clients/store'
+import { day, fullName, infoSections, money, prefSections, today, valuesOf, type Section } from '../clients/schema'
+import { followQuote, isActive, isUpcoming, putFields, syncPerson } from '../clients/store'
+import { WhatsAppIcon } from '../components/ui'
+import { waHref } from '../config/site'
+import { LIVE } from '../i18n/dicts'
 import { PasswordInput, useNewPassword } from './Entry'
 
 export interface Screen { a: Account; v: View; title: string }
@@ -74,10 +77,53 @@ export function Billing({ a, v, title }: Screen) {
       <Stack>
         {late > 0 && <p className="rounded-xl bg-champagne-soft px-5 py-3 text-[0.95rem] text-navy">{tx(late > 1 ? '{n} factures ont dépassé leur échéance.' : '{n} facture a dépassé son échéance.', { n: late })}</p>}
         <Panel title="Factures" flush><DataTable<Invoice> rows={v.invoices!} initial={{ by: 'Émission', down: true }} empty="Aucune facture." columns={INVOICE_COLUMNS} /></Panel>
-        <Panel title="Devis reçus" flush><DataTable rows={v.quotes!} initial={{ by: 'Date du devis', down: true }} empty="Aucun devis." columns={QUOTE_COLUMNS} /></Panel>
+        <Panel title="Devis reçus" flush><DataTable rows={v.quotes!} initial={{ by: 'Date du devis', down: true }} empty="Aucun devis." columns={[...QUOTE_COLUMNS, ...(allowed(a, 'requests') ? [{ label: 'Votre réponse', cell: (q: Quote) => <QuoteAnswer a={a} q={q} /> }] : [])]} /></Panel>
         <SectionCard section="billing" values={v.fields} onSave={save('billing', 'billing')} />
       </Stack>
     </>
+  )
+}
+
+/** The client answers a quote. Accepting it is not a booking: BHS still has to confirm in writing. */
+function QuoteAnswer({ a, q }: { a: Account; q: Quote }) {
+  const { ask, toast } = useUi()
+  if (q.status !== 'sent' || !allowed(a, 'quotes') || !allowed(a, 'requests')) return null
+  if (q.validUntil && q.validUntil < today()) return <Sub>{tx('La validité de ce devis est dépassée. Contactez BHS.')}</Sub>
+  const answer = async (status: 'accepted' | 'declined') => {
+    const yes = status === 'accepted'
+    if (!(await ask({ title: tx(yes ? 'Accepter le devis {id} ?' : 'Refuser le devis {id} ?', { id: q.id }), text: yes ? 'BHS est informé de votre accord. Votre réservation est confirmée lorsque vous recevez la confirmation écrite de BHS.' : 'BHS peut vous préparer une autre offre.', confirm: yes ? 'Accepter le devis' : 'Refuser le devis', danger: !yes }))) return
+    const ok = portalDo(a, 'requests', yes ? 'quoteAccepted' : 'quoteDeclined', q.id, (d) => {
+      const mine = d.quotes.find((x) => x.id === q.id)
+      const request = d.requests.find((x) => x.id === q.requestId && x.clientId === a.client.id)
+      if (!mine || !request || mine.status !== 'sent') return
+      mine.status = status
+      followQuote(request, mine)
+    })
+    toast(ok ? (yes ? 'Devis accepté. BHS vous adresse ensuite sa confirmation écrite.' : 'Devis refusé.') : STORE_FULL, !ok)
+  }
+  return <span className="mt-2 flex flex-wrap gap-2"><Btn tone="primary" onClick={() => void answer('accepted')}>{tx('Accepter')}</Btn><Btn onClick={() => void answer('declined')}>{tx('Refuser')}</Btn></span>
+}
+
+/** Only for confirmed bookings. The addresses and steps are the ones of the public property page. */
+function ArrivalPanel({ v }: { v: View }) {
+  const list = v.bookings!.filter(isActive).sort((x, y) => x.checkIn.localeCompare(y.checkIn))
+  if (!list.length) return null
+  const { c, d } = LIVE.fr
+  return (
+    <Panel title="Arrivée et assistance" note="Disponible une fois la réservation confirmée par BHS.">
+      <ul className="grid gap-5 lg:grid-cols-2">{list.map((b) => {
+        const steps = (d.properties[b.property]?.arrival || c.property.keysGeneric).split('\n').filter((x) => x.trim())
+        return (
+          <li key={b.id} className="flex flex-col rounded-xl border border-line p-5">
+            <p className="font-semibold text-navy">{propertyName(b.property)}</p>
+            <p className="text-sm text-muted">{tx('Réservation {id}, arrivée le {date}', { id: b.id, date: day(b.checkIn) })}</p>
+            <ol className="mb-4 mt-3 list-decimal space-y-1.5 ps-5 text-[0.95rem]">{steps.map((s) => <li key={s}>{s}</li>)}</ol>
+            <div className="mt-auto border-t border-line pt-3"><p className="text-sm">{tx('Pour prolonger votre séjour ou signaler un problème, écrivez-nous en indiquant la référence {id}.', { id: b.id })}</p>
+              <p className="mt-1 flex flex-wrap gap-x-6">{([['extend', c.home.stayExtend], ['issue', c.home.stayIssue]] as const).map(([k, l]) => <a key={k} href={waHref(c.wa[k])} target="_blank" rel="noopener noreferrer" className="link inline-flex min-h-11 items-center gap-2"><WhatsAppIcon className="size-4" />{l}</a>)}</p></div>
+          </li>
+        )
+      })}</ul>
+    </Panel>
   )
 }
 
@@ -97,15 +143,16 @@ export function Stays({ a, v, title }: Screen) {
       <Title title={title} lead={a.role === 'traveller' ? 'Les séjours et les demandes où vous êtes voyageur.' : undefined} action={can && <Btn tone="primary" onClick={() => setForm({})}><Plus className="size-4" aria-hidden />{tx('Nouvelle demande')}</Btn>} />
       <Stack>
         <Panel title="Réservations" flush><DataTable<Booking> rows={v.bookings!} initial={{ by: 'Arrivée et départ', down: true }} empty="Aucune réservation confirmée." columns={[ref((b) => b.requestId), ...stayColumns<Booking>(v.travellers), bookingStatus]} /></Panel>
-        {v.requests && <Panel title="Demandes d’hébergement" note="Une demande n’est pas une réservation. BHS vérifie la disponibilité, puis vous répond." flush><DataTable<Request> rows={recent(v)} empty="Aucune demande." columns={[
+        <ArrivalPanel v={v} />
+        {v.requests && <Panel title="Demandes d’hébergement" note="Une demande ne réserve pas le logement. BHS vous envoie un devis, vous l’acceptez, puis BHS confirme votre réservation par écrit." flush><DataTable<Request> rows={recent(v)} empty="Aucune demande." columns={[
           ref((r) => <span className="block whitespace-normal @4xl:w-36">{askedBy(a, r)}</span>), ...stayColumns<Request>(v.travellers), requestStatus,
-          !!v.quotes && { label: 'Devis (démo)', cell: (r) => { const q = v.quotes!.filter((x) => x.requestId === r.id).at(-1); return q ? <>{money(q.amount)}<span className="mt-1 block"><QuoteTag status={q.status} /></span></> : <span className="text-muted">{tx('Pas encore')}</span> } },
+          !!v.quotes && { label: 'Devis (démo)', cell: (r) => { const q = v.quotes!.filter((x) => x.requestId === r.id).at(-1); return q ? <>{money(q.amount)}<span className="mt-1 block"><QuoteTag status={q.status} /></span><QuoteAnswer a={a} q={q} /></> : <span className="text-muted">{tx('Pas encore')}</span> } },
           can && { label: 'Actions', cell: (r) => <span className="flex @4xl:justify-end">{openStill(r) && <IconBtn label={tx('Modifier la demande {id}', { id: r.id })} onClick={() => setForm({ request: r })}><Pencil className="size-4" strokeWidth={1.75} /></IconBtn>}{r.status !== 'cancelled' && r.status !== 'confirmed' && <IconBtn label={tx('Annuler la demande {id}', { id: r.id })} className="text-error" onClick={() => void cancel(r)}><X className="size-4" strokeWidth={1.75} /></IconBtn>}</span> },
         ]} /></Panel>}
         {!!v.invoices && a.role === 'self' && <Panel title="Factures" note="Montants de démonstration. Aucun paiement n’est possible ici." flush><DataTable<Invoice> rows={v.invoices} empty="Aucune facture." columns={INVOICE_COLUMNS} /></Panel>}
       </Stack>
       {form && <RequestForm request={form.request} travellers={v.travellers!} by={a.member?.id} onClose={() => { setForm(undefined); setParams({}, { replace: true }) }}
-        note={<>{a.member && !form.request && <span className="block font-semibold text-navy">{tx('Vous créez cette demande en tant que {name}. Sélectionnez les personnes qui voyagent.', { name: a.name })}</span>}{tx('Aucune réservation n’est faite avant la confirmation écrite de BHS.')}</>}
+        note={<>{a.member && !form.request && <span className="block font-semibold text-navy">{tx('Vous créez cette demande en tant que {name}. Sélectionnez les personnes qui voyagent.', { name: a.name })}</span>}{tx('Cette demande ne réserve pas le logement. Votre réservation est confirmée lorsque vous recevez la confirmation écrite de BHS.')}</>}
         onSave={(change, id, added) => portalDo(a, 'requests', added ? 'requestCreated' : 'requestUpdated', id, change)} />}
     </>
   )

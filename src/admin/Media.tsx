@@ -93,7 +93,7 @@ function Details({ id, onClose }: { id: string; onClose: () => void }) {
           {uses.length ? <ul className="mt-1">{uses.map((u) => <li key={u.id} className="border-b border-line py-1.5 text-[0.95rem]">{canEdit(u.id) ? <Link to={editPath(u.id)} className="text-navy hover:underline">{u.title}</Link> : u.title}</li>)}</ul> : <p className="mt-1 text-[0.95rem]">{tx('Not used on the website.')}</p>}
           {targets.length > 0 && (
             <div className="mt-5 flex flex-wrap items-end gap-2">
-              <div className="min-w-0 flex-1 basis-60"><Choice label="Assign to a property or a category" value={target} onValue={setTarget} options={[['', 'Choose'], ...targets.filter((d) => !(d.value.data as PropertyData).sample).map((d) => [d.id, `${d.id.startsWith('property:') ? tx('Property') : tx('Category')}: ${docTitle(d.id)}`] as const)]} /></div>
+              <div className="min-w-0 flex-1 basis-60"><Choice label="Assign to a property or a category" value={target} onValue={setTarget} options={[['', 'Choose'], ...targets.map((d) => [d.id, `${d.id.startsWith('property:') ? tx('Property') : tx('Category')}: ${docTitle(d.id)}`] as const)]} /></div>
               <Btn className="min-h-11" disabled={!target} onClick={assign}>{tx('Add to gallery')}</Btn>
             </div>
           )}

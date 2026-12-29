@@ -3,6 +3,7 @@ import { setDetails, type Category, type Detail } from '../data/details'
 import { MEDIA } from '../data/media'
 import { setProperties } from '../data/properties'
 import { DETAIL_DICTS, DICTS, LANGS, setLive, type CategoryText, type LiveTexts, type PropertyText } from '../i18n/dicts'
+import { rewritten } from '../i18n/rewritten'
 import type { Lang, Photo, Property } from '../types'
 import { DEMO_LOG, DEMO_USERS } from './demo'
 import { PAGE_IDS, ROLE_PERMS, TIER_BEDROOMS, TIER_GROUP, type CategoryData, type ContactData, type DocId, type DocValue, type LogEntry, type MediaInfo, type PageData, type PropertyData, type SettingsData, type User } from './model'
@@ -17,7 +18,7 @@ const UPLOADS = 'bhs.cms-uploads'
 export const SESSION = 'bhs.admin-session'
 
 export interface StoredDoc { draft?: DocValue; published?: DocValue; deleted?: boolean; updatedAt?: string; updatedBy?: string; publishedAt?: string }
-interface State { docs: Record<string, StoredDoc>; media: Record<string, Partial<MediaInfo>>; users: User[]; log: LogEntry[]; seen?: string; /** Set once the accounts know the clients section */ clients?: boolean }
+interface State { docs: Record<string, StoredDoc>; media: Record<string, Partial<MediaInfo>>; users: User[]; log: LogEntry[]; seen?: string; /** Set once the accounts know the clients section */ clients?: boolean; /** Text revision this content was saved with */ revision?: number }
 
 const fresh = (): State => ({ docs: {}, media: {}, users: DEMO_USERS, log: DEMO_LOG })
 const parse = <T,>(key: string, fallback: T): T => {
@@ -27,9 +28,27 @@ const parse = <T,>(key: string, fallback: T): T => {
     return fallback
   }
 }
+/**
+ * Content saved in this browser before the text revision of December 2026 would hide the approved texts. Saved versions of the rewritten
+ * texts are dropped, and so are the fictional listings (revision 1). Arabic joins the languages saved before it was published (revision 2).
+ * The rest is kept.
+ */
+const REVISION = 2
+function revise(s: State): State {
+  const from = s.revision ?? 0
+  if (from >= REVISION) return s
+  const old = (id: string, key: string) => from < 1 && (rewritten(key) || /^(stat\.units|a\.q[134])$/.test(key) || (/^property:thon-(residence-florence|hotel-bristol-stephanie)$/.test(id) && (key === 'lead' || key === 'short')))
+  const clean = (id: string, v?: DocValue): DocValue | undefined => v && {
+    ...v,
+    data: id === 'settings' ? { ...(v.data as SettingsData), languages: LANGS.filter((l) => l === 'ar' || (v.data as SettingsData).languages.includes(l)) } : v.data,
+    texts: Object.fromEntries(Object.entries(v.texts).map(([l, t]) => [l, Object.fromEntries(Object.entries(t ?? {}).filter(([k]) => !old(id, k)))])),
+  }
+  const docs = Object.entries(s.docs).filter(([id, d]) => !id.startsWith('property:sample-') && !((d.published ?? d.draft)?.data as { sample?: boolean } | undefined)?.sample)
+  return { ...s, revision: REVISION, docs: Object.fromEntries(docs.map(([id, d]) => [id, { ...d, draft: clean(id, d.draft), published: clean(id, d.published) }])) }
+}
 /** Accounts saved before the clients section existed receive it with their role. */
 function load(): State {
-  const s = parse(KEY, fresh())
+  const s = revise(parse(KEY, fresh()))
   return s.clients ? s : { ...s, clients: true, users: s.users.map((u) => (ROLE_PERMS[u.role].includes('clients') && !u.perms.includes('clients') ? { ...u, perms: [...u.perms, 'clients'] } : u)) }
 }
 let state = load()

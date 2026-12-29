@@ -11,7 +11,7 @@ import { Empty, Panel } from './ui'
 const DAYS = 63
 const MAX = 8
 const BAR: Partial<Record<RequestStatus, string>> = {
-  new: 'border-[1.5px] border-navy bg-white text-navy', review: 'border-[1.5px] border-champagne bg-champagne-soft text-navy', quote: 'bg-champagne text-navy', confirmed: 'bg-navy text-ivory',
+  new: 'border-[1.5px] border-navy bg-white text-navy', review: 'border-[1.5px] border-line bg-ivory text-navy', prepared: 'border-[1.5px] border-champagne bg-champagne-soft text-navy', quote: 'bg-champagne text-navy', accepted: 'border-[1.5px] border-navy bg-champagne text-navy', confirmed: 'bg-navy text-ivory',
 }
 
 /** Requested stays on a nine-week calendar. A bar is a request, never a reservation, until BHS confirms it. */

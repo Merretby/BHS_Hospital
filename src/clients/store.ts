@@ -1,5 +1,5 @@
 import { contentChanged } from '../cms/signal'
-import { isOrg, type Category, type Client, type Db, type EventType, type Person, type View } from './model'
+import { isOrg, type Quote, type Request, type Category, type Client, type Db, type EventType, type Person, type View } from './model'
 import { fullName } from './schema'
 import { seedDb } from './seed'
 
@@ -8,7 +8,11 @@ export const CLIENTS_KEY = 'bhs.clients'
 function read(): Db {
   try {
     const raw = JSON.parse(localStorage.getItem(CLIENTS_KEY) ?? 'null') as Db | null
-    if (raw && Array.isArray(raw.clients) && Array.isArray(raw.events)) return raw
+    if (raw && Array.isArray(raw.clients) && Array.isArray(raw.events)) {
+      // Requests saved before "quote prepared" and "accepted by the client" had a status of their own
+      for (const r of raw.requests) { const q = raw.quotes.filter((x) => x.requestId === r.id).at(-1); if (q && (q.status === 'draft' || q.status === 'accepted')) followQuote(r, q) }
+      return raw
+    }
   } catch {
     /* unreadable: start again from the samples */
   }
@@ -46,6 +50,11 @@ export const mainOf = (d: Db, c: Client): Person | undefined => {
   if (m) return { firstName: m.firstName, lastName: m.lastName, email: m.email, phone: m.phone, jobTitle: m.jobTitle, department: m.department }
   const f = c.fields
   return f.orgName === undefined ? { firstName: f.firstName ?? '', lastName: f.lastName ?? '', email: f.email ?? '', phone: f.phone ?? '', jobTitle: '', department: '' } : undefined
+}
+/** The request follows its quote. A booking, or a cancelled request, is never changed by a quote. */
+export function followQuote(r: Request, q: Quote) {
+  if (r.status === 'confirmed' || r.status === 'cancelled') return
+  r.status = ({ draft: 'prepared', sent: 'quote', accepted: 'accepted', declined: 'review', expired: 'review' } as const)[q.status]
 }
 /** Adds a client with its first person: the organisation's administrator, or the private client as traveller. */
 export function newClient(d: Db, category: Category, v: Record<string, string>) {

@@ -3,7 +3,7 @@ import { ArrowRight, Building2, FileText, Image, Languages, Mail, Plus, UserPlus
 import { DEMO_VIEWS } from '../cms/demo'
 import type { Perm, PropertyData } from '../cms/model'
 import { allDocs, categoryDocs, draftDocs, getDoc, propertyDocs } from '../cms/store'
-import { loadRequests, STATUSES } from '../utils/requests'
+import { loadRequests, PENDING, STATUSES } from '../utils/requests'
 import { LANG_NAMES, LANGS, useI18n } from '../i18n'
 import { count as plural, locale, tx } from './i18n'
 import { can, logTarget, useCms, visibleLog } from './core'
@@ -52,14 +52,14 @@ export default function Dashboard() {
   const showSite = showProperties || can('content')
 
   // What someone can act on now, most urgent first
-  const toCheck = properties.filter((p) => !p.value.data.sample && p.value.data.source !== 'official').length
-  const texts = can('translations') ? LANGS.map((l) => ({ l, n: allDocs().filter((d) => !(d.value.data as PropertyData).sample).reduce((n, d) => { const p = progress(d.id, d.value, l); return n + p.missing + p.check }, 0) })).filter((x) => x.n) : []
+  const toCheck = properties.filter((p) => p.value.data.source !== 'official').length
+  const texts = can('translations') ? LANGS.map((l) => ({ l, n: allDocs().reduce((n, d) => { const p = progress(d.id, d.value, l); return n + p.missing + p.check }, 0) })).filter((x) => x.n) : []
   const todo: { to: string; title: string; note: string; icon: LucideIcon }[] = [
     ...(showRequests && count('new') ? [{ to: '/admin/enquiries?status=new', title: plural('newEnquiry', count('new')), note: tx('Oldest received {a}', { a: time(requests.filter((r) => r.status === 'new').map((r) => r.receivedAt).sort()[0]) }), icon: Mail }] : []),
     ...drafts.slice(0, 4).map((d) => ({ to: editPath(d.id), title: tx('Publish {a}', { a: docTitle(d.id) }), note: tx('Draft by {updatedBy}, {b}', { updatedBy: d.updatedBy ?? '', b: time(d.updatedAt) }), icon: FileText })),
     ...(drafts.length > 4 ? [{ to: can('content') ? '/admin/content' : '/admin/properties', title: plural('moreDraft', drafts.length - 4), note: 'Visitors do not see them yet', icon: FileText }] : []),
     ...texts.map((x) => ({ to: `/admin/translations`, title: plural('toComplete', x.n, { lang: LANG_NAMES[x.l] }), note: 'Missing, or changed in another language', icon: Languages })),
-    ...(showProperties && toCheck ? [{ to: '/admin/properties', title: plural('toValidate', toCheck), note: 'Their details are demo content', icon: Building2 }] : []),
+    ...(showProperties && toCheck ? [{ to: '/admin/properties', title: plural('toValidate', toCheck), note: 'The website leaves out what is not verified', icon: Building2 }] : []),
   ]
   const viewed = showSite && <Panel title="Most viewed properties" note="Invented figures. The website does not measure visits."><Viewed links={showProperties} /></Panel>
 
@@ -69,11 +69,11 @@ export default function Dashboard() {
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
           {showRequests && (
-            <Panel title="Enquiries" flush action={<p className="text-sm"><Link to="/admin/enquiries" className="font-semibold text-navy hover:underline">{tx('{n} in total', { n: requests.length })}</Link><span className="mx-2 text-muted" aria-hidden>·</span><Link to="/admin/enquiries?status=pending" className="font-semibold text-navy hover:underline">{tx('{n} pending', { n: count('review', 'quote') })}</Link></p>}>
-              <ul className="grid grid-cols-2 border-t border-line sm:grid-cols-5">{STATUSES.map((s) => (
-                <li key={s} className="border-line max-sm:border-b max-sm:odd:border-e max-sm:last:col-span-2 max-sm:last:border-0 sm:not-last:border-e"><Link to={`/admin/enquiries?status=${s}`} className="block h-full px-5 py-4 transition-colors hover:bg-ivory/70 focus-visible:-outline-offset-2">
+            <Panel title="Enquiries" flush action={<p className="text-sm"><Link to="/admin/enquiries" className="font-semibold text-navy hover:underline">{tx('{n} in total', { n: requests.length })}</Link><span className="mx-2 text-muted" aria-hidden>·</span><Link to="/admin/enquiries?status=pending" className="font-semibold text-navy hover:underline">{tx('{n} pending', { n: count(...PENDING) })}</Link></p>}>
+              <ul className="grid grid-cols-2 border-t border-line sm:grid-cols-4 2xl:grid-cols-7">{STATUSES.map((s) => (
+                <li key={s} className="-mb-px -me-px border-b border-e border-line max-sm:last:col-span-2"><Link to={`/admin/enquiries?status=${s}`} className="block h-full px-5 py-4 transition-colors hover:bg-ivory/70 focus-visible:-outline-offset-2">
                   <span className={`block font-serif text-[2.25rem] leading-none tabular-nums ${count(s) ? 'text-navy' : 'text-muted'}`}>{count(s)}</span>
-                  <span className="mt-2 block text-sm">{s === 'confirmed' ? tx('Confirmed bookings') : tx(STATUS_NAMES[s])}</span>
+                  <span className="mt-2 block text-sm">{tx(STATUS_NAMES[s])}</span>
                 </Link></li>
               ))}</ul>
             </Panel>

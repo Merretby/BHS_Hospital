@@ -13,7 +13,7 @@ import { FAQ_NAMES, propertyName, type Group } from './fields'
 import { PhotoField, PhotoPicker, Thumb } from './photos'
 import { Btn, Chips, Choice, IconBtn, Input, Switch, Tick, useUi } from './ui'
 
-const LINKS = [['/accommodation', 'All accommodation'], ['/accommodation?kind=apartment', 'Serviced apartments'], ['/accommodation?kind=hotel', 'Hotels and suites'], ['/who-we-serve', 'Who we serve'], ['/our-services', 'Our services'], ['/about-us', 'About us'], ['/contact', 'Request a quote']] as const
+const LINKS = [['/accommodation', 'All accommodation'], ['/accommodation?kind=apartment', 'Serviced apartments'], ['/accommodation?kind=hotel', 'Hotels and suites'], ['/who-we-serve', 'Who we serve'], ['/our-services', 'Our services'], ['/extended-stays', 'Extended stays'], ['/about-us', 'About us'], ['/contact', 'Request a quote']] as const
 const swap = <T,>(list: T[], i: number, by: number) => { const n = [...list]; [n[i], n[i + by]] = [n[i + by], n[i]]; return n }
 function Order({ i, n, name, onMove, onRemove }: { i: number; n: number; name: string; onMove: (by: number) => void; onRemove?: () => void }) {
   return <span className="ms-auto flex"><IconBtn label={tx('Move {name} up', { name })} disabled={!i} onClick={() => onMove(-1)}><ArrowUp className="size-4" /></IconBtn><IconBtn label={tx('Move {name} down', { name })} disabled={i === n - 1} onClick={() => onMove(1)}><ArrowDown className="size-4" /></IconBtn><IconBtn label={tx('Delete {name}', { name })} className="text-error" disabled={!onRemove} onClick={onRemove}><Trash2 className="size-4" strokeWidth={1.75} /></IconBtn></span>
@@ -72,7 +72,7 @@ export function Blocks({ kind, editor, lang }: { kind: NonNullable<Group['custom
   }
   const field = (key: string, label: string, long?: boolean, error?: string) => <TextField key={key} field={{ key, label, long }} value={value} lang={lang} onText={editor.text} error={error} />
 
-  const links = [...LINKS, ...propertyDocs().filter((x) => !x.value.data.sample).map((x) => [`/accommodation/${x.value.data.slug}`, propertyName(x.value.data)] as const)]
+  const links = [...LINKS, ...propertyDocs().map((x) => [`/accommodation/${x.value.data.slug}`, propertyName(x.value.data)] as const)]
   if (kind === 'banner') return <BannerFields slides={bannerOf(d)} seconds={d.bannerSeconds ?? 6} links={links} onChange={patch} />
   if (kind === 'featured') {
     const list = d.featured ?? []

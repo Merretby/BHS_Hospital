@@ -24,8 +24,7 @@ export default function WhoWeServe() {
                 <h2 id={`${id}-title`} className="h2">{p.name}</h2>
                 <p className="mt-4">{p.text}</p>
                 <ul className="mt-5 grid gap-x-8 border-t border-line sm:grid-cols-2">{p.points.map((x) => <li key={x} className="border-b border-line py-2.5 text-[0.95rem] text-navy">{x}</li>)}</ul>
-                {id === 'patients' && <p className="mt-5 rounded-lg bg-champagne-soft px-4 py-3 text-[0.95rem]">{c.who.medicalNote}</p>}
-                <ButtonLink to={`/contact?profile=${id}`} className="mt-7">{p.cta}</ButtonLink>
+                <ButtonLink to={`/contact?profile=${id}`} className="mt-7">{c.common.requestQuote}<span className="sr-only">: {p.name}</span></ButtonLink>
               </div>
             </section>
           )

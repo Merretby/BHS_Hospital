@@ -3,7 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { Trash2 } from 'lucide-react'
 import { contentChanged } from '../cms/signal'
 import { Rows, useSummary } from '../components/EnquirySummary'
-import { deleteRequest, editRequest, loadRequests, STATUSES, type GuestRequest, type Quote, type RequestStatus } from '../utils/requests'
+import { canBecome, deleteRequest, editRequest, loadRequests, STATUSES, type GuestRequest, type Quote, type RequestStatus } from '../utils/requests'
 import { tx } from './i18n'
 import { addLog, currentUser, newId, useCms } from './core'
 import { categoryOf, propertyOf } from './Enquiries'
@@ -34,7 +34,7 @@ function Detail({ r }: { r: GuestRequest }) {
   }
   const setStatus = async (status: RequestStatus) => {
     if (status === r.status) return
-    if (status === 'confirmed' && !(await ask({ title: 'Record this booking as confirmed?', text: 'Only do this after BHS has confirmed the booking in writing. Nothing is sent to the guest from here.', confirm: 'Mark as confirmed' }))) return
+    if (status === 'confirmed' && !(await ask({ title: 'Record this booking as confirmed?', text: 'The client has accepted the quote. Only do this after BHS has sent its written confirmation. Nothing is sent to the guest from here.', confirm: 'Mark as confirmed' }))) return
     edit({ status, history: [...r.history, { status, at: new Date().toISOString(), user: currentUser()?.name }] }, 'Enquiry status changed', `${name}: ${STATUS_NAMES[status]}`)
     toast(tx('Status changed to {status}.', { status: tx(STATUS_NAMES[status]) }))
   }
@@ -47,7 +47,9 @@ function Detail({ r }: { r: GuestRequest }) {
   const saveQuote = () => {
     if (!/^\d+([.,]\d{1,2})?$/.test(quote.amount.replace(/\s/g, ''))) return setError('Enter the amount in euros, such as 1250 or 1250,50.')
     setError('')
-    edit({ quote: { ...quote, savedAt: new Date().toISOString(), savedBy: currentUser()!.name } }, 'Quote recorded', name)
+    const at = new Date().toISOString()
+    const first = r.status === 'new' || r.status === 'review'
+    edit({ quote: { ...quote, savedAt: at, savedBy: currentUser()!.name }, ...(first && { status: 'prepared' as const, history: [...r.history, { status: 'prepared' as const, at, user: currentUser()?.name }] }) }, 'Quote recorded', name)
     toast('Quote recorded. Nothing was sent to the guest.')
   }
   const remove = async () => {
@@ -69,12 +71,12 @@ function Detail({ r }: { r: GuestRequest }) {
               <div className="sm:col-span-2"><Area label="Included" value={quote.included} onValue={(included) => setQuote({ ...quote, included })} hint="For example taxes and final cleaning." /></div>
               <div className="sm:col-span-2"><Area label="Extras and cancellation terms" value={quote.conditions} onValue={(conditions) => setQuote({ ...quote, conditions })} /></div>
             </div>
-            <div className="mt-5 flex flex-wrap items-center gap-3"><Btn tone="primary" onClick={saveQuote}>{tx('Record quote')}</Btn>{r.quote && r.status !== 'quote' && r.status !== 'confirmed' && <Btn onClick={() => setStatus('quote')}>{tx('Set status to Quote sent')}</Btn>}{r.quote && <span className="text-sm text-muted">{tx('Recorded by {name}, {date}', { name: r.quote.savedBy, date: time(r.quote.savedAt) })}</span>}</div>
+            <div className="mt-5 flex flex-wrap items-center gap-3"><Btn tone="primary" onClick={saveQuote}>{tx('Record quote')}</Btn>{r.status === 'prepared' && <Btn onClick={() => setStatus('quote')}>{tx('Set status to Quote sent')}</Btn>}{r.quote && <span className="text-sm text-muted">{tx('Recorded by {name}, {date}', { name: r.quote.savedBy, date: time(r.quote.savedAt) })}</span>}</div>
           </Panel>
         </div>
         <div className="grid min-w-0 gap-5">
           <Panel title="Status">
-            <Choice label="Current status" value={r.status} options={STATUSES.map((s) => [s, tx(STATUS_NAMES[s])] as const)} onValue={(s) => void setStatus(s as RequestStatus)} />
+            <Choice label="Current status" value={r.status} hint="In this order: enquiry, quote prepared, quote sent, accepted by the client, confirmed by BHS." options={STATUSES.filter((s) => canBecome(r, s)).map((s) => [s, tx(STATUS_NAMES[s])] as const)} onValue={(s) => void setStatus(s as RequestStatus)} />
             <ol className="mt-4">{[...r.history].reverse().map((h, i) => <li key={i} className="flex flex-wrap justify-between gap-x-4 border-t border-line py-2"><RequestStatusDot status={h.status} /><span className="text-sm text-muted">{h.user && `${h.user}, `}{time(h.at)}</span></li>)}</ol>
           </Panel>
           <Panel title="Internal notes" note="Only the BHS team sees these. They never appear on the website.">

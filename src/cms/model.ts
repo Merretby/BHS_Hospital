@@ -17,7 +17,6 @@ export interface PropertyData extends Facts {
   area: AreaId
   order: number
   active: boolean
-  sample?: boolean
   /** official: checked against the establishment's own information. demo: still to be validated. */
   source: 'official' | 'demo'
   photos: Photo[]
@@ -62,7 +61,7 @@ export interface PageData { images?: Record<string, string>; featured?: string[]
 export interface ContactData { email: string; officePhone: string; mobilePhone: string; address: string }
 export interface SettingsData { siteName: string; logo: string; defaultLang: Lang; languages: Lang[]; social: Record<string, string> }
 
-export const PAGE_IDS = ['home', 'about', 'who', 'services', 'contact', 'faq', 'settings'] as const
+export const PAGE_IDS = ['home', 'about', 'who', 'services', 'extended', 'contact', 'faq', 'settings'] as const
 export type PageId = (typeof PAGE_IDS)[number]
 export type DocId = PageId | `property:${string}` | `category:${string}`
 

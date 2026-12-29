@@ -1,10 +1,10 @@
 import type { Lang, Photo } from '../types'
 import dEn, { type DetailDict } from './details/en'
 import dFr from './details/fr'
-import dAr from './details/ar'
 import en, { type Dict } from './en'
 import fr from './fr'
 import ar from './ar'
+import dAr from './details/ar'
 
 /** Texts as delivered. The admin's published changes are applied to copies, never to these. */
 export const LANGS: Lang[] = ['fr', 'en', 'ar']

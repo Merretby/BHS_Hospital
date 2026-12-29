@@ -4,20 +4,24 @@ import { useI18n } from '../../i18n'
 import type { Kind } from '../../types'
 import { ButtonLink, Img, KeyTag } from '../ui'
 
-const MARK: Record<Status, string> = { confirmed: 'bg-navy border-navy', onsite: 'bg-navy border-navy', optional: 'bg-champagne border-champagne', condition: 'border-gold', request: 'border-gold', validate: 'border-dashed border-gold' }
+const MARK: Record<Exclude<Status, 'validate'>, string> = { confirmed: 'bg-navy border-navy', onsite: 'bg-navy border-navy', optional: 'bg-champagne border-champagne', condition: 'border-gold', request: 'border-gold' }
 /** Same marks as the services page: full = settled, gold = paid, hollow = still depends on something. */
-export function StatusMark({ status }: { status: Status }) {
+export function StatusMark({ status }: { status: Exclude<Status, 'validate'> }) {
   const { d } = useI18n()
   return <span className="inline-flex items-center gap-2 text-sm text-muted"><span className={`size-3 shrink-0 rounded-full border-2 ${MARK[status]}`} aria-hidden />{d.status[status]}</span>
 }
+
+/** What BHS has not validated yet never reaches the page. */
+const verified = <T extends { status: Status }>(s: T): s is T & { status: Exclude<Status, 'validate'> } => s.status !== 'validate'
 
 const SERVICE_ICON: Record<ServiceId, LucideIcon> = { internet: Wifi, housekeeping: Brush, linen: Shirt, gym: Dumbbell, keys: KeyRound, parking: SquareParking, cleaning: Sparkles }
 
 export function ServicesSection({ services, own }: { services: NonNullable<Detail['services']>; own: boolean }) {
   const { d } = useI18n()
   const t = d.services
-  const main = services.items.filter((s) => s.status === 'confirmed' || s.status === 'validate')
-  const extra = services.items.filter((s) => !main.includes(s))
+  const shown = services.items.filter(verified)
+  const main = shown.filter((s) => s.status === 'confirmed')
+  const extra = shown.filter((s) => s.status !== 'confirmed')
   return (
     <section id="services" className="wrap scroll-mt-40 py-12 sm:py-24">
       <div className={`grid items-start gap-10 lg:gap-16 ${services.photo ? 'lg:grid-cols-[1fr_1.35fr]' : ''}`}>
@@ -27,6 +31,8 @@ export function ServicesSection({ services, own }: { services: NonNullable<Detai
         </figure>}
         <div>
           <h2 className="h2">{own ? t.title : d.sections.services}</h2>
+          {own && <p className="mt-4 max-w-2xl">{t.lead}</p>}
+          {main.length > 0 && <p className="mt-3 max-w-2xl text-[0.95rem] text-muted">{t.note}</p>}
           <ul className="mt-6 border-t border-line">
             {main.map(({ id, status }) => {
               const Icon = SERVICE_ICON[id]
@@ -53,7 +59,7 @@ export function FacilitiesSection({ facilities, own, onOpen }: { own: boolean; f
     <section id="facilities" className="wrap scroll-mt-40 py-12 sm:py-24">
       <h2 className="h2">{own ? t.title : d.sections.facilities}</h2>
       <div className="mt-8 grid gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-        {facilities.map(({ id, status, photo }) => (
+        {facilities.filter(verified).map(({ id, status, photo }) => (
           <article key={id}>
             <button type="button" onClick={() => onOpen(photo)} aria-label={`${c.property.openPhoto}: ${t.items[id].title}`} className="group block w-full overflow-hidden rounded-2xl"><Img id={photo} alt="" sizes="(min-width: 1024px) 640px, 100vw" className="aspect-[3/2] w-full transition-transform duration-500 ease-out group-hover:scale-[1.02]" /></button>
             <div className="mt-4 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1"><h3 className="h3">{t.items[id].title}</h3><StatusMark status={status} /></div>
@@ -144,7 +150,7 @@ export function ArrivalSection({ arrival, kind, steps, own }: { arrival: Detail[
 }
 
 export function RateSection({ kind, to, group }: { kind: Kind; to: string; group?: string }) {
-  const { d } = useI18n()
+  const { c, d } = useI18n()
   return (
     <section className="frame pb-5">
       <div className="grid items-center gap-10 rounded-2xl bg-champagne-soft px-6 py-12 sm:px-12 sm:py-16 lg:grid-cols-[1.2fr_1fr] lg:gap-20 xl:px-20">
@@ -152,6 +158,7 @@ export function RateSection({ kind, to, group }: { kind: Kind; to: string; group
           <h2 className="h2">{d.cta.title}</h2>
           <p className="lead mt-4 max-w-xl">{d.cta[kind]}</p>
           <div className="mt-7 flex flex-wrap gap-3"><ButtonLink to={to}>{d.requestRate}</ButtonLink>{group && <ButtonLink tone="outline" to={group}>{d.planGroup}</ButtonLink>}</div>
+          <p className="mt-5 max-w-xl text-[0.95rem]">{c.contact.terms}</p>
         </div>
         <ol className="space-y-5">{d.cta.steps.map((s, i) => <li key={s} className="flex items-center gap-4 text-navy"><span className="grid size-10 shrink-0 place-items-center rounded-full border border-gold font-serif text-lg text-gold" aria-hidden>{i + 1}</span>{s}</li>)}</ol>
       </div>

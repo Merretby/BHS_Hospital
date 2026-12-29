@@ -52,7 +52,7 @@ function Edit({ id, start }: { id: string; start?: DocValue<CategoryData> }) {
         </div>
         <div className="grid min-w-0 gap-5">
           <Panel title="Property and type"><div className="space-y-5">
-            <Choice label="Property" value={k.property} error={problems.property} onValue={(v) => { const kind = getDoc<PropertyData>(`property:${v}`)!.value.data.kind; data({ property: v, ...(!(TIERS[kind] as readonly Tier[]).includes(k.tier) && { tier: TIERS[kind][0] }) }) }} options={propertyDocs().filter((p) => !p.value.data.sample || p.value.data.slug === k.property).map((p) => [p.value.data.slug, propertyName(p.value.data)] as const)} />
+            <Choice label="Property" value={k.property} error={problems.property} onValue={(v) => { const kind = getDoc<PropertyData>(`property:${v}`)!.value.data.kind; data({ property: v, ...(!(TIERS[kind] as readonly Tier[]).includes(k.tier) && { tier: TIERS[kind][0] }) }) }} options={propertyDocs().map((p) => [p.value.data.slug, propertyName(p.value.data)] as const)} />
             <Choice label="Type" value={k.tier} onValue={(v) => data({ tier: v as Tier })} options={TIERS[owner?.value.data.kind ?? 'apartment'].map((t) => [t, tx(TIER_NAMES[t])] as const)} />
             <Switch text label="Active on the website" checked={k.active} onChange={(v) => data({ active: v })} />
           </div></Panel>

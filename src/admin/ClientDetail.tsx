@@ -135,7 +135,7 @@ function Requests({ v, lit }: { v: View; lit?: string }) {
   const [booked, setBooked] = useState<Request>()
   const full = may('requests')
   return (
-    <Panel title="Demandes d’hébergement" note={full ? 'Une demande n’est pas une réservation : BHS vérifie la disponibilité et confirme par écrit.' : undefined} flush action={full && <Btn tone="primary" onClick={() => setForm({})}><Plus {...icon} aria-hidden />{tx('Nouvelle demande')}</Btn>}>
+    <Panel title="Demandes d’hébergement" note={full ? 'Une demande n’est pas une réservation. BHS envoie un devis, le client l’accepte, puis BHS confirme par écrit.' : undefined} flush action={full && <Btn tone="primary" onClick={() => setForm({})}><Plus {...icon} aria-hidden />{tx('Nouvelle demande')}</Btn>}>
       <DataTable<Request> rows={byDate(v.requests!)} lit={lit} empty="Aucune demande pour ce client." columns={[
         ref(full ? (r) => <span className="block whitespace-normal @4xl:w-36">{asked(v, r)}</span> : undefined), ...stayColumns<Request>(v.travellers),
         !full && { label: 'Besoins', wrap: true, cell: (r) => <span className="text-sm">{r.ops || tx('Aucun')}</span> }, requestStatus,
@@ -165,7 +165,7 @@ function Quotes({ v }: { v: View }) {
 function Bookings({ v }: { v: View }) {
   const [edited, setEdited] = useState<Booking>()
   return (
-    <Panel title="Réservations" note={may('bookings') ? 'Une réservation se crée depuis l’onglet Demandes, après la confirmation écrite de BHS.' : 'Vous pouvez préparer l’arrivée et suivre le statut du séjour.'} flush>
+    <Panel title="Réservations" note={may('bookings') ? 'Une réservation se crée depuis l’onglet Demandes, une fois le devis accepté par le client et la confirmation écrite envoyée par BHS.' : 'Vous pouvez préparer l’arrivée et suivre le statut du séjour.'} flush>
       <DataTable<Booking> rows={v.bookings!} initial={{ by: 'Arrivée et départ', down: true }} empty="Aucune réservation pour ce client." columns={[
         ref((b) => b.requestId), ...stayColumns<Booking>(v.travellers),
         { label: 'Préparation', wrap: true, cell: (b) => <span className="text-sm @4xl:block @4xl:min-w-36">{[b.arrival && tx('Arrivée vers {time}', { time: b.arrival }), b.unit, b.ops].filter(Boolean).join('. ') || <span className="text-muted">{tx('À compléter')}</span>}</span> },

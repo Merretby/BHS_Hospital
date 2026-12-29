@@ -1,9 +1,8 @@
 import type { CategoryData, DocId, DocValue, PageData, PageId, PropertyData } from '../cms/model'
 import { FAQ_CATEGORIES } from '../cms/model'
 import { getDoc } from '../cms/store'
-import { DICTS, LIVE } from '../i18n/dicts'
+import { DICTS } from '../i18n/dicts'
 import type { Lang } from '../types'
-import { fill } from '../i18n'
 import { adminLang, known, tx } from './i18n'
 
 export interface Field { key: string; label: string; long?: boolean; hint?: string }
@@ -18,7 +17,7 @@ export const original = (key: string, lang: Lang) => {
 }
 export const textOf = (v: DocValue, key: string, lang: Lang) => v.texts[lang]?.[key] ?? original(key, lang)
 
-const WORDS: Record<string, string> = { cta: 'button', q: 'question', a: 'answer', h: 'heading', p: 'text', lead: 'introduction', body: 'paragraph', why: 'reason', steps: 'step', points: 'point', founderQuestions: 'question', whyFigure: 'figure', whyFigureText: 'figure text', short: 'short name', meta: '' }
+const WORDS: Record<string, string> = { cta: 'button', q: 'question', a: 'answer', h: 'heading', p: 'text', lead: 'introduction', body: 'paragraph', why: 'reason', steps: 'step', points: 'point', coreTitle: 'section title', extraTitle: 'section title', needsTitle: 'section title', quoteTitle: 'section title', moreTitle: 'title', moreText: 'text', needs: 'type of stay', quote: 'line', needsNote: 'note about needs', billingInfo: 'centralised billing', whyLine: 'closing line', hint: 'text below the search', extended: 'extended stays', extendedCta: 'button', extra: 'additional requirements', contactTitle: 'contact details', link: 'link text', portal: 'client area', new: 'new enquiry', offer: 'in the offer', request: 'on request', legend: 'label', legendText: 'explanation', category: 'preferred category', short: 'short name', meta: '' }
 const TOKENS: Record<string, string> = { cta: 'button', wa: 'WhatsApp', lead: 'introduction' }
 const words = (s: string) => WORDS[s] ?? s.replace(/([A-Z])/g, ' $1').toLowerCase().split(' ').map((w) => TOKENS[w] ?? w).join(' ')
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
@@ -37,12 +36,12 @@ const slot = (key: string, label: string, original: string): Slot => ({ key, lab
 const PAGES: Record<PageId, { title: string; path: string; groups: Group[] }> = {
   home: { title: 'Homepage', path: '', groups: [
     g('hero', 'Hero', 'home', 'title lead', { custom: 'banner', note: 'The pictures slide to the left, one after the other, in this order. A single picture stays still.' }),
-    g('search', 'Search button', 'search', 'submit note'),
+    g('search', 'Search', 'search', 'submit note hint'),
     g('spaces', 'Apartments and hotels', 'home', 'spaceTitle apartments hotels', { slots: [slot('home.apartments', 'Apartments image', 'living-beige'), slot('home.hotels', 'Hotels image', 'hotel-calm')] }),
     g('featured', 'Featured properties', 'home', 'featuredTitle featuredCta', { custom: 'featured', note: 'Shown in this order. The first one also appears in the Accommodation menu.' }),
     { id: 'promos', title: 'Promotional blocks', fields: [], custom: 'promos', note: 'An image, a text and a button between the featured properties and the booking steps.' },
-    g('how', 'How to book', 'home', 'howTitle howLead steps howCta'),
-    g('why', 'Why choose BHS', 'home', 'whyTitle whyFigure whyFigureText why', { slots: [slot('home.why', 'Image', 'dining-light')] }),
+    g('how', 'How to book', 'home', 'howTitle howLead steps'),
+    g('why', 'Why choose BHS', 'home', 'whyTitle why whyLine', { slots: [slot('home.why', 'Image', 'dining-light')] }),
     g('who', 'Who we serve', 'home', 'whoTitle whoCta', { note: 'The four profiles come from the Who we serve page.' }),
     g('stay', 'Guest assistance', 'home', 'stayTitle stayText stayExtend stayExtendText stayIssue stayIssueText stayWa stayWaText'),
   ] },
@@ -50,33 +49,38 @@ const PAGES: Record<PageId, { title: string; path: string; groups: Group[] }> = 
     g('head', 'Page header', 'about', 'title lead', { slots: [slot('about.header', 'Header image', 'brussels-grand-place')] }),
     g('company', 'Company description', 'about', 'bodyTitle body'),
     { id: 'stats', title: 'Company statistics', fields: [], custom: 'stats', note: 'Publish only figures that BHS can prove.' },
-    g('founder', 'Founder', 'about', 'founderTitle founderRole founderText founderQuestions founderPending', { slots: [slot('about.founder', 'Portrait', '')], note: 'Without a portrait, the page shows initials and says that the portrait and biography are pending.' }),
   ] },
   who: { title: 'Who we serve', path: '/who-we-serve', groups: [
     g('head', 'Page header', 'who', 'title lead'),
     g('companies', 'Companies and international organisations', 'who.profiles.companies', '.', { slots: [slot('who.companies', 'Image', 'office')] }),
     g('embassies', 'Embassies and delegations', 'who.profiles.embassies', '.', { slots: [slot('who.embassies', 'Image', 'brussels-berlaymont')] }),
-    g('patients', 'Patients and accompanying families', 'who.profiles.patients', '.', { slots: [slot('who.patients', 'Image', 'bedroom-white')] }),
-    g('families', 'Families and private travellers', 'who.profiles.families', '.', { slots: [slot('who.families', 'Image', 'dining-green')] }),
-    g('medical', 'Medical information notice', 'who', 'medicalNote'),
+    g('patients', 'Medical stays and accompanying families', 'who.profiles.patients', '.', { slots: [slot('who.patients', 'Image', 'bedroom-white')] }),
+    g('families', 'Families and leisure travellers', 'who.profiles.families', '.', { slots: [slot('who.families', 'Image', 'dining-green')] }),
   ] },
   services: { title: 'Our services', path: '/our-services', groups: [
-    g('head', 'Page header', 'services', 'title lead', { slots: [slot('services.header', 'Header image', 'hotel-salon')] }),
+    g('head', 'Page header', 'services', 'title lead', { slots: [slot('services.header', 'Header image', 'living-kitchen')] }),
     g('legend', 'What is included', 'services', 'legend legendText'),
-    g('rate', 'Your BHS rate', 'services', 'coreTitle items.rate'),
-    g('payment', 'Payment and arrival', 'services', 'items.payment'),
-    g('changes', 'Changes and invoicing', 'services', 'items.changes'),
-    g('transport', 'Transfers', 'services', 'extraTitle items.transport', { slots: [slot('services.transport', 'Image', 'brussels-cinquantenaire')] }),
-    g('meetings', 'Meetings and catering', 'services', 'items.meetings', { slots: [slot('services.meetings', 'Image', 'meeting-space')] }),
-    g('local', 'Local assistance', 'services', 'items.local', { slots: [slot('services.local', 'Image', 'brussels-grand-place')] }),
+    g('accommodation', 'Accommodation', 'services', 'coreTitle items.accommodation'),
+    g('extended', 'Extended stays', 'services', 'items.extended extendedCta'),
+    g('assistance', 'Guest assistance', 'services', 'items.assistance'),
+    g('transport', 'Transport', 'services', 'extraTitle items.transport', { slots: [slot('services.transport', 'Image', 'brussels-cinquantenaire')] }),
+    g('vip', 'VIP and delegation services', 'services', 'items.vip', { slots: [slot('services.vip', 'Image', 'hotel-salon')] }),
+    g('meetings', 'Meetings and events', 'services', 'items.meetings', { slots: [slot('services.meetings', 'Image', 'meeting-space')] }),
     g('cta', 'Closing block', 'services', 'ctaTitle ctaText'),
+  ] },
+  extended: { title: 'Extended stays', path: '/extended-stays', groups: [
+    g('head', 'Page header', 'extended', 'title lead cta', { slots: [slot('extended.header', 'Header image', 'living-sunny')] }),
+    g('needs', 'Types of stay', 'extended', 'needsTitle needs'),
+    g('quote', 'What the quote specifies', 'extended', 'quoteTitle quote'),
+    g('extension', 'Extending a stay', 'extended', 'moreTitle moreText'),
+    g('form', 'Form labels', 'extended', 'category extra contactTitle'),
   ] },
   contact: { title: 'Contact', path: '/contact', groups: [
     { id: 'details', title: 'Contact details', custom: 'contact', note: 'Used in the header, the footer, the Contact page and all WhatsApp links.', fields: [{ key: 'office.hours', label: 'Office information, such as opening hours', long: true, hint: 'Hidden while it is empty.' }] },
     g('head', 'Page header', 'contact', 'title lead'),
-    g('direct', 'Direct contact', 'contact', 'directTitle directText guestTitle guestText'),
+    g('direct', 'Direct contact', 'contact', 'directTitle directText guestText'),
     g('wa', 'WhatsApp messages', 'wa', '.', { note: 'Text already typed when a visitor opens WhatsApp. Never ask for personal data here.' }),
-    g('form', 'Form notices', 'contact', 'terms noSensitive'),
+    g('form', 'Form notices', 'contact', 'terms noSensitive needsNote billingInfo', { note: 'The first text stands next to every button that sends an enquiry. An enquiry is never a booking.' }),
     g('success', 'After a request is sent', 'contact.success', 'title text confirm nextTitle next'),
   ] },
   faq: { title: 'Questions and answers', path: '/about-us#faq', groups: [
@@ -90,7 +94,7 @@ const PAGES: Record<PageId, { title: string; path: string; groups: Group[] }> = 
     g('seo', 'Search engines', 'meta', '.', { note: 'The title and description that search engines show for each page.' }),
     { id: 'social', title: 'Social links', fields: [], custom: 'social' },
     g('footer', 'Footer', 'footer', '.'),
-    g('menu', 'Menu and buttons', 'nav', 'home accommodation who services about contact cta ctaShort'),
+    g('menu', 'Menu and buttons', 'nav', 'home accommodation who services extended about contact cta ctaShort'),
     g('areas', 'Neighbourhoods', 'areas', '.'),
     g('legal', 'Legal pages', 'legal', '.', { note: 'These texts still need legal validation by BHS.' }),
   ] },
@@ -129,12 +133,7 @@ export function progress(id: DocId, v: DocValue, lang: Lang) {
   return { done, total: fields.length, missing: fields.length - done, check: (v.review?.[lang] ?? []).filter((k) => fields.some((f) => f.key === k)).length }
 }
 
-/** Named properties keep their name. Sample listings are described, as on the website. */
-export function propertyName(p: PropertyData) {
-  const { c } = LIVE[adminLang()]
-  const key = p.type === 'duplex' ? 'duplex' : p.bedrooms ? (`b${p.bedrooms}` as 'b1' | 'b2' | 'b3') : 'studio'
-  return p.name || `${fill(c.acc.sampleName, { type: c.acc.sampleTypes[key], area: c.areas[p.area].name })}`
-}
+export const propertyName = (p: PropertyData) => p.name || tx('Untitled')
 export function docTitle(id: DocId, value?: DocValue): string {
   const v = value ?? getDoc(id)?.value
   if (id.startsWith('property:')) return v ? propertyName(v.data as PropertyData) : id.slice(9)

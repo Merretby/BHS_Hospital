@@ -44,14 +44,14 @@ export const bannerOf = (d: PageData): Slide[] => (d.banner?.length ? d.banner :
 const pages: Record<(typeof PAGE_IDS)[number], object> = {
   home: { images: {}, banner: BANNER, bannerSeconds: 6, featured: ['thon-residence-florence', 'thon-hotel-bristol-stephanie'], promos: [] } satisfies PageData,
   about: { images: {}, stats: [{ id: 'units', value: '250+' }] } satisfies PageData,
-  who: { images: {} }, services: { images: {} },
+  who: { images: {} }, services: { images: {} }, extended: { images: {} },
   contact: { email: SITE_BASE.email, officePhone: SITE_BASE.officePhone, mobilePhone: SITE_BASE.mobilePhone, address: '' },
   faq: { items: FAQ.map((category, i) => ({ id: `q${i + 1}`, category })) } satisfies PageData,
   settings: { siteName: SITE_BASE.name, logo: '', defaultLang: 'fr', languages: ['fr', 'en', 'ar'], social: {} },
 }
-export function seedPages(dict: (l: Lang) => { about: { faq: { q: string; a: string }[] }; home: { whyFigureText: string } }) {
+export function seedPages(dict: (l: Lang) => { about: { statUnits: string; faq: { q: string; a: string }[] } }) {
   PAGE_IDS.forEach((id) => put(id, pages[id]))
-  SEEDS.about.texts = each((l) => ({ 'stat.units': dict(l).home.whyFigureText }))
+  SEEDS.about.texts = each((l) => ({ 'stat.units': dict(l).about.statUnits }))
   SEEDS.faq.texts = each((l) => Object.fromEntries(dict(l).about.faq.flatMap((x, i) => [[`q.q${i + 1}`, x.q], [`a.q${i + 1}`, x.a]])))
 }
 

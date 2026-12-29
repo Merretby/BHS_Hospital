@@ -5,7 +5,7 @@ import type { CategoryData } from '../cms/model'
 import { getDoc } from '../cms/store'
 import { fullNumber } from '../data/countries'
 import { useI18n } from '../i18n'
-import { loadRequests, STATUSES, type GuestRequest } from '../utils/requests'
+import { loadRequests, PENDING, STATUSES, type GuestRequest } from '../utils/requests'
 import { tx } from './i18n'
 import { categoryName } from './Categories'
 import { useCms } from './core'
@@ -27,7 +27,7 @@ export default function Enquiries() {
   const [property, setProperty] = useState('')
   const [sort, setSort] = useState<{ by: Sort; down: boolean }>({ by: 'received', down: true })
   const all = loadRequests()
-  const is = (r: GuestRequest, s: string) => s === 'all' || r.status === s || (s === 'pending' && (r.status === 'review' || r.status === 'quote'))
+  const is = (r: GuestRequest, s: string) => s === 'all' || r.status === s || (s === 'pending' && PENDING.includes(r.status))
   const words = q.trim().toLowerCase()
   const key = SORTS[sort.by]
   const shown = all.filter((r) => is(r, status) && (!property || r.data.property === property) && (!words || `${r.reference} ${r.data.fullName} ${r.data.email} ${fullNumber(r.data.phoneCountry, r.data.phone)} ${r.data.organisation} ${propertyOf(r)}`.toLowerCase().includes(words)))
@@ -36,7 +36,7 @@ export default function Enquiries() {
     <th key={by} className={th} aria-sort={sort.by === by ? (sort.down ? 'descending' : 'ascending') : 'none'}><button type="button" className="inline-flex min-h-8 items-center gap-1.5 whitespace-nowrap font-semibold hover:underline" onClick={() => setSort({ by, down: sort.by === by ? !sort.down : by === 'received' })}>{tx(label)}{sort.by === by && (sort.down ? <ArrowDown className="size-3.5" aria-hidden /> : <ArrowUp className="size-3.5" aria-hidden />)}</button></th>
   )
   return (
-    <Page title="Enquiries" lead="Requests sent from this browser, with six invented samples.">
+    <Page title="Enquiries" lead="Requests sent from this browser, with eight invented samples.">
       <Panel flush>
         <Toolbar>
           <SearchBox label="Name, reference or email" value={q} onValue={setQ} />

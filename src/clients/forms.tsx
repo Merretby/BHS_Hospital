@@ -141,7 +141,7 @@ export function RequestForm({ request, travellers, members, managers, by, booked
         <div className="mt-5 grid gap-5 border-t border-line pt-5 sm:grid-cols-3">
           {members && members.length > 0 && <Choice label="Demandeur" value={requester} options={[['', 'BHS (saisie interne)'], ...members.map((m) => [m.id, fullName(m)] as const)]} onValue={setRequester} />}
           <Choice label="Gestionnaire BHS" value={manager} options={[['', 'Non attribué'], ...[...new Set([...managers, ...(request?.manager ? [request.manager] : [])])].map((m) => [m, m] as const)]} onValue={setManager} />
-          <Choice label="Statut" value={status} disabled={booked} hint={booked ? 'Le statut suit la réservation.' : 'La confirmation passe par une réservation.'} options={STATUSES.filter((x) => x !== 'confirmed' || booked).map((x) => [x, STATUS_NAMES[x]] as const)} onValue={(x) => setStatus(x as RequestStatus)} />
+          <Choice label="Statut" value={status} disabled={booked} hint={booked ? 'Le statut suit la réservation.' : 'Les étapes du devis et de la confirmation suivent le devis et la réservation.'} options={STATUSES.filter((x) => x === 'new' || x === 'review' || x === 'cancelled' || x === request?.status).map((x) => [x, STATUS_NAMES[x]] as const)} onValue={(x) => setStatus(x as RequestStatus)} />
         </div>
       )}
     </Modal>

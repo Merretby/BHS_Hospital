@@ -11,4 +11,4 @@ export const PERM_NAMES: Record<Perm, string> = {
   properties: 'Properties', categories: 'Room & apartment categories', enquiries: 'Enquiries', clients: 'Clients & organisations', media: 'Media library', content: 'Website content', translations: 'Translations',
   publish: 'Publish to the public website', users: 'Users & permissions', activity: 'Activity log', settings: 'Website settings',
 }
-export const STATUS_NAMES: Record<RequestStatus, string> = { new: 'New', review: 'Under review', quote: 'Quote sent', confirmed: 'Confirmed', cancelled: 'Cancelled' }
+export const STATUS_NAMES: Record<RequestStatus, string> = { new: 'Enquiry submitted', review: 'Under review', prepared: 'Quote prepared', quote: 'Quote sent', accepted: 'Accepted by the client', confirmed: 'Confirmed by BHS', cancelled: 'Cancelled' }

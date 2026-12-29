@@ -1,14 +1,14 @@
 /** Texts of the full property pages. English follows BHS_Hospitality_Fiches_Produits.pdf. French and Arabic are typed against this file. */
 const en = {
-  requestRate: 'Request my BHS rate', planGroup: 'Plan a group stay', explore: 'Explore the gallery', viewAll: 'View all {n} photos', breadcrumb: 'Breadcrumb',
-  credit: 'Official photos of the establishment, used with permission. Credit: Thon Hotels.',
+  requestRate: 'Request a personalised quote', planGroup: 'Plan a group stay', explore: 'Explore the gallery', viewAll: 'View all {n} photos', breadcrumb: 'Breadcrumb',
+  credit: 'Official photos of the establishment. Credit: Thon Hotels.',
   sections: { gallery: 'Photos', apartments: 'Apartments', rooms: 'Rooms & suites', services: 'Services', facilities: 'Facilities', groups: 'Group stays', arrival: 'Arrival' },
   facts: { guests: 'Guests', size: 'Surface area', beds: 'Beds', bathrooms: 'Bathrooms', upTo: 'Up to {n}', sizeFrom: 'From {n} m²' },
   more: { apartment: 'What the apartment has', hotel: 'What the room has' }, photosOf: 'Photos: {name}',
-  factsNote: 'Characteristics from the establishment’s official information, read on 21 December 2026. Your BHS offer confirms them for the exact accommodation proposed.',
+  factsNote: 'Characteristics published by the establishment. Your quote confirms them for the accommodation proposed.',
   select: 'Select', selected: 'Selected', selection: 'Your selection', noSelection: 'No category selected yet', clear: 'Remove selection',
   bed: { title: 'Bed preference', double: 'One large bed', twin: 'Two separate beds', none: 'No preference' },
-  status: { confirmed: 'Confirmed', validate: 'To be validated by BHS', optional: 'Optional, paid', condition: 'Specified in your offer', onsite: 'Available at the hotel', request: 'On request' },
+  status: { confirmed: 'Offered by the residence', optional: 'Optional, paid', condition: 'Specified in your offer', onsite: 'Available at the hotel', request: 'On request' },
   equipment: {
     kitchen: 'Full kitchen with tableware', dishwasher: 'Dishwasher', washer: 'Washing machine', dryer: 'Tumble dryer', dining: 'Dining table', seating: 'Seating area', desk: 'Desk', tv: 'Television', safe: 'Safe', iron: 'Iron and ironing board',
     bathShower: 'Bathtub and shower', air: 'Air conditioning', fridge: 'Refrigerator', espresso: 'Espresso maker', sauna: 'Private infrared sauna', terrace: 'Furnished terrace', livingRoom: 'Living room',
@@ -17,7 +17,7 @@ const en = {
   groups: {
     apartments: { title: 'Choose your apartment', text: 'Select a category and we’ll keep it in your request. You can change it at any time.' },
     double: { title: 'Double or twin room', text: 'Tell us whether you prefer one large bed or two separate beds. We include your preference in the request.' },
-    superior: { title: 'Superior room', text: 'From 45 m², compared with 25 m² for a Classic Room Double, with a sofa and armchairs near the bed.' },
+    superior: { title: 'Superior room', text: 'A larger room with a sitting area next to the bed.' },
     suite: { title: 'Suite', text: 'Two bedrooms and a living room of their own, opening onto a terrace.' },
   },
   categories: {
@@ -32,14 +32,16 @@ const en = {
     'royal-suite': { name: 'Royal Suite', text: 'Host a conversation in the living room while the two bedrooms stay private. The terrace looks out over Brussels.', beds: '1 king bed and 1 queen bed, in separate bedrooms', note: 'The living room and both bedrooms are separate rooms.' },
   },
   services: {
-    title: 'Included in your BHS stay', photoCaption: 'The gym at Thon Hotel Bristol Stephanie', extraTitle: 'Options and conditions',
+    title: 'Services and facilities', photoCaption: 'The gym at Thon Hotel Bristol Stephanie', extraTitle: 'Options and conditions',
+    lead: 'The residence offers weekly housekeeping, internet access and fitness facilities. Some apartments have internal stairs. If you need a single-level apartment, please let us know when you enquire.',
+    note: 'These services exist at the residence. Your quote specifies which ones are included in your stay.',
     items: {
       internet: { title: 'Internet', text: 'Wi-Fi in your apartment.' },
       housekeeping: { title: 'Weekly housekeeping', text: 'Your apartment is cleaned once a week.' },
-      linen: { title: 'Fresh bed linen', text: 'Planned with the weekly housekeeping. BHS still has to validate how often it is changed.' },
+      linen: { title: 'Fresh bed linen', text: 'Planned with the weekly housekeeping.' },
       gym: { title: 'Access to the gym', text: 'At Thon Hotel Bristol Stephanie, for guests aged 15 and over.' },
       keys: { title: '24-hour key collection', text: 'At the reception of Thon Hotel Bristol Stephanie, whatever time you land.' },
-      parking: { title: 'Parking', text: 'Paid parking is available on Rue de Florence. Ask for it in your request.' },
+      parking: { title: 'Parking', text: 'Tell us if you need a space. Your quote will specify whether one is available and at what price.' },
       cleaning: { title: 'Final cleaning', text: 'If a final cleaning fee applies, your BHS offer states the amount.' },
     },
   },
@@ -57,11 +59,12 @@ const en = {
     ],
   },
   group: {
-    title: 'Travelling with colleagues or a delegation?', text: 'BHS manages your room allocation, individual arrival times and billing arrangements. Tell us what your group needs.',
-    items: ['Several rooms in one request', 'Individual guest arrivals', 'Different arrival times', 'Room allocation', 'Billing arrangements', 'Meeting space', 'Meals', 'Airport transfers'],
+    title: 'Travelling with colleagues or a delegation?', text: 'For group bookings, tell us how many rooms you need, when guests will arrive and how billing should be handled. Your quote will specify the room category and whether breakfast is included.',
+    items: ['Several rooms in one request', 'Individual guest arrivals', 'Different arrival times', 'Room allocation', 'Billing arrangements', 'Meeting space', 'Breakfast and group meals', 'Airport transfers'],
     note: 'These services are arranged on request. None is included automatically.',
   },
   arrival: {
+    boxTitle: 'Arriving at Florence', boxText: 'Collect your keys at the Thon Hotel Bristol Stephanie reception before heading to the residence. Your BHS confirmation includes both addresses and directions.',
     keysTitle: 'Two addresses for your arrival', hotelTitle: 'Your arrival at the hotel',
     keysLead: 'You collect your keys at the hotel, then walk to your apartment. The two buildings are close to each other but not at the same address.',
     hotelLead: 'You check in at the hotel reception. Your BHS confirmation is the document to show.',
@@ -72,15 +75,16 @@ const en = {
     times: 'Check-in from 15:00, check-out by 12:00. For another time, tell BHS in your request.',
   },
   cta: {
-    title: 'Planning your stay in Brussels?', apartment: 'Tell us your dates, number of guests and preferred apartment configuration. BHS will take care of availability and your personalised rate.', hotel: 'Tell us your dates, number of guests and preferred room. BHS will take care of availability and your personalised rate.',
-    steps: ['You send your request to BHS', 'BHS checks availability and prepares your rate', 'BHS manages your reservation, arrival and invoice'],
+    title: 'Planning your stay in Brussels?', apartment: 'Tell us your dates, number of guests and preferred apartment configuration. BHS will prepare your personalised quote.', hotel: 'Tell us your dates, number of guests and preferred room. BHS will prepare your personalised quote.',
+    steps: ['You send your enquiry to BHS', 'BHS prepares your quote and sends it to you', 'You accept the offer, then BHS sends written confirmation'],
   },
   properties: {
-    'thon-residence-florence': { district: 'Brussels, Louise district', lead: 'Settle into Brussels at Thon Residence Florence, just off Avenue Louise. Choose a studio or an apartment with one, two or three bedrooms. Book directly with BHS for a business assignment, a family stay or a longer visit with flexible dates.', short: 'Studios and apartments with one, two or three bedrooms.' },
-    'thon-hotel-bristol-stephanie': { district: 'Brussels, Avenue Louise', lead: 'Stay on Avenue Louise, close to Brussels’ shops, cafés and galleries. Start the day with breakfast, work from your room and unwind in the fitness area. Choose your room or suite and book directly with BHS.', short: 'Five room categories, from a double room to a two-bedroom suite.' },
+    'thon-residence-florence': { district: 'Brussels, Louise district', lead: 'Just off Avenue Louise, Thon Residence Florence offers furnished serviced apartments ranging from studios to three-bedroom apartments. Enjoy your own kitchen and space to work or spend time with family, whether you’re staying for a few nights or several months.', short: 'From studios to three-bedroom apartments.' },
+    'thon-hotel-bristol-stephanie': { district: 'Brussels, Avenue Louise', lead: 'On Avenue Louise, close to Brussels’ shops, cafés and galleries, Thon Hotel Bristol Stephanie offers spacious rooms and suites. Meeting rooms and fitness facilities make it a convenient choice for business travellers and visiting delegations.', short: 'Five room categories, from a double room to a two-bedroom suite.' },
   },
   form: {
     category: { apartment: 'Apartment category', hotel: 'Room category' }, categoryAny: 'No preference yet', group: 'This is a group request (several rooms)', groupTitle: 'For your group', required: 'Required fields are marked with *', meeting: 'We need meeting space', meals: 'We need group meals',
+    breakfast: 'Breakfast', breakfastOptions: { '': 'Not specified', yes: 'With breakfast', no: 'Without breakfast' }, breakfastHint: 'Your quote will specify whether breakfast is included.',
     guestsNote: 'The number of guests comes from the first step: {guests}.',
   },
 }

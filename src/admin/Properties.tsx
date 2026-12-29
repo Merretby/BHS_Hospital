@@ -57,7 +57,7 @@ export default function Properties() {
               <tr key={d.id} className={tr}>
                 <td className={td}><Link to={`/admin/properties/${p.slug}`} className="group flex items-center gap-4"><Thumb id={p.hero || p.photos[0]?.id || ''} className="h-14 w-20 shrink-0 rounded-md" /><span><span className="block font-semibold text-navy group-hover:underline">{name}</span><span className="text-sm text-muted">{LIVE[adminLang()].c.areas[p.area].name}{n > 0 && `, ${count('category', n)}`}</span></span></Link></td>
                 <td className={td}>{p.kind === 'hotel' ? tx('Hotel') : tx('Serviced apartment')}</td>
-                <td className={`${td} text-sm`}>{p.sample ? tx('Sample listing') : p.source === 'official' ? tx('Checked with the official source') : tx('Demo, to be validated')}</td>
+                <td className={`${td} text-sm`}>{p.source === 'official' ? tx('Checked with the official source') : tx('To be validated')}</td>
                 <td className={td}><DocStatus doc={d} /></td>
                 <td className={td}><Switch label={tx('{name} is active', { name })} checked={p.active} disabled={!can('publish')} onChange={(v) => toggle(d, v)} /></td>
                 <td className={td}><div className="flex md:justify-end">

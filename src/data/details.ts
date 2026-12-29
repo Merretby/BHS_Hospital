@@ -4,13 +4,13 @@ import type { Photo, Room } from '../types'
  * Starting content of the full property pages. To add one:
  *  use the admin (Properties, then Categories), or describe it here as the starting content.
  * Facts come from BHS_Hospitality_Fiches_Produits.pdf and the official property pages, read on 21.12.2026.
- * Leave a fact out when it is not verified: the page then shows it as pending.
+ * Leave a fact out when it is not verified: the page then leaves it out. docs/VALIDATION.md lists what BHS still has to confirm.
  */
 export type CategoryId = string
 export type GroupId = 'apartments' | 'double' | 'superior' | 'suite'
 export type Equipment =
   | 'kitchen' | 'dishwasher' | 'washer' | 'dryer' | 'dining' | 'seating' | 'desk' | 'tv' | 'safe' | 'iron' | 'bathShower' | 'air' | 'fridge' | 'espresso' | 'sauna' | 'terrace' | 'livingRoom'
-/** confirmed: BHS document and official page agree. validate: stated once. optional: paid. condition: depends on the offer. onsite: exists at the hotel, not automatically included. request: arranged by BHS. */
+/** confirmed: BHS document and official page agree. validate: stated once, so the website leaves it out. optional: paid. condition: depends on the offer. onsite: exists at the hotel, not automatically included. request: arranged by BHS. */
 export type Status = 'confirmed' | 'validate' | 'optional' | 'condition' | 'onsite' | 'request'
 export type ServiceId = 'internet' | 'housekeeping' | 'linen' | 'gym' | 'keys' | 'parking' | 'cleaning'
 export type FacilityId = 'reception' | 'breakfast' | 'restaurant' | 'bar' | 'fitness' | 'meeting'
@@ -88,7 +88,7 @@ export const BASE_DETAILS: Record<string, Detail> = {
       photo: { id: 'bristol/fitness', room: 'fitness' },
       items: [
         { id: 'internet', status: 'confirmed' }, { id: 'housekeeping', status: 'confirmed' }, { id: 'gym', status: 'confirmed' }, { id: 'keys', status: 'confirmed' },
-        { id: 'linen', status: 'validate' }, { id: 'parking', status: 'optional' }, { id: 'cleaning', status: 'condition' },
+        { id: 'linen', status: 'validate' }, { id: 'parking', status: 'condition' }, { id: 'cleaning', status: 'condition' },
       ],
     },
     arrival: { place: { name: 'Thon Residence Florence', address: 'Rue de Florence 1-11, 1000 Brussels', photo: 'florence/garden' }, keys: { ...HOTEL, photo: 'bristol/reception' } },
@@ -101,18 +101,18 @@ export const BASE_DETAILS: Record<string, Detail> = {
       {
         id: 'double',
         categories: [
-          { id: 'classic-double', guests: 2, sizeFrom: 25, bathrooms: 1, bedChoice: true, equipment: ROOM, photos: double },
-          { id: 'classic-family', guests: 4, sizeFrom: 35, bathrooms: 1, bedChoice: true, equipment: ['seating', ...ROOM], photos: family },
+          { id: 'classic-double', guests: 2, bathrooms: 1, bedChoice: true, equipment: ROOM, photos: double },
+          { id: 'classic-family', guests: 4, bathrooms: 1, bedChoice: true, equipment: ['seating', ...ROOM], photos: family },
         ],
       },
       {
         id: 'superior',
         categories: [
-          { id: 'superior', guests: 4, sizeFrom: 45, bathrooms: 1, bedChoice: true, equipment: ['seating', ...ROOM], photos: superior },
-          { id: 'deluxe-sauna', guests: 4, sizeFrom: 45, bathrooms: 1, bedChoice: true, equipment: ['sauna', 'seating', ...ROOM], photos: deluxe },
+          { id: 'superior', guests: 4, bathrooms: 1, bedChoice: true, equipment: ['seating', ...ROOM], photos: superior },
+          { id: 'deluxe-sauna', guests: 4, bathrooms: 1, bedChoice: true, equipment: ['sauna', 'seating', ...ROOM], photos: deluxe },
         ],
       },
-      { id: 'suite', categories: [{ id: 'royal-suite', guests: 4, sizeFrom: 115, bathrooms: 3, equipment: ['livingRoom', 'terrace', 'sauna', ...ROOM], photos: suite }] },
+      { id: 'suite', categories: [{ id: 'royal-suite', guests: 4, bathrooms: 3, equipment: ['livingRoom', 'terrace', 'sauna', ...ROOM], photos: suite }] },
     ],
     facilities: [
       { id: 'reception', status: 'onsite', photo: 'bristol/reception' }, { id: 'breakfast', status: 'onsite', photo: 'bristol/breakfast' }, { id: 'restaurant', status: 'onsite', photo: 'bristol/restaurant' },

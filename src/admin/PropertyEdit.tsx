@@ -64,10 +64,10 @@ function NewProperty({ from }: { from: string | null }) {
 
 const check = (v: DocValue<PropertyData>, publishing: boolean): Problems => {
   const p: Problems = {}
-  if (!v.data.sample && !v.data.name.trim()) p.name = 'Enter the name of the property.'
+  if (!v.data.name.trim()) p.name = 'Enter the name of the property.'
   if (publishing && !v.data.hero && !v.data.photos.length) p.photos = 'Add at least one image before publishing.'
   if (publishing && [v.data.hero ?? '', ...v.data.photos.map((x) => x.id)].some((x) => isForeign(x, v.data.slug))) p.photos = 'This gallery contains photos of another property. Take them out before publishing.'
-  if (publishing && !v.data.sample && !['fr', 'en', 'ar'].some((l) => v.texts[l as Lang]?.short?.trim()) && !getDoc(`property:${v.data.slug}`)?.published) p.short = 'Write a short description before publishing.'
+  if (publishing && !['fr', 'en', 'ar'].some((l) => v.texts[l as Lang]?.short?.trim()) && !getDoc(`property:${v.data.slug}`)?.published) p.short = 'Write a short description before publishing.'
   return p
 }
 type Tab = 'general' | 'texts' | 'photos' | 'rooms' | 'services' | 'arrival'
@@ -89,7 +89,7 @@ function EditProperty({ slug, start }: { slug: string; start?: DocValue<Property
   const tabs: [Tab, string][] = [['general', 'General'], ['texts', 'Descriptions'], ['photos', 'Images'], ['rooms', 'Rooms and capacity'], ['services', 'Amenities and services'], ['arrival', 'Arrival and keys']]
   return (
     <Page
-      title={propertyName(p)} crumbs={[['Properties', '/admin/properties']]} lead={p.source === 'demo' ? 'Demo content. The facts below have not been validated yet.' : undefined}
+      title={propertyName(p)} crumbs={[['Properties', '/admin/properties']]} lead={p.source === 'demo' ? 'The facts below have not been validated yet.' : undefined}
       actions={doc && can('publish') && <Btn tone="danger" onClick={async () => { if (await remove(doc)) navigate('/admin/properties') }}><Trash2 className="size-4" strokeWidth={1.75} aria-hidden />{tx('Delete')}</Btn>}
     >
       <EditorBar editor={editor as unknown as Editor} lang={lang} />
@@ -97,15 +97,14 @@ function EditProperty({ slug, start }: { slug: string; start?: DocValue<Property
       <div className="mt-5 grid gap-5" role="tabpanel" aria-label={tx(tabs.find(([t]) => t === tab)![1])}>
         {tab === 'general' && <>
           <Panel title="Identity"><div className="grid gap-5 sm:grid-cols-2">
-            <Input label="Name" value={p.name} onValue={(v) => data({ name: v })} error={problems.name} hint={p.sample ? 'Sample listings have no name of their own. The website describes them.' : undefined} />
+            <Input label="Name" value={p.name} onValue={(v) => data({ name: v })} error={problems.name} />
             <Choice label="Accommodation type" value={p.kind} disabled={own.length > 0} hint={own.length ? 'Fixed while the property has categories.' : undefined} onValue={(v) => data({ kind: v as PropertyData['kind'] })} options={[['apartment', 'Serviced apartment'], ['hotel', 'Hotel and suites']]} />
             <Choice label="Neighbourhood" value={p.area} onValue={(v) => data({ area: v as AreaId })} options={AREAS.map((a) => [a, c.areas[a].name] as const)} />
             <Input label="Address" value={p.address ?? ''} onValue={(v) => data({ address: v || undefined })} hint="Leave empty until it is confirmed." />
           </div></Panel>
           <Panel title="Publication"><div className="space-y-4">
             <Switch text label="Active: visitors can find this property once it is published" checked={p.active} onChange={(v) => data({ active: v })} />
-            <Choice label="Origin of the information" value={p.source} onValue={(v) => data({ source: v as PropertyData['source'] })} options={[['demo', 'Demo content, still to be validated'], ['official', 'Checked with the official source']]} hint="Demo content is marked as such on the property page." />
-            <Tick label="Sample listing with invented characteristics, labelled on the website" checked={!!p.sample} onChange={(v) => data({ sample: v })} />
+            <Choice label="Origin of the information" value={p.source} onValue={(v) => data({ source: v as PropertyData['source'] })} options={[['demo', 'Still to be validated'], ['official', 'Checked with the official source']]} hint="For the BHS team only. Visitors do not see it." />
             <p className="text-sm text-muted">{tx('Address on the website: {path}', { path: `/accommodation/${slug}` })}</p>
           </div></Panel>
         </>}
@@ -118,7 +117,7 @@ function EditProperty({ slug, start }: { slug: string; start?: DocValue<Property
           <Panel title="Accommodation categories" flush action={doc && <Link to={`/admin/categories/new?property=${slug}`} className={abtn('outline')}><Plus className="size-4" aria-hidden />{tx('Add a category')}</Link>} note="With at least one category, the property gets its full page with a choice of apartments or rooms.">
             {own.length ? <ul>{own.map((k) => <li key={k.id}><Link to={`/admin/categories/${k.value.data.id}`} className="flex items-center gap-4 border-t border-line px-5 py-3 hover:bg-ivory/60"><Thumb id={k.value.data.photos[0]?.id ?? ''} className="h-12 w-16 rounded-md" /><span className="font-semibold text-navy">{k.value.texts[adminLang()]?.name || k.value.texts.en?.name || k.value.texts.fr?.name || tx('Untitled')}</span><span className="ms-auto"><Dot tone={k.value.data.active ? 'good' : 'off'}>{k.value.data.active ? tx('Active') : tx('Inactive')}</Dot></span></Link></li>)}</ul> : <Empty>{doc ? tx('No categories yet.') : tx('Save the property as a draft first, then add its categories.')}</Empty>}
           </Panel>
-          <Panel title="Capacity" note="Leave a field empty while it is not verified. The website then says that it is to be confirmed."><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <Panel title="Capacity" note="Leave a field empty while it is not verified. The website then leaves it out."><div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             <Input label="Guest capacity" type="number" min={1} value={p.guests ?? ''} onValue={(v) => data({ guests: num(v) })} />
             {p.kind === 'apartment' && <>
               <Choice label="Number of bedrooms" value={String(p.bedrooms ?? '')} onValue={(v) => data({ bedrooms: v === '' ? undefined : (Number(v) as 0 | 1 | 2 | 3) })} options={[['', own.length ? 'Several, see categories' : NONE], ['0', 'Studio'], ['1', '1'], ['2', '2'], ['3', '3']]} />
@@ -135,7 +134,7 @@ function EditProperty({ slug, start }: { slug: string; start?: DocValue<Property
             <Choice label={c.facts.laundry} value={p.laundry ?? ''} onValue={(v) => data({ laundry: (v || undefined) as PropertyData['laundry'] })} options={[['', NONE], ...Object.entries(c.facts.laundryOptions)]} />
           </div></Panel>
           <Offer title="Facilities" note="What exists in the building. Shown on the full property page." ids={PLACES} names={(x) => d.facilities.items[x].title} list={p.facilities} start="request" photo={main} onChange={(facilities) => data({ facilities })} />
-          <Offer title="Included and optional services" note="Say how each service is offered. Never list a paid option as included." ids={SERVICES} names={(x) => d.services.items[x].title} list={p.services} start="validate" onChange={(services) => data({ services })} />
+          <Offer title="Included and optional services" note="Say how each service is offered. Never list a paid option as included." ids={SERVICES} names={(x) => d.services.items[x].title} list={p.services} start="condition" onChange={(services) => data({ services })} />
         </>}
         {tab === 'arrival' && <>
           <Panel title="Arrival instructions"><LangPicker editor={editor as unknown as Editor} lang={lang} onChange={setLang} />{field('arrival')}</Panel>
@@ -157,7 +156,7 @@ function Offer<I extends string, T extends { id: I; status: Status; photo?: stri
       return (
         <li key={id} className="grid min-h-14 items-center gap-x-6 py-1.5 sm:grid-cols-2">
           <Tick label={names(id)} checked={!!item} onChange={(on) => onChange(on ? ids.flatMap((x) => (x === id ? [{ id, status: start, ...(photo !== undefined && { photo }) } as T] : list.filter((y) => y.id === x))) : list.filter((x) => x.id !== id))} />
-          {item && <select aria-label={tx('How {a} is offered', { a: names(id) })} className="field h-11" value={item.status} onChange={(e) => onChange(list.map((x) => (x.id === id ? { ...x, status: e.target.value as Status } : x)))}>{STATUSES.map((s) => <option key={s} value={s}>{LIVE[adminLang()].d.status[s]}</option>)}</select>}
+          {item && <select aria-label={tx('How {a} is offered', { a: names(id) })} className="field h-11" value={item.status} onChange={(e) => onChange(list.map((x) => (x.id === id ? { ...x, status: e.target.value as Status } : x)))}>{STATUSES.map((s) => <option key={s} value={s}>{s === 'validate' ? tx('To be validated, not on the website') : LIVE[adminLang()].d.status[s]}</option>)}</select>}
         </li>
       )
     })}</ul></Panel>

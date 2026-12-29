@@ -7,6 +7,7 @@ import { readCriteria, type Criteria, type StayDates } from './criteria'
 export const PROFILE_PHOTOS: Record<ProfileId, string> = { companies: 'office', embassies: 'brussels-berlaymont', patients: 'bedroom-white', families: 'dining-green' }
 export const PROFILES: ProfileId[] = ['companies', 'embassies', 'patients', 'families']
 export const BILLING = ['none', 'organisation', 'split', 'guests'] as const
+export const BREAKFAST = ['', 'yes', 'no'] as const
 export const PERIODS = ['night', 'week', 'month', 'total'] as const
 
 export interface Enquiry extends StayDates {
@@ -31,26 +32,42 @@ export interface Enquiry extends StayDates {
   phone: string
   language: Lang | ''
   organisation: string
+  /** Companies: where the travellers will work */
+  officeAddress: string
   area: AreaId | ''
   budget: string
   budgetPer: (typeof PERIODS)[number]
   rooms: number
   staggered: boolean
+  /** When the guests arrive, in the visitor's words. No names. */
+  arrivals: string
+  allocation: string
   billing: (typeof BILLING)[number]
+  billingNotes: string
+  breakfast: (typeof BREAKFAST)[number]
+  vip: boolean
   transport: boolean
   meeting: boolean
   meals: boolean
+  /** Name of the hospital or clinic only, to look nearby. Nothing medical is ever asked. */
+  hospital: string
+  stepFree: boolean
+  relativeRoom: boolean
+  kitchen: boolean
+  parking: boolean
   cot: boolean
   separateBeds: boolean
   sameFloor: boolean
   access: string
   notes: string
+  /** Sent from the extended stays page */
+  longStay: boolean
 }
 
 export const EMPTY_ENQUIRY: Enquiry = {
   profile: '', kind: '', property: '', category: '', bed: '', group: false, bedrooms: '', type: '', facilities: [], checkIn: '', checkOut: '', flexible: false, unsure: false, duration: '', adults: 1, children: 0,
-  fullName: '', email: '', phoneCountry: 'BE', phone: '', language: '', organisation: '', area: '', budget: '', budgetPer: 'month',
-  rooms: 2, staggered: false, billing: 'none', transport: false, meeting: false, meals: false, cot: false, separateBeds: false, sameFloor: false, access: '', notes: '',
+  fullName: '', email: '', phoneCountry: 'BE', phone: '', language: '', organisation: '', officeAddress: '', area: '', budget: '', budgetPer: 'month',
+  rooms: 2, staggered: false, arrivals: '', allocation: '', billing: 'none', billingNotes: '', breakfast: '', vip: false, hospital: '', stepFree: false, relativeRoom: false, kitchen: false, parking: false, transport: false, meeting: false, meals: false, cot: false, separateBeds: false, sameFloor: false, access: '', notes: '', longStay: false,
 }
 
 /** Merge a link's query (search criteria, property, profile) into the current draft. Absent keys leave the draft alone. */

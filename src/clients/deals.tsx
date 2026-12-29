@@ -6,7 +6,7 @@ import { checkStay, draftOf, Foot, StayInputs, stayOf, type StayDraft } from './
 import { BOOKING_NAMES, BOOKING_STATUSES, INVOICE_NAMES, INVOICE_STATUSES, QUOTE_NAMES, QUOTE_STATUSES, type Booking, type BookingStatus, type Invoice, type InvoiceStatus, type Quote, type QuoteStatus, type Request, type View } from './model'
 import { propertyName, STORE_FULL } from './parts'
 import { day, NO_MEDICAL, today } from './schema'
-import { nextId } from './store'
+import { followQuote, nextId } from './store'
 
 /* Quotes, bookings and invoices, as the BHS team records them. Nothing is sent, charged or reserved. */
 type Errors = Record<string, string>
@@ -18,7 +18,8 @@ const requestLabel = (r: Request) => `${r.id}, ${propertyName(r.property)}, ${da
 const focusError = () => requestAnimationFrame(() => document.querySelector<HTMLElement>('dialog [aria-invalid="true"]')?.focus())
 /** A quote that is declined or expired can be replaced. */
 export const canQuote = (v: View, r: Request) => r.status !== 'cancelled' && r.status !== 'confirmed' && !v.quotes!.some((q) => q.requestId === r.id && q.status !== 'declined' && q.status !== 'expired')
-export const canBook = (v: View, r: Request) => r.status !== 'cancelled' && !v.bookings!.some((b) => b.requestId === r.id)
+/** BHS confirms only after the client has accepted the quote. */
+export const canBook = (v: View, r: Request) => r.status === 'accepted' && !v.bookings!.some((b) => b.requestId === r.id)
 export const toInvoice = (v: View) => v.bookings!.filter((b) => b.status !== 'cancelled' && !v.invoices!.some((f) => f.bookingId === b.id && f.status !== 'cancelled'))
 
 function useSaved(onClose: () => void) {
@@ -46,7 +47,7 @@ export function QuoteForm({ v, quote, requestId, onClose }: { v: View; quote?: Q
       if (quote) Object.assign(d.quotes.find((q) => q.id === id)!, values)
       else d.quotes.push({ id, ...values })
       const r = d.requests.find((x) => x.id === s.request)!
-      if (s.status !== 'draft' && (r.status === 'new' || r.status === 'review')) r.status = 'quote'
+      followQuote(r, d.quotes.find((q) => q.id === id)!)
       return id
     }), 'Devis enregistré. Rien n’a été envoyé au client.')
   }
@@ -81,15 +82,13 @@ export function BookingForm({ v, booking, request, onClose }: { v: View; booking
       const values = { ...(full ? stayOf(s) : { ops: s.ops.trim() }), arrival: more.arrival, unit: more.unit.trim(), status }
       if (booking) Object.assign(d.bookings.find((b) => b.id === id)!, values)
       else d.bookings.push({ id, clientId: v.id, requestId: request!.id, ...stayOf(s), ...values })
-      // A confirmed booking means the client agreed to the quote that was sent
-      if (!booking) for (const q of d.quotes) if (q.requestId === request!.id && q.status === 'sent') q.status = 'accepted'
       if (full) d.requests.find((r) => r.id === (booking?.requestId ?? request!.id))!.status = status === 'cancelled' ? 'cancelled' : 'confirmed'
       return id
     }), booking ? 'Réservation enregistrée.' : 'Réservation enregistrée et demande confirmée.')
   }
   return (
     <Modal wide={full} title={booking ? tx('Modifier la réservation {id}', { id: booking.id }) : tx('Créer la réservation pour {id}', { id: request!.id })} onClose={onClose} footer={<Foot onClose={onClose} onSave={save} label={booking ? 'Enregistrer' : 'Confirmer la réservation'} />}>
-      {!booking && <p className="mb-5 rounded-lg bg-champagne-soft px-4 py-3 text-[0.95rem]">{tx('Enregistrez une réservation uniquement après la confirmation écrite de BHS. Rien n’est réservé ni envoyé depuis cette démonstration.')}</p>}
+      {!booking && <p className="mb-5 rounded-lg bg-champagne-soft px-4 py-3 text-[0.95rem]">{tx('Le client a accepté le devis. Enregistrez la réservation uniquement après avoir envoyé la confirmation écrite de BHS. Rien n’est réservé ni envoyé depuis cette démonstration.')}</p>}
       {full && <div className="mb-5"><StayInputs s={s} set={set} errors={errors} travellers={v.travellers ?? []} /></div>}
       {!full && <p className="mb-5 text-[0.95rem]"><span className="font-semibold text-navy">{propertyName(s.property)}</span>, {tx('{from} au {to}', { from: day(s.checkIn), to: day(s.checkOut) })}</p>}
       <div className={`grid gap-5 sm:grid-cols-2 ${full ? 'border-t border-line pt-5 lg:grid-cols-3' : ''}`}>

@@ -1,4 +1,4 @@
-import { ArrowRight } from 'lucide-react'
+import { ArrowRight, CalendarClock, HandCoins, KeyRound, MapPin, MessageCircle, SlidersHorizontal } from 'lucide-react'
 import { findProperty } from '../data/properties'
 import { useI18n } from '../i18n'
 import { EMPTY_CRITERIA } from '../utils/criteria'
@@ -8,6 +8,8 @@ import { PropertyCard } from '../components/PropertyCard'
 import { SearchPanel } from '../components/SearchPanel'
 import { Seo } from '../components/Seo'
 import { ButtonLink, Img, KeyTag, L, WhatsAppIcon, WhatsAppLink } from '../components/ui'
+
+const WHY_ICONS = [MapPin, KeyRound, HandCoins, SlidersHorizontal, CalendarClock, MessageCircle]
 
 export default function Home() {
   const { c, n, x, img } = useI18n()
@@ -25,7 +27,7 @@ export default function Home() {
             <p className="lead mt-3 max-w-xl sm:mt-5">{h.lead}</p>
           </div>
         </div>
-        <div className="wrap relative z-10 lg:-mt-28"><SearchPanel initial={EMPTY_CRITERIA} /></div>
+        <div className="wrap relative z-10 lg:-mt-28"><SearchPanel initial={EMPTY_CRITERIA} /><p className="mt-4 max-w-3xl px-1 text-[0.95rem] sm:px-2">{c.search.hint}</p></div>
       </section>
 
       <section className="wrap py-14 sm:py-28">
@@ -80,7 +82,7 @@ export default function Home() {
               <h2 className="h2 text-ivory">{h.howTitle}</h2>
               <p className="lead mt-3">{h.howLead}</p>
             </div>
-            <ButtonLink tone="gold" to="/contact">{h.howCta}</ButtonLink>
+            <ButtonLink tone="gold" to="/contact">{c.common.requestQuote}</ButtonLink>
           </div>
           <ol className="mt-9 grid gap-8 sm:mt-12 sm:gap-10 md:grid-cols-3 md:gap-10 lg:gap-16">
             {h.steps.map((s, i) => (
@@ -92,23 +94,24 @@ export default function Home() {
               </li>
             ))}
           </ol>
+          <p className="mt-9 border-t border-ivory/20 pt-6 sm:mt-12">{c.contact.terms}</p>
         </div>
       </section>
 
-      <section className="wrap grid items-center gap-9 py-14 sm:gap-12 sm:py-28 lg:grid-cols-[1fr_1.15fr] lg:gap-20">
-        <div className="relative">
-          <Img id={img('home.why', 'dining-light')} alt={alt('dining')} sizes="(min-width: 1024px) 520px, 100vw" className="aspect-[4/5] w-full rounded-2xl max-lg:aspect-[5/4] sm:max-lg:aspect-[16/10]" />
-          <p className="absolute bottom-4 end-4 start-4 flex items-center gap-5 rounded-xl bg-paper px-5 py-4 shadow-panel sm:start-auto sm:max-w-sm">
-            <strong className="font-serif text-5xl font-normal text-gold sm:text-6xl" dir="ltr">{h.whyFigure}</strong>
-            <span className="text-[0.95rem] leading-snug">{h.whyFigureText}</span>
-          </p>
+      <section className="wrap py-14 sm:py-28">
+        <div className="grid gap-9 sm:gap-12 lg:grid-cols-[1fr_1.7fr] lg:gap-16">
+          <Img id={img('home.why', 'dining-light')} alt={alt('dining')} sizes="(min-width: 1024px) 420px, 100vw" className="aspect-[4/5] w-full rounded-2xl max-lg:aspect-[5/4] sm:max-lg:aspect-[16/9] lg:h-full lg:aspect-auto" />
+          <div>
+            <h2 className="h2">{h.whyTitle}</h2>
+            <dl className="mt-7 grid gap-x-10 sm:mt-9 sm:grid-cols-2">
+              {h.why.map((w, i) => {
+                const Icon = WHY_ICONS[i % WHY_ICONS.length]
+                return <div key={i} className="border-t border-line py-5"><dt className="flex items-center gap-3 font-serif text-xl text-navy"><Icon className="size-5 shrink-0 text-gold" strokeWidth={1.5} aria-hidden />{w.title}</dt><dd className="mt-2">{w.text}</dd></div>
+              })}
+            </dl>
+          </div>
         </div>
-        <div>
-          <h2 className="h2">{h.whyTitle}</h2>
-          <dl className="mt-8">
-            {h.why.map((w) => <div key={w.title} className="border-t border-line py-5"><dt className="font-serif text-xl text-navy">{w.title}</dt><dd className="mt-1.5">{w.text}</dd></div>)}
-          </dl>
-        </div>
+        <ul className="mt-9 flex flex-wrap justify-between gap-x-8 gap-y-3 rounded-xl bg-champagne-soft px-5 py-5 font-semibold text-navy max-lg:justify-start sm:mt-12 sm:px-8">{h.whyLine.split(' • ').map((x) => <li key={x} className="flex items-center gap-2.5 before:size-1.5 before:shrink-0 before:rounded-full before:bg-gold">{x}</li>)}</ul>
       </section>
 
       <section className="border-t border-line py-14 sm:py-20">

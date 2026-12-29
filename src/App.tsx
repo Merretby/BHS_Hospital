@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom'
-import { I18nProvider, isLang, savedLang } from './i18n'
+import { I18nProvider, isLang, LANGS, savedLang } from './i18n'
 import { EnquiryProvider } from './context/EnquiryContext'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
@@ -11,6 +11,7 @@ const Accommodation = lazy(() => import('./pages/Accommodation'))
 const PropertyPage = lazy(() => import('./pages/PropertyPage'))
 const WhoWeServe = lazy(() => import('./pages/WhoWeServe'))
 const Services = lazy(() => import('./pages/Services'))
+const ExtendedStays = lazy(() => import('./pages/ExtendedStays'))
 const About = lazy(() => import('./pages/About'))
 const Contact = lazy(() => import('./pages/Contact'))
 const Legal = lazy(() => import('./pages/Legal'))
@@ -38,8 +39,10 @@ function useScroll() {
 
 function Shell() {
   const { lang } = useParams()
+  const { pathname, search, hash } = useLocation()
   useScroll()
-  if (!isLang(lang)) return <Navigate to={`/${savedLang()}`} replace />
+  // A language that is not published keeps its page, in the visitor's language
+  if (!isLang(lang)) return <Navigate to={(LANGS as string[]).includes(lang ?? '') ? `/${savedLang()}${pathname.replace(/^\/[^/]+/, '')}${search}${hash}` : `/${savedLang()}`} replace />
   return (
     <I18nProvider lang={lang}>
       <div className="flex min-h-dvh flex-col">
@@ -68,6 +71,7 @@ export default function App() {
             <Route path="accommodation/:slug" element={<PropertyPage />} />
             <Route path="who-we-serve" element={<WhoWeServe />} />
             <Route path="our-services" element={<Services />} />
+            <Route path="extended-stays" element={<ExtendedStays />} />
             <Route path="about-us" element={<About />} />
             <Route path="contact" element={<Contact />} />
             <Route path="privacy-policy" element={<Legal doc="privacy" />} />
