@@ -18,7 +18,7 @@ export const list = (items: (string | false | undefined)[]) => items.filter(Bool
 export const optional = (label: string) => `${tx(label)} ${tx('(facultatif)')}`
 
 /** Only the languages that are switched on for the website. */
-export function LangButton({ short }: { /** Only the globe on phones, where the header is full */ short?: boolean }) {
+export function LangButton({ short, round }: { /** Only the globe on phones, where the header is full */ short?: boolean; /** Shape of the buttons in the partner portal */ round?: boolean }) {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
   useClickOutside(box, useCallback(() => setOpen(false), []), open)
@@ -26,7 +26,7 @@ export function LangButton({ short }: { /** Only the globe on phones, where the 
   if (SITE.languages.length < 2) return null
   return (
     <div ref={box} className="relative" onKeyDown={(e) => { if (e.key === 'Escape') { setOpen(false); box.current?.querySelector('button')?.focus() } }}>
-      <button type="button" aria-expanded={open} aria-label={tx('Langue : {name}', { name: LANG_NAMES[now] })} onClick={() => setOpen(!open)} className="flex min-h-11 items-center gap-2 rounded-lg border border-line bg-white px-3 text-sm font-semibold text-navy transition-colors hover:border-navy"><Globe className="size-5 shrink-0" strokeWidth={1.5} aria-hidden /><span lang={now} className={short ? 'max-sm:hidden' : ''}>{LANG_NAMES[now]}</span></button>
+      <button type="button" aria-expanded={open} aria-label={tx('Langue : {name}', { name: LANG_NAMES[now] })} onClick={() => setOpen(!open)} className={`flex min-h-11 min-w-11 items-center justify-center gap-2 ${round ? 'rounded-full' : 'rounded-lg'} border border-line bg-white px-3 text-sm font-semibold text-navy transition-colors hover:border-navy`}><Globe className="size-5 shrink-0" strokeWidth={1.5} aria-hidden /><span lang={now} className={short ? 'max-sm:hidden' : ''}>{LANG_NAMES[now]}</span></button>
       {open && <ul className="absolute end-0 top-full z-50 mt-2 w-48 animate-[drop_.18s_ease-out] rounded-xl border border-line bg-white p-1.5 shadow-panel">{SITE.languages.map((l) => <li key={l}><button type="button" lang={l} aria-current={l === now || undefined} onClick={() => { setOpen(false); if (l !== now) { saveLang(l); contentChanged() } }} className={`flex min-h-12 w-full items-center justify-between gap-3 rounded-lg px-3 text-navy hover:bg-champagne-soft ${l === now ? 'font-semibold' : ''}`}>{LANG_NAMES[l]}{l === now && <Check className="size-4 text-gold" strokeWidth={2} aria-hidden />}</button></li>)}</ul>}
     </div>
   )

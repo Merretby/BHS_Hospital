@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
-import { CalendarCheck, FileText, Pencil, Plus, Trash2 } from 'lucide-react'
+import { CalendarCheck, FileText, Handshake, Pencil, Plus, Trash2 } from 'lucide-react'
 import { canSeeClients, deleteClient, level, may, staffDo, staffView } from '../clients/access'
 import { BookingForm, canBook, canQuote, InvoiceForm, QuoteForm, toInvoice } from '../clients/deals'
 import { RequestForm } from '../clients/forms'
@@ -14,6 +14,8 @@ import { tx } from './i18n'
 import { currentUser, newId, useCms } from './core'
 import { NO_CLIENTS } from './Clients'
 import Denied from './Denied'
+import { may as mayPartner, staffDb } from '../partners/access'
+import { AskPartner } from './partners/Requests'
 import { abtn, Area, Btn, Choice, Empty, IconBtn, Page, Panel, Tabs, time, useUi } from './ui'
 
 const TABS: [id: string, label: string, needs: AccessArea][] = [
@@ -133,6 +135,8 @@ function Requests({ v, lit }: { v: View; lit?: string }) {
   const [form, setForm] = useState<{ request?: Request }>()
   const [quoted, setQuoted] = useState<Request>()
   const [booked, setBooked] = useState<Request>()
+  const [partner, setPartner] = useState<Request>()
+  const sent = staffDb().requests.filter((r) => r.source?.clientId === v.id)
   const full = may('requests')
   return (
     <Panel title="Demandes d’hébergement" note={full ? 'Une demande n’est pas une réservation. BHS envoie un devis, le client l’accepte, puis BHS confirme par écrit.' : undefined} flush action={full && <Btn tone="primary" onClick={() => setForm({})}><Plus {...icon} aria-hidden />{tx('Nouvelle demande')}</Btn>}>
@@ -143,9 +147,12 @@ function Requests({ v, lit }: { v: View; lit?: string }) {
         full && { label: 'Actions', cell: (r) => <span className="flex @4xl:justify-end">
           <IconBtn label={tx('Modifier la demande {id}', { id: r.id })} onClick={() => setForm({ request: r })}><Pencil {...icon} /></IconBtn>
           {canQuote(v, r) && <IconBtn label={tx('Préparer un devis pour {id}', { id: r.id })} onClick={() => setQuoted(r)}><FileText {...icon} /></IconBtn>}
+          {mayPartner('coordinate') && !['cancelled', 'closed'].includes(r.status) && r.checkIn >= today() && <IconBtn label={tx('Demander à un partenaire pour {id}', { id: r.id })} onClick={() => setPartner(r)}><Handshake {...icon} /></IconBtn>}
           {canBook(v, r) && <IconBtn label={tx('Créer la réservation pour {id}', { id: r.id })} onClick={() => setBooked(r)}><CalendarCheck {...icon} /></IconBtn>}
         </span> },
       ]} />
+      {sent.length > 0 && <div className="border-t border-line px-5 py-4 text-[0.95rem]"><h3 className="text-base">{tx('Demandes aux partenaires')}</h3><ul className="mt-1 flex flex-wrap gap-x-5">{sent.map((r) => <li key={r.id}><Link to={`/admin/partners/requests/${r.id}`} className="link">{tx('{id} pour {source}', { id: r.id, source: r.source!.id })}</Link></li>)}</ul></div>}
+      {partner && <AskPartner stay={{ checkIn: partner.checkIn, checkOut: partner.checkOut, guests: partner.guests, units: partner.rooms, source: { kind: 'client', id: partner.id, clientId: v.id } }} onClose={() => setPartner(undefined)} />}
       {form && <RequestForm request={form.request} travellers={v.travellers!} members={v.members} managers={managers()} booked={!!form.request && v.bookings!.some((b) => b.requestId === form.request!.id)} onClose={() => setForm(undefined)} onSave={(change, id, added) => staffDo('requests', v.id, added ? 'requestCreated' : 'requestUpdated', id, change)} />}
       {quoted && <QuoteForm v={v} requestId={quoted.id} onClose={() => setQuoted(undefined)} />}
       {booked && <BookingForm v={v} request={booked} onClose={() => setBooked(undefined)} />}

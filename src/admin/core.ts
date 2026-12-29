@@ -48,11 +48,11 @@ export function switchRole(role: Role) {
 export const can = (perm?: Perm, user = currentUser()) => !perm || !!user?.perms.includes(perm)
 
 /** People see the log of the sections they can open. Enquiry entries contain guest names. */
-const LOG_PERM: Record<string, Perm> = { Properties: 'properties', Categories: 'categories', Enquiries: 'enquiries', Clients: 'clients', 'Media library': 'media', 'Website content': 'content', Translations: 'translations', Users: 'users', Settings: 'settings' }
+const LOG_PERM: Record<string, Perm> = { Properties: 'properties', Categories: 'categories', Enquiries: 'enquiries', Clients: 'clients', 'Media library': 'media', 'Website content': 'content', Translations: 'translations', Users: 'users', Settings: 'settings', Partners: 'partners' }
 export function visibleLog() {
   const me = currentUser()
   // Client entries name members, quotes and invoices: only roles with full access to the profiles read them all
-  return getState().log.filter((l) => can(LOG_PERM[l.module]) && (l.module !== 'Clients' || me?.role === 'super' || me?.role === 'reservations' || l.user === me?.name))
+  return getState().log.filter((l) => can(LOG_PERM[l.module]) && (l.module !== 'Clients' || me?.role === 'super' || me?.role === 'reservations' || l.user === me?.name) && (l.module !== 'Partners' || me?.role === 'super' || me?.role === 'property' || (me?.role === 'reservations' && l.user === me.name)))
 }
 
 const docTitle = (id: DocId, value?: DocValue) => inEnglish(() => title(id, value))

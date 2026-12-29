@@ -15,11 +15,12 @@ async function hash(password: string, salt: string) {
   const key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits'])
   return hex(new Uint8Array(await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode(salt), iterations: 210_000 }, key, 256)))
 }
-async function makeLogin(password: string): Promise<Login> {
+export async function makeLogin(password: string): Promise<Login> {
   const salt = hex(crypto.getRandomValues(new Uint8Array(16)))
   return { salt, hash: await hash(password, salt) }
 }
-const matches = async (id: string, password: string) => { const l = rawDb().logins?.[id]; return !!l && (await hash(password, l.salt)) === l.hash }
+export const fits = async (l: Login | undefined, password: string) => !!l && (await hash(password, l.salt)) === l.hash
+const matches = (id: string, password: string) => fits(rawDb().logins?.[id], password)
 
 const byEmail = (email: string) => accounts().filter((a) => accountEmail(a).toLowerCase() === email.trim().toLowerCase())
 export const emailTaken = (email: string, except?: string) => byEmail(email).some((a) => a.id !== except)

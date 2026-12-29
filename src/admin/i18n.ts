@@ -42,10 +42,12 @@ window.addEventListener('storage', (e) => { if (e.key === KEY) { chosen = lang =
 type Vars = Record<string, string | number>
 // In Arabic, Latin names inside a sentence are isolated so the punctuation stays in place
 const put = (s: string, vars?: Vars) => (vars ? s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? (lang === 'ar' ? `\u2068${vars[k]}\u2069` : String(vars[k])) : m)) : s)
-const TEXTS: Partial<Record<Lang, Record<string, string>>> = { fr: FR, ar: AR }
-export const known = (text: string) => lang === 'en' || text in TEXTS[lang]!
+const TEXTS: Record<Lang, Record<string, string>> = { en: {}, fr: { ...FR }, ar: { ...AR } }
+/** Texts of a part that is loaded separately, such as the partner pages. Existing entries stay as they are. */
+export const addTexts = (more: Partial<Record<Lang, Record<string, string>>>) => { for (const l of ['en', 'fr', 'ar'] as const) TEXTS[l] = { ...more[l], ...TEXTS[l] } }
+export const known = (text: string) => lang === 'en' || text in TEXTS[lang]
 /** Translates an interface text. A text without translation, such as a name, is returned as it is. */
-export const tx = (text: string, vars?: Vars) => put(extra?.[text] ?? TEXTS[lang]?.[text] ?? text, vars)
+export const tx = (text: string, vars?: Vars) => put(extra?.[text] ?? TEXTS[lang][text] ?? text, vars)
 /** The same for anything React can show. */
 export const show = <T,>(node: T): T => (typeof node === 'string' ? (tx(node) as T) : node)
 

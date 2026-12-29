@@ -1,8 +1,9 @@
 import { Link } from 'react-router-dom'
-import { ArrowRight, Building2, FileText, Image, Languages, Mail, Plus, UserPlus, type LucideIcon } from 'lucide-react'
+import { Building2, ClipboardCheck, FileText, Handshake, Image, Languages, Mail, MessageSquare, Plus, UserPlus, type LucideIcon } from 'lucide-react'
 import { DEMO_VIEWS } from '../cms/demo'
 import type { Perm, PropertyData } from '../cms/model'
 import { allDocs, categoryDocs, draftDocs, getDoc, propertyDocs } from '../cms/store'
+import { staffDb, unreadIn } from '../partners/access'
 import { loadRequests } from '../utils/requests'
 import { LANG_NAMES, LANGS, useI18n } from '../i18n'
 import { count as plural, locale, tx } from './i18n'
@@ -10,6 +11,7 @@ import { can, logTarget, useCms, visibleLog } from './core'
 import { Answered, Arrivals, ByStatus, GuestsByWeek, NextArrival, Received } from './Charts'
 import { RequestStatusDot } from './enquiry'
 import { docTitle, progress } from './fields'
+import { ActionsPanel, More, ToDoPanel, type ToDo } from './graphs'
 import { canEdit, editPath } from './Layout'
 import { Thumb } from './photos'
 import { Stays } from './Stays'
@@ -36,7 +38,7 @@ const ACTIONS: [string, string, LucideIcon, Perm][] = [
   ['properties/new', 'Add a property', Building2, 'properties'], ['enquiries?status=new', 'Answer new enquiries', Mail, 'enquiries'], ['media?upload=1', 'Upload an image', Image, 'media'],
   ['content/home', 'Edit the homepage', FileText, 'content'], ['translations', 'Complete translations', Languages, 'translations'], ['users?add=1', 'Add a user', UserPlus, 'users'],
 ]
-const more = (to: string, label: string, full = label) => <Link to={to} aria-label={tx(full)} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-navy hover:underline">{tx(label)}<ArrowRight className="size-4" strokeWidth={1.75} aria-hidden /></Link>
+const more = (to: string, label: string, full = label) => <More to={to} label={label} full={full} />
 
 export default function Dashboard() {
   useCms()
@@ -52,11 +54,19 @@ export default function Dashboard() {
   const showRequests = can('enquiries')
   const showSite = showProperties || can('content')
 
+  const partners = staffDb()
+  const partnerWork = [
+    { to: '/admin/partners/approvals', title: 'Partner submissions to approve', n: partners.subs.filter((s) => s.status === 'pending').length, icon: ClipboardCheck },
+    { to: '/admin/partners/requests', title: 'Partner answers to follow up', n: partners.requests.filter((r) => r.status === 'answered').length, icon: Handshake },
+    { to: '/admin/partners/messages', title: 'Unread partner conversations', n: partners.talks.filter((t) => unreadIn(t)).length, icon: MessageSquare },
+  ].filter((x) => x.n)
+
   // What someone can act on now, most urgent first
   const toCheck = properties.filter((p) => p.value.data.source !== 'official').length
   const texts = can('translations') ? LANGS.map((l) => ({ l, n: allDocs().reduce((n, d) => { const p = progress(d.id, d.value, l); return n + p.missing + p.check }, 0) })).filter((x) => x.n) : []
-  const todo: { to: string; title: string; note: string; icon: LucideIcon }[] = [
+  const todo: ToDo[] = [
     ...(showRequests && count('new') ? [{ to: '/admin/enquiries?status=new', title: plural('newEnquiry', count('new')), note: tx('Oldest received {a}', { a: time(requests.filter((r) => r.status === 'new').map((r) => r.receivedAt).sort()[0]) }), icon: Mail }] : []),
+    ...partnerWork.map((x) => ({ to: x.to, title: x.title, note: tx('{n} waiting', { n: x.n }), icon: x.icon })),
     ...drafts.slice(0, 4).map((d) => ({ to: editPath(d.id), title: tx('Publish {a}', { a: docTitle(d.id) }), note: tx('Draft by {updatedBy}, {b}', { updatedBy: d.updatedBy ?? '', b: time(d.updatedAt) }), icon: FileText })),
     ...(drafts.length > 4 ? [{ to: can('content') ? '/admin/content' : '/admin/properties', title: plural('moreDraft', drafts.length - 4), note: 'Visitors do not see them yet', icon: FileText }] : []),
     ...texts.map((x) => ({ to: `/admin/translations`, title: plural('toComplete', x.n, { lang: LANG_NAMES[x.l] }), note: 'Missing, or changed in another language', icon: Languages })),
@@ -98,9 +108,7 @@ export default function Dashboard() {
         </div>
         <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 max-md:contents md:max-xl:grid-cols-2">
           {showRequests && <Arrivals requests={requests} />}
-          <Panel title="To do" flush className="max-md:-order-1">
-            {todo.length ? <ul>{todo.map((t) => <li key={t.title}><Link to={t.to} className="group flex items-start gap-3 border-t border-line px-5 py-3 transition-colors hover:bg-ivory/70 focus-visible:-outline-offset-2"><t.icon className="mt-0.5 size-[1.15rem] shrink-0 text-gold" strokeWidth={1.5} aria-hidden /><span className="min-w-0 flex-1 leading-snug"><span className="block text-[0.95rem] font-semibold text-navy">{tx(t.title)}</span><span className="block text-sm text-muted">{tx(t.note)}</span></span><ArrowRight className="mt-1 size-4 shrink-0 text-muted transition-colors group-hover:text-navy" strokeWidth={1.5} aria-hidden /></Link></li>)}</ul> : <Empty>{tx('Nothing is waiting for you.')}</Empty>}
-          </Panel>
+          <ToDoPanel title="To do" list={todo} empty="Nothing is waiting for you." />
           {showProperties && (
             <Panel title="Properties" action={more('/admin/properties', 'See all', 'All properties')}>
               <p className="flex items-baseline gap-3"><span className="font-serif text-[2.25rem] leading-none tabular-nums text-navy">{properties.length}</span><span className="text-sm">{tx('in total, {n} visible on the website', { n: active.length })}</span></p>
@@ -108,7 +116,7 @@ export default function Dashboard() {
             </Panel>
           )}
           {showRequests && viewed}
-          <Panel title="Quick actions"><ul className="grid grid-cols-2 gap-2">{ACTIONS.filter((a) => can(a[3])).map(([to, label, Icon]) => <li key={to}><Link to={`/admin/${to}`} className="flex h-full min-h-20 flex-col justify-between gap-2 rounded-lg bg-ivory p-3 text-sm font-semibold leading-snug text-navy transition-colors hover:bg-champagne-soft"><Icon className="size-[1.15rem] text-gold" strokeWidth={1.5} aria-hidden />{tx(label)}</Link></li>)}</ul></Panel>
+          <ActionsPanel list={ACTIONS.filter((a) => can(a[3])).map(([to, label, icon]) => ({ to: `/admin/${to}`, label, icon }))} />
         </div>
       </div>
     </Page>

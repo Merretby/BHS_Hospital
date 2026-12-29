@@ -212,7 +212,7 @@ const fr: Dict = {
     },
     directTitle: 'Vous préférez nous parler ?', directText: 'Pour une nouvelle demande d’hébergement', guestText: 'Déjà sur place ? Contactez notre équipe avec votre référence de réservation.',
   },
-  footer: { text: 'Fournisseur indépendant d’hébergement basé à Bruxelles. Appartements avec services, appart’hôtels, chambres d’hôtel et suites.', explore: 'Explorer', contact: 'Contact', legal: 'Informations légales', newEnquiry: 'Nouvelle demande sur WhatsApp', guestHelp: 'Assistance séjour sur WhatsApp', portal: 'Espace client', privacy: 'Politique de confidentialité', cookies: 'Politique de cookies', notice: 'Mentions légales' },
+  footer: { text: 'Fournisseur indépendant d’hébergement basé à Bruxelles. Appartements avec services, appart’hôtels, chambres d’hôtel et suites.', explore: 'Explorer', contact: 'Contact', legal: 'Informations légales', newEnquiry: 'Nouvelle demande sur WhatsApp', guestHelp: 'Assistance séjour sur WhatsApp', portal: 'Espace client', partners: 'Espace partenaire', privacy: 'Politique de confidentialité', cookies: 'Politique de cookies', notice: 'Mentions légales' },
   legal: {
     privacy: { title: 'Politique de confidentialité', body: [
       { h: 'Dans cette démonstration', p: 'Rien de ce que vous saisissez n’est transmis à BHS ni à un serveur. Votre demande reste dans ce navigateur. Une fois envoyée, elle apparaît aussi dans la page d’administration de démonstration, où vous pouvez la supprimer.' },

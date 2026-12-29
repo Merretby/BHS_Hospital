@@ -6,7 +6,7 @@ import { DETAIL_DICTS, DICTS, LANGS, setLive, type CategoryText, type LiveTexts,
 import { rewritten } from '../i18n/rewritten'
 import type { Lang, Photo, Property } from '../types'
 import { DEMO_LOG, DEMO_USERS } from './demo'
-import { PAGE_IDS, ROLE_PERMS, TIER_BEDROOMS, TIER_GROUP, type CategoryData, type ContactData, type DocId, type DocValue, type LogEntry, type MediaInfo, type PageData, type PropertyData, type SettingsData, type User } from './model'
+import { PAGE_IDS, ROLE_PERMS, TIER_BEDROOMS, TIER_GROUP, type CategoryData, type ContactData, type DocId, type DocValue, type LogEntry, type MediaInfo, type PageData, type Perm, type PropertyData, type SettingsData, type User } from './model'
 import { bannerOf, MEDIA_SEEDS, SEEDS, seedPages } from './seeds'
 import { contentChanged } from './signal'
 
@@ -18,7 +18,7 @@ const UPLOADS = 'bhs.cms-uploads'
 export const SESSION = 'bhs.admin-session'
 
 export interface StoredDoc { draft?: DocValue; published?: DocValue; deleted?: boolean; updatedAt?: string; updatedBy?: string; publishedAt?: string }
-interface State { docs: Record<string, StoredDoc>; media: Record<string, Partial<MediaInfo>>; users: User[]; log: LogEntry[]; seen?: string; /** Set once the accounts know the clients section */ clients?: boolean; /** Text revision this content was saved with */ revision?: number }
+interface State { docs: Record<string, StoredDoc>; media: Record<string, Partial<MediaInfo>>; users: User[]; log: LogEntry[]; seen?: string; /** Set once the accounts know the clients section */ clients?: boolean; partners?: boolean; /** Text revision this content was saved with */ revision?: number }
 
 const fresh = (): State => ({ docs: {}, media: {}, users: DEMO_USERS, log: DEMO_LOG })
 const parse = <T,>(key: string, fallback: T): T => {
@@ -46,10 +46,11 @@ function revise(s: State): State {
   const docs = Object.entries(s.docs).filter(([id, d]) => !id.startsWith('property:sample-') && !((d.published ?? d.draft)?.data as { sample?: boolean } | undefined)?.sample)
   return { ...s, revision: REVISION, docs: Object.fromEntries(docs.map(([id, d]) => [id, { ...d, draft: clean(id, d.draft), published: clean(id, d.published) }])) }
 }
-/** Accounts saved before the clients section existed receive it with their role. */
+/** Accounts saved before the clients or the partners section existed receive it with their role. */
 function load(): State {
   const s = revise(parse(KEY, fresh()))
-  return s.clients ? s : { ...s, clients: true, users: s.users.map((u) => (ROLE_PERMS[u.role].includes('clients') && !u.perms.includes('clients') ? { ...u, perms: [...u.perms, 'clients'] } : u)) }
+  const missing: Perm[] = [...(s.clients ? [] : (['clients'] as const)), ...(s.partners ? [] : (['partners', 'partnerReview'] as const))]
+  return missing.length ? { ...s, clients: true, partners: true, users: s.users.map((u) => ({ ...u, perms: [...u.perms, ...missing.filter((p) => ROLE_PERMS[u.role].includes(p) && !u.perms.includes(p))] })) } : s
 }
 let state = load()
 export const getState = () => state

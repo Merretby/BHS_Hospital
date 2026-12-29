@@ -30,6 +30,8 @@ Every page exists in `/fr` (default), `/en` and `/ar` (right to left). The Arabi
 | `/admin` | Admin dashboard and CMS demo, in French (default), English and Arabic. Demo accounts are shown on its sign-in page |
 | `/admin/clients` | Client profiles: organisations and individuals, in French only |
 | `/espace-client` | Client portal demo, in French, English and Arabic (it follows the language of the website): sign in, create an account, or enter with a demo account |
+| `/admin/partners` | Accommodation partners: overview, directory, approval centre, properties, stay requests, messages |
+| `/espace-partenaire` | Partner portal demo, in French, English and Arabic: register as an individual or a company, or enter with a demo account |
 
 To see the form's error state, open `/en/contact?simulate=failure`: the first submission fails, the answers are kept and a retry works.
 
@@ -38,7 +40,7 @@ To see the form's error state, open `/en/contact?simulate=failure`: the first su
 ```
 src/
   admin/              Admin interface, loaded only when `/admin` is opened
-  admin/Charts.tsx    Dashboard cards, counted from the demo enquiries. Admin colours: `.admin` in styles/index.css
+  admin/Charts.tsx    Dashboard cards, counted from the demo enquiries. Admin and partner portal colours: `.admin, .partner` in styles/index.css
   admin/texts.fr.ts   French admin interface, by English text. `texts.ar.ts` for Arabic
   cms/model.ts        Shape of all editable content, roles and permissions
   cms/store.ts        Drafts and published versions (localStorage), and how they reach the public pages
@@ -49,6 +51,14 @@ src/
   clients/portal.ts   What each client account may read and do
   clients/seed.ts     Fictional clients, requests, quotes, bookings and invoices
   clients/logins.ts   Accounts with a password: sign-up, sign-in, first login
+  partners/model.ts   Partner data. `schema.ts` holds the form fields, `rules.ts` the shared calculations
+  partners/access.ts  What each admin role may read and do with partners
+  partners/portal.ts  What a partner may read and do
+  partners/live.ts    How changes reach the other side. Replace this file to use a real service
+  partners/site.ts    How a published partner property reaches the website
+  partner/            Partner portal pages. Home.tsx is the dashboard, Frame.tsx the menu and header
+  admin/graphs.tsx    Dashboard cards shared by the admin and the partner portal, with Timeline.tsx
+  admin/partners/     Partner pages of the admin
   portal/             Client portal pages. Entry.tsx holds sign-in and sign-up, stays.tsx the stay cards, NewRequest.tsx the guided request
   config/site.ts      Starting contact details
   data/properties.ts  Starting property data. A missing fact is left out, never guessed
@@ -106,8 +116,18 @@ docs/BRAND.md         Logo, colours, typefaces
 To give a property a full page: add at least one category to it in the admin. To change the starting content for everyone, edit `src/data/` and `src/i18n/`. Confirm in writing that new photos may be used, and log them in `docs/IMAGE-SOURCES.md`.
 The admin does not let anyone publish the supplied Thon photos for another property.
 
+## How accommodation partners work
+
+- **BHS stays in the middle.** Clients never see the partner, and partners never receive the client's name, contact details or enquiry reference.
+- **Nothing is active without BHS.** Registrations, properties, prices, availability and modifications are submissions. The approved version stays official until someone at BHS approves the new one. Publishing on the website is a separate step.
+- **Roles.** Super Administrator: everything, and alone can suspend a partner. Property Manager: reviews, publishes, writes to partners. Reservations Manager: stay requests and booking messages; a Super Administrator can add the permission "Approve partner submissions". Content Manager: approved texts and photos only.
+- **Stay requests.** Sent from an enquiry or a client request. A positive answer is not a booking. The booking is recorded only once BHS has confirmed in writing.
+- **Messages.** They pass between tabs of the same browser. There is no server. `partners/live.ts` is the only place to change for WebSocket or Supabase Realtime.
+- **Commercial terms** are free text and empty at the start. No commission or margin is calculated.
+- **Storage.** `bhs.partners` and `bhs.partner-files`, in this browser only. "Reset the demonstration" restores the samples.
+
 ## Before launch
 
-**The `/admin` and `/espace-client` sign-ins and roles are a simulation and protect nothing.** They run in the browser, and the demo password is in the code. Before launch, the admin needs a server that stores the content, real accounts, permission checks on every request, and privacy rules for guest data.
+**The `/admin`, `/espace-client` and `/espace-partenaire` sign-ins and roles are a simulation and protect nothing.** They run in the browser, and the demo password is in the code. Before launch, the admin needs a server that stores the content, real accounts, permission checks on every request, and privacy rules for guest data.
 
 Remove the `noindex` tag in `index.html`, connect the form (in `src/pages/Contact.tsx`, the timer stands in for the network call), and work through `docs/VALIDATION.md`.

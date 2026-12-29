@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom'
 import { resetContent } from '../cms/store'
 import { contentChanged } from '../cms/signal'
 import { resetClients } from '../clients/store'
+import { resetPartners } from '../partners/store'
 import { resetRequests } from '../utils/requests'
 import { tx } from './i18n'
 import { currentUser, logout } from './core'
@@ -17,6 +18,7 @@ export default function Settings() {
     resetContent()
     resetRequests()
     resetClients()
+    resetPartners()
     if (!currentUser()) logout()
     contentChanged()
     setRound(round + 1)

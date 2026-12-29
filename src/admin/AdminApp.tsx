@@ -15,6 +15,7 @@ const Categories = lazy(() => import('./Categories'))
 const CategoryEdit = lazy(() => import('./CategoryEdit'))
 const Enquiries = lazy(() => import('./Enquiries'))
 const EnquiryDetail = lazy(() => import('./EnquiryDetail'))
+const Partners = lazy(() => import('./partners'))
 const Media = lazy(() => import('./Media'))
 const Content = lazy(() => import('./Content'))
 const ContentEdit = lazy(() => import('./ContentEdit'))
@@ -60,6 +61,7 @@ export default function AdminApp() {
             <Route path="clients" element={<Clients />} />
             <Route path="clients/acces" element={<ClientAccess />} />
             <Route path="clients/:id/:tab?" element={<ClientDetail />} />
+            <Route path="partners/*" element={<Need perm="partners"><Partners /></Need>} />
             <Route path="media" element={<Need perm="media"><Media /></Need>} />
             <Route path="content" element={<Need perm="content"><Content /></Need>} />
             <Route path="content/:id" element={<Need perm="content"><ContentEdit /></Need>} />

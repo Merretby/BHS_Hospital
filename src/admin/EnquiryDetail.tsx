@@ -8,6 +8,7 @@ import { tx } from './i18n'
 import { addLog, currentUser, newId, useCms } from './core'
 import { categoryOf, propertyOf } from './Enquiries'
 import { RequestStatusDot, STATUS_NAMES } from './enquiry'
+import { PartnerRequests } from './partners/Requests'
 import { Area, Btn, Choice, IconBtn, Input, Page, Panel, time, useUi } from './ui'
 
 const crumbs: [string, string][] = [['Enquiries', '/admin/enquiries']]
@@ -79,6 +80,7 @@ function Detail({ r }: { r: GuestRequest }) {
             <Choice label="Current status" value={r.status} hint="In this order: enquiry, quote prepared, quote sent, accepted by the client, confirmed by BHS." options={STATUSES.filter((s) => canBecome(r, s)).map((s) => [s, tx(STATUS_NAMES[s])] as const)} onValue={(s) => void setStatus(s as RequestStatus)} />
             <ol className="mt-4">{[...r.history].reverse().map((h, i) => <li key={i} className="flex flex-wrap justify-between gap-x-4 border-t border-line py-2"><RequestStatusDot status={h.status} /><span className="text-sm text-muted">{h.user && `${h.user}, `}{time(h.at)}</span></li>)}</ol>
           </Panel>
+          <PartnerRequests stay={{ checkIn: r.data.checkIn, checkOut: r.data.checkOut, guests: r.data.adults + r.data.children, units: r.data.group ? r.data.rooms : 1, source: { kind: 'enquiry', id: r.reference } }} />
           <Panel title="Internal notes" note="Only the BHS team sees these. They never appear on the website.">
             <Area label="New note" value={note} onValue={setNote} />
             <Btn className="mt-3" disabled={!note.trim()} onClick={addNote}>{tx('Add note')}</Btn>

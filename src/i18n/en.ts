@@ -211,7 +211,7 @@ const en = {
     },
     directTitle: 'Prefer to talk to us?', directText: 'For a new accommodation enquiry', guestText: 'Already staying with us? Contact our team with your booking reference.',
   },
-  footer: { text: 'Independent accommodation provider based in Brussels. Serviced apartments, aparthotels, hotel rooms and suites.', explore: 'Explore', contact: 'Contact', legal: 'Legal', newEnquiry: 'New enquiry on WhatsApp', guestHelp: 'Guest assistance on WhatsApp', portal: 'Client area', privacy: 'Privacy Policy', cookies: 'Cookie Policy', notice: 'Legal Notice' },
+  footer: { text: 'Independent accommodation provider based in Brussels. Serviced apartments, aparthotels, hotel rooms and suites.', explore: 'Explore', contact: 'Contact', legal: 'Legal', newEnquiry: 'New enquiry on WhatsApp', guestHelp: 'Guest assistance on WhatsApp', portal: 'Client area', partners: 'Partner portal', privacy: 'Privacy Policy', cookies: 'Cookie Policy', notice: 'Legal Notice' },
   legal: {
     privacy: { title: 'Privacy Policy', body: [
       { h: 'In this demonstration', p: 'Nothing you type is sent to BHS or to any server. Your request stays in this browser. Once sent, it also appears in the demo admin page, where you can delete it.' },

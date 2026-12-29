@@ -60,7 +60,7 @@ export default function PortalApp() {
 function Closed({ a }: { a: Account }) {
   return (
     <main className="grid min-h-dvh place-items-center bg-ivory p-4"><div className="max-w-lg rounded-xl border border-line bg-white p-7">
-      <div className="flex flex-wrap items-center justify-between gap-3"><Brand /><LangButton /></div><h1 className="mt-6 text-[1.75rem]">{tx('Compte non disponible')}</h1>
+      <div className="flex items-center justify-between gap-3"><Brand /><LangButton short /></div><h1 className="mt-6 text-[1.75rem]">{tx('Compte non disponible')}</h1>
       <p className="mt-2">{tx(accountStatus(a) === 'suspended' ? 'L’accès de {name} est suspendu. Contactez BHS ou l’administrateur de votre organisation.' : 'Le compte de {name} n’est pas encore activé.', { name: a.name })}</p>
       <Btn tone="primary" className="mt-5" onClick={() => enter(null)}>{tx('Retour à la connexion')}</Btn>
     </div></main>

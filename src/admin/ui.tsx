@@ -173,8 +173,8 @@ export function UiProvider({ children }: { children: ReactNode }) {
       {question && (
         <Modal title={question.title} onClose={() => answer(false)} footer={<><Btn onClick={() => answer(false)}>{tx('Cancel')}</Btn><Btn tone={question.danger ? 'danger' : 'primary'} onClick={() => answer(true)}>{show(question.confirm)}</Btn></>}><div className="text-[0.95rem]">{show(question.text)}</div></Modal>
       )}
-      <div role="status" aria-live="polite" className="fixed inset-x-3 bottom-[calc(1rem+var(--bar,0px))] z-[60] flex justify-center">
-        {message && <p key={message.n} className="flex max-w-lg animate-[drop_.18s_ease-out] items-center gap-3 rounded-lg bg-navy py-2.5 pe-2 ps-4 text-[0.95rem] text-ivory shadow-panel">{message.bad ? <CircleAlert className="size-5 shrink-0 text-champagne" aria-hidden /> : <CircleCheck className="size-5 shrink-0 text-champagne" aria-hidden />}{show(message.text)}<button type="button" aria-label={tx('Dismiss')} className="grid size-9 place-items-center" onClick={() => setMessage(undefined)}><X className="size-4" /></button></p>}
+      <div role="status" aria-live="polite" className="fixed inset-x-3 bottom-[calc(1rem+var(--bar,0px))] pointer-events-none z-[60] flex justify-center">
+        {message && <p key={message.n} className="pointer-events-auto flex max-w-lg animate-[drop_.18s_ease-out] items-center gap-3 rounded-lg bg-navy py-2.5 pe-2 ps-4 text-[0.95rem] text-ivory shadow-panel">{message.bad ? <CircleAlert className="size-5 shrink-0 text-champagne" aria-hidden /> : <CircleCheck className="size-5 shrink-0 text-champagne" aria-hidden />}{show(message.text)}<button type="button" aria-label={tx('Dismiss')} className="grid size-9 place-items-center" onClick={() => setMessage(undefined)}><X className="size-4" /></button></p>}
       </div>
     </UiCtx.Provider>
   )

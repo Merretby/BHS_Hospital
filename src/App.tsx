@@ -19,6 +19,7 @@ const Legal = lazy(() => import('./pages/Legal'))
 const RIBBON: Record<string, string> = { en: 'Draft preview. Visitors do not see this version.', fr: 'Aperçu du brouillon. Les visiteurs ne voient pas cette version.', ar: 'معاينة المسودة. لا يرى الزوار هذه النسخة.' }
 const AdminApp = lazy(() => import('./admin/AdminApp'))
 const PortalApp = lazy(() => import('./portal/PortalApp'))
+const PartnerApp = lazy(() => import('./partner/PartnerApp'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 /** New page: go to the top. Language change or in-page filter: stay where you are. */
@@ -64,6 +65,7 @@ export default function App() {
           {/* The team area: its own frame, loaded only when opened */}
           <Route path="/admin/*" element={<Suspense fallback={<div className="min-h-dvh" />}><AdminApp /></Suspense>} />
           <Route path="/espace-client/*" element={<Suspense fallback={<div className="min-h-dvh" />}><PortalApp /></Suspense>} />
+          <Route path="/espace-partenaire/*" element={<Suspense fallback={<div className="min-h-dvh" />}><PartnerApp /></Suspense>} />
           <Route path="/:lang/admin" element={<Navigate to="/admin" replace />} />
           <Route path="/:lang" element={<Shell />}>
             <Route index element={<Home />} />

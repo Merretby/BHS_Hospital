@@ -34,7 +34,7 @@ export default function Login() {
   return (
     <main data-admin className="relative grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <title>{tx('Sign in | BHS admin')}</title>
-      <div className="absolute end-4 top-4 z-10 rounded-lg lg:end-auto lg:start-4"><LangMenu /></div>
+      <div className="absolute end-4 top-4 z-10 rounded-lg lg:end-auto lg:start-4"><LangMenu className="end-0 lg:end-auto lg:start-0" /></div>
       <div className="flex flex-col justify-center px-5 pb-10 pt-20 sm:px-12 xl:px-24">
         <div className="mx-auto w-full max-w-md">
           <img src="/brand/bhs-logo.png" alt="BHS Hospitality" width={285} height={119} className="h-14 w-auto" />

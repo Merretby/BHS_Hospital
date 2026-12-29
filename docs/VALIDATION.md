@@ -48,6 +48,19 @@ Facts come from the official page, read on 21 December 2026.
 ## Deliberately left out, as the v02 brief asks
 "15 years", number of nights, client names, testimonials, and any mention of how BHS works with establishments.
 
+## Accommodation partners
+
+- Commercial model: net rate, commission, margin or other. Nothing is calculated until BHS decides.
+- Who pays whom and when, invoicing and taxes on partner rates.
+- Documents required, by country and by type of partner. None is compulsory for now.
+- Partner agreement: text, duration, termination and signature.
+- Terms and privacy notice shown at registration, and how long documents are kept.
+- Rights to use the photos that partners supply.
+- Who at BHS may approve registrations, prices and availability, and whether a Reservations Manager may.
+- What happens to confirmed bookings when a partner is suspended or changes their availability.
+- Whether a published partner property is described as a partner's, and how.
+- Arabic texts of the partner portal and its admin pages: to be proofread by a native speaker.
+
 ## Images
 **Verified:** the BHS logo and favicons in `public/brand/`, from bhsagency.com.
 

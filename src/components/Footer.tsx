@@ -20,7 +20,7 @@ export function Footer() {
         </div>
         <div>
           <h2 className={h}>{c.footer.explore}</h2>
-          <ul className="max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-6">{NAV.map(([k, to]) => <li key={k}><L to={to} className={a}>{c.nav[k]}</L></li>)}<li><Link to="/espace-client" className={a}>{c.footer.portal}</Link></li></ul>
+          <ul className="max-sm:grid max-sm:grid-cols-2 max-sm:gap-x-6">{NAV.map(([k, to]) => <li key={k}><L to={to} className={a}>{c.nav[k]}</L></li>)}<li><Link to="/espace-client" className={a}>{c.footer.portal}</Link></li><li><Link to="/espace-partenaire" className={a}>{c.footer.partners}</Link></li></ul>
         </div>
         <div>
           <h2 className={h}>{c.footer.contact}</h2>

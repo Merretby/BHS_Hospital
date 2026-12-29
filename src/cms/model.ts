@@ -67,13 +67,13 @@ export type DocId = PageId | `property:${string}` | `category:${string}`
 
 export const ROLES = ['super', 'content', 'property', 'reservations'] as const
 export type Role = (typeof ROLES)[number]
-export const PERMS = ['properties', 'categories', 'enquiries', 'clients', 'media', 'content', 'translations', 'publish', 'users', 'activity', 'settings'] as const
+export const PERMS = ['properties', 'categories', 'enquiries', 'clients', 'partners', 'partnerReview', 'media', 'content', 'translations', 'publish', 'users', 'activity', 'settings'] as const
 export type Perm = (typeof PERMS)[number]
 export const ROLE_PERMS: Record<Role, readonly Perm[]> = {
   super: PERMS,
-  content: ['media', 'content', 'translations', 'publish', 'activity'],
-  property: ['properties', 'categories', 'clients', 'media', 'publish', 'activity'],
-  reservations: ['enquiries', 'clients', 'activity'],
+  content: ['partners', 'media', 'content', 'translations', 'publish', 'activity'],
+  property: ['properties', 'categories', 'clients', 'partners', 'partnerReview', 'media', 'publish', 'activity'],
+  reservations: ['enquiries', 'clients', 'partners', 'activity'],
 }
 export interface User { id: string; name: string; email: string; role: Role; active: boolean; perms: Perm[]; lastLogin?: string }
 
