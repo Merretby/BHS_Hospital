@@ -6,8 +6,8 @@ import { tx } from './i18n'
 import { login } from './core'
 import { LangMenu } from './Layout'
 import { ROLE_INFO } from './roles'
-import { btn, Img } from '../components/ui'
-import { IconBtn, Input, Tick } from './ui'
+import { Img } from '../components/ui'
+import { abtn, IconBtn, Input, Tick } from './ui'
 
 export default function Login() {
   const [email, setEmail] = useState('')
@@ -35,7 +35,7 @@ export default function Login() {
     <main data-admin className="relative grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       <title>{tx('Sign in | BHS admin')}</title>
       <div className="absolute end-4 top-4 z-10 rounded-lg lg:end-auto lg:start-4"><LangMenu /></div>
-      <div className="flex flex-col justify-center px-5 pb-10 pt-16 sm:px-12 xl:px-24">
+      <div className="flex flex-col justify-center px-5 pb-10 pt-20 sm:px-12 xl:px-24">
         <div className="mx-auto w-full max-w-md">
           <img src="/brand/bhs-logo.png" alt="BHS Hospitality" width={285} height={119} className="h-14 w-auto" />
           <h1 className="mt-8 text-[2rem]">{tx('Website administration')}</h1>
@@ -48,7 +48,7 @@ export default function Login() {
               <IconBtn label={show ? 'Hide password' : 'Show password'} aria-pressed={show} className="absolute end-1 top-[1.95rem]" onClick={() => setShow(!show)}>{show ? <EyeOff className="size-5" strokeWidth={1.5} /> : <Eye className="size-5" strokeWidth={1.5} />}</IconBtn>
             </div>
             <Tick label="Remember me on this device" checked={remember} onChange={setRemember} />
-            <button type="submit" className={btn('primary', 'w-full')}>{tx('Sign in')}</button>
+            <button type="submit" className={abtn('primary', 'min-h-12 w-full text-base')}>{tx('Sign in')}</button>
           </form>
           <section className="mt-8 border-t border-line pt-6 text-[0.95rem]">
             <h2 className="font-sans text-base font-semibold">{tx('Demo accounts')}</h2>

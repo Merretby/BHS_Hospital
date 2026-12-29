@@ -8,9 +8,9 @@ import type { Lang } from '../types'
 
 type Tone = 'primary' | 'gold' | 'outline' | 'quiet' | 'danger'
 const TONES: Record<Tone, string> = {
-  primary: 'bg-navy text-ivory enabled:hover:bg-navy-soft',
-  gold: 'bg-champagne text-navy enabled:hover:bg-[#dfc392]',
-  outline: 'border border-[#cbc2ae] bg-white text-navy enabled:hover:border-navy',
+  primary: 'bg-action text-white not-disabled:hover:bg-action-soft',
+  gold: 'bg-champagne text-navy enabled:hover:brightness-105',
+  outline: 'border border-edge bg-white text-navy enabled:hover:border-navy',
   quiet: 'text-navy enabled:hover:bg-champagne-soft',
   danger: 'border border-error/40 bg-white text-error enabled:hover:bg-error enabled:hover:text-white',
 }
@@ -27,7 +27,7 @@ export function Page({ home, title, lead, crumbs = [], actions, children }: { ho
         <li aria-current="page" className="text-navy">{show(title)}</li>
       </ol></nav>}
       <div className="mb-6 mt-2 flex flex-wrap items-end justify-between gap-x-6 gap-y-3">
-        <div className="min-w-0"><h1 className="text-[1.75rem] sm:text-[2rem]"><bdi>{show(title)}</bdi></h1>{lead && <p className="mt-1.5 max-w-3xl text-[0.95rem]">{show(lead)}</p>}</div>
+        <div className="min-w-0"><h1 className="text-[1.6rem] sm:text-[1.85rem]"><bdi>{show(title)}</bdi></h1>{lead && <p className="mt-1.5 max-w-3xl text-[0.95rem]">{show(lead)}</p>}</div>
         {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
       </div>
       {children}
@@ -37,7 +37,7 @@ export function Page({ home, title, lead, crumbs = [], actions, children }: { ho
 export function Panel({ title, note, action, children, className = '', flush }: { title?: string; note?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; flush?: boolean }) {
   return (
     <section className={`overflow-clip rounded-xl border border-line bg-white ${className}`}>
-      {title && <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 pt-4"><h2 className="text-[1.2rem]">{show(title)}</h2>{action}</header>}
+      {title && <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 px-5 pt-4"><h2 className="text-[1.1rem]">{show(title)}</h2>{action}</header>}
       {note && <p className="px-5 pt-1 text-sm text-muted">{show(note)}</p>}
       <div className={flush ? 'pt-3' : 'p-5'}>{children}</div>
     </section>
@@ -76,7 +76,7 @@ export function Tick({ label, checked, onChange, disabled }: { label: ReactNode;
 export function Switch({ label, checked, onChange, disabled, text }: { label: string; checked: boolean; onChange: (v: boolean) => void; disabled?: boolean; text?: boolean }) {
   return (
     <button type="button" role="switch" aria-checked={checked} aria-label={show(label)} disabled={disabled} onClick={() => onChange(!checked)} className="inline-flex min-h-10 items-center gap-2.5 text-start text-sm text-navy disabled:opacity-50">
-      <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-navy' : 'bg-[#b8ae98]'}`}><span className={`absolute top-1 size-4 rounded-full bg-white transition-[inset-inline-start] ${checked ? 'start-6' : 'start-1'}`} /></span>
+      <span className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${checked ? 'bg-action' : 'bg-[#a9b4b8]'}`}><span className={`absolute top-1 size-4 rounded-full bg-white transition-[inset-inline-start] ${checked ? 'start-6' : 'start-1'}`} /></span>
       {text && show(label)}
     </button>
   )
@@ -92,7 +92,7 @@ export function SearchBox({ value, onValue, label }: { value: string; onValue: (
 /** Filter row: one choice, always visible. */
 export function Chips<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: readonly (readonly [T, ReactNode, (number | string)?])[]; onChange: (v: T) => void }) {
   return (
-    <div role="group" aria-label={show(label)} className="flex max-w-full flex-wrap gap-0.5 rounded-lg bg-[#f1ece1] p-0.5">
+    <div role="group" aria-label={show(label)} className="flex max-w-full flex-wrap gap-0.5 rounded-lg bg-track p-0.5">
       {options.map(([v, text, n]) => <button key={v} type="button" aria-pressed={v === value} onClick={() => onChange(v)} className={`inline-flex min-h-9 items-center gap-2 rounded-md px-3 text-sm transition-colors ${v === value ? 'bg-white font-semibold text-navy shadow-card' : 'text-ink hover:text-navy'}`}>{show(text)}{n !== undefined && <span className="font-normal tabular-nums text-muted">{n}</span>}</button>)}
     </div>
   )

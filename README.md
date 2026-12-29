@@ -38,6 +38,7 @@ To see the form's error state, open `/en/contact?simulate=failure`: the first su
 ```
 src/
   admin/              Admin interface, loaded only when `/admin` is opened
+  admin/Charts.tsx    Dashboard cards, counted from the demo enquiries. Admin colours: `.admin` in styles/index.css
   admin/texts.fr.ts   French admin interface, by English text. `texts.ar.ts` for Arabic
   cms/model.ts        Shape of all editable content, roles and permissions
   cms/store.ts        Drafts and published versions (localStorage), and how they reach the public pages

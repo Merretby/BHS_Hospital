@@ -3,11 +3,12 @@ import { ArrowRight, Building2, FileText, Image, Languages, Mail, Plus, UserPlus
 import { DEMO_VIEWS } from '../cms/demo'
 import type { Perm, PropertyData } from '../cms/model'
 import { allDocs, categoryDocs, draftDocs, getDoc, propertyDocs } from '../cms/store'
-import { loadRequests, PENDING, STATUSES } from '../utils/requests'
+import { loadRequests } from '../utils/requests'
 import { LANG_NAMES, LANGS, useI18n } from '../i18n'
 import { count as plural, locale, tx } from './i18n'
 import { can, logTarget, useCms, visibleLog } from './core'
-import { RequestStatusDot, STATUS_NAMES } from './enquiry'
+import { Answered, Arrivals, ByStatus, GuestsByWeek, NextArrival, Received } from './Charts'
+import { RequestStatusDot } from './enquiry'
 import { docTitle, progress } from './fields'
 import { canEdit, editPath } from './Layout'
 import { Thumb } from './photos'
@@ -25,7 +26,7 @@ const Viewed = ({ links }: { links: boolean }) => {
         <Thumb id={r.photo} className="h-11 w-16 shrink-0 rounded-md" />
         <div className="min-w-0 flex-1">
           <p className="flex justify-between gap-4 text-[0.925rem] leading-snug text-navy">{links ? <Link to={`/admin/properties/${r.slug}`} dir="auto" className="truncate hover:underline rtl:text-right">{name}</Link> : <span dir="auto" className="truncate rtl:text-right">{name}</span>}<span className="font-semibold tabular-nums">{r.value}</span></p>
-          <div className="mt-1.5 h-1.5 rounded-full bg-[#f1ece1]" aria-hidden><div className="h-1.5 rounded-full bg-navy" style={{ width: `${(r.value / max) * 100}%` }} /></div>
+          <div className="mt-1.5 h-1.5 rounded-full bg-track" aria-hidden><div className="h-1.5 rounded-full bg-action" style={{ width: `${(r.value / max) * 100}%` }} /></div>
         </div>
       </li>
     )
@@ -35,7 +36,7 @@ const ACTIONS: [string, string, LucideIcon, Perm][] = [
   ['properties/new', 'Add a property', Building2, 'properties'], ['enquiries?status=new', 'Answer new enquiries', Mail, 'enquiries'], ['media?upload=1', 'Upload an image', Image, 'media'],
   ['content/home', 'Edit the homepage', FileText, 'content'], ['translations', 'Complete translations', Languages, 'translations'], ['users?add=1', 'Add a user', UserPlus, 'users'],
 ]
-const more = (to: string, label: string) => <Link to={to} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-navy hover:underline">{tx(label)}<ArrowRight className="size-4" strokeWidth={1.75} aria-hidden /></Link>
+const more = (to: string, label: string, full = label) => <Link to={to} aria-label={tx(full)} className="inline-flex min-h-10 items-center gap-1.5 text-sm font-semibold text-navy hover:underline">{tx(label)}<ArrowRight className="size-4" strokeWidth={1.75} aria-hidden /></Link>
 
 export default function Dashboard() {
   useCms()
@@ -66,43 +67,42 @@ export default function Dashboard() {
   return (
     <Page home title="Dashboard" lead={new Intl.DateTimeFormat(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date())}
       actions={showProperties && <Link to="/admin/properties/new" className={abtn('primary')}><Plus className="size-4" strokeWidth={1.75} aria-hidden />{tx('Add a property')}</Link>}>
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_22rem]">
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5">
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20.5rem]">
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-5 max-md:contents">
           {showRequests && (
-            <Panel title="Enquiries" flush action={<p className="text-sm"><Link to="/admin/enquiries" className="font-semibold text-navy hover:underline">{tx('{n} in total', { n: requests.length })}</Link><span className="mx-2 text-muted" aria-hidden>·</span><Link to="/admin/enquiries?status=pending" className="font-semibold text-navy hover:underline">{tx('{n} pending', { n: count(...PENDING) })}</Link></p>}>
-              <ul className="grid grid-cols-2 border-t border-line sm:grid-cols-4 2xl:grid-cols-7">{STATUSES.map((s) => (
-                <li key={s} className="-mb-px -me-px border-b border-e border-line max-sm:last:col-span-2"><Link to={`/admin/enquiries?status=${s}`} className="block h-full px-5 py-4 transition-colors hover:bg-ivory/70 focus-visible:-outline-offset-2">
-                  <span className={`block font-serif text-[2.25rem] leading-none tabular-nums ${count(s) ? 'text-navy' : 'text-muted'}`}>{count(s)}</span>
-                  <span className="mt-2 block text-sm">{tx(STATUS_NAMES[s])}</span>
+            <>
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]"><Received requests={requests} /><ByStatus requests={requests} /></div>
+              <NextArrival requests={requests} />
+              <div className="grid grid-cols-[minmax(0,1fr)] gap-5 md:grid-cols-2">
+            <Panel title="Recent enquiries" flush action={more('/admin/enquiries', 'See all', 'All enquiries')}>
+              <ul className="space-y-2 px-3 pb-4">{requests.slice(0, 5).map((r) => (
+                <li key={r.reference} className="max-sm:nth-[n+4]:hidden"><Link to={`/admin/enquiries/${r.reference}`} className="flex items-start gap-3 rounded-lg border border-line p-3 transition-colors hover:border-gold hover:bg-ivory">
+                  <Avatar name={r.data.fullName} />
+                  <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1"><span dir="auto" className="min-w-0 truncate font-semibold text-navy rtl:text-right"><bdi>{r.data.fullName || r.reference}</bdi></span><RequestStatusDot status={r.status} /></span>
+                    <span dir="auto" className="mt-1 block truncate text-[0.925rem] rtl:text-right">{getDoc(`property:${r.data.property}`) ? docTitle(`property:${r.data.property}`) : tx('No property chosen')}</span>
+                    <span className="block text-sm text-muted">{r.data.checkOut ? tx('{from} to {to}', { from: date(r.data.checkIn, 'short'), to: date(r.data.checkOut, 'short') }) : date(r.data.checkIn, 'short')}</span></span>
                 </Link></li>
               ))}</ul>
             </Panel>
-          )}
-          {showRequests && <Stays requests={requests} />}
-          {showRequests && (
-            <Panel title="Recent enquiries" flush action={more('/admin/enquiries', 'All enquiries')}>
-              <ul>{requests.slice(0, 5).map((r) => (
-                <li key={r.reference}><Link to={`/admin/enquiries/${r.reference}`} className="grid gap-x-4 gap-y-1 border-t border-line px-5 py-3 transition-colors hover:bg-ivory/70 focus-visible:-outline-offset-2 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1.2fr)_7.5rem] sm:items-center">
-                  <span className="flex min-w-0 items-center gap-3"><Avatar name={r.data.fullName} /><span className="min-w-0"><span dir="auto" className="block truncate font-semibold text-navy rtl:text-right"><bdi>{r.data.fullName || r.reference}</bdi></span><span className="text-sm text-muted">{time(r.receivedAt)}</span></span></span>
-                  <span className="min-w-0 text-[0.95rem] max-sm:ps-12"><span dir="auto" className="block truncate rtl:text-right">{getDoc(`property:${r.data.property}`) ? docTitle(`property:${r.data.property}`) : tx('No property chosen')}</span><span className="text-sm text-muted">{r.data.checkOut ? tx('{from} to {to}', { from: date(r.data.checkIn, 'short'), to: date(r.data.checkOut, 'short') }) : date(r.data.checkIn, 'short')}</span></span>
-                  <span className="max-sm:ps-12"><RequestStatusDot status={r.status} /></span>
-                </Link></li>
-              ))}</ul>
-            </Panel>
+                <div className="grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] gap-5"><Answered requests={requests} /><GuestsByWeek requests={requests} /></div>
+              </div>
+              <Stays requests={requests} />
+            </>
           )}
           {!showRequests && viewed}
           {can('activity') && (
             <Panel title="Recent activity" flush action={more('/admin/activity', 'Activity log')}>
-              {log.length ? <ul>{log.slice(0, 6).map((l) => <li key={l.id} className="flex flex-wrap justify-between gap-x-6 border-t border-line px-5 py-3 text-[0.95rem]"><span><span className="font-semibold text-navy">{tx(l.action)}</span>: <bdi>{logTarget(l)}</bdi></span><span className="text-sm text-muted">{l.user}, {time(l.at)}{l.demo && ` ${tx('(sample)')}`}</span></li>)}</ul> : <Empty>{tx('No activity yet.')}</Empty>}
+              {log.length ? <ul>{log.slice(0, 6).map((l) => <li key={l.id} className="max-sm:nth-[n+4]:hidden flex flex-wrap justify-between gap-x-6 border-t border-line px-5 py-3 text-[0.95rem]"><span><span className="font-semibold text-navy">{tx(l.action)}</span>: <bdi>{logTarget(l)}</bdi></span><span className="text-sm text-muted">{l.user}, {time(l.at)}{l.demo && ` ${tx('(sample)')}`}</span></li>)}</ul> : <Empty>{tx('No activity yet.')}</Empty>}
             </Panel>
           )}
         </div>
-        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 md:max-xl:grid-cols-2">
-          <Panel title="To do" flush>
+        <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 max-md:contents md:max-xl:grid-cols-2">
+          {showRequests && <Arrivals requests={requests} />}
+          <Panel title="To do" flush className="max-md:-order-1">
             {todo.length ? <ul>{todo.map((t) => <li key={t.title}><Link to={t.to} className="group flex items-start gap-3 border-t border-line px-5 py-3 transition-colors hover:bg-ivory/70 focus-visible:-outline-offset-2"><t.icon className="mt-0.5 size-[1.15rem] shrink-0 text-gold" strokeWidth={1.5} aria-hidden /><span className="min-w-0 flex-1 leading-snug"><span className="block text-[0.95rem] font-semibold text-navy">{tx(t.title)}</span><span className="block text-sm text-muted">{tx(t.note)}</span></span><ArrowRight className="mt-1 size-4 shrink-0 text-muted transition-colors group-hover:text-navy" strokeWidth={1.5} aria-hidden /></Link></li>)}</ul> : <Empty>{tx('Nothing is waiting for you.')}</Empty>}
           </Panel>
           {showProperties && (
-            <Panel title="Properties" action={more('/admin/properties', 'All properties')}>
+            <Panel title="Properties" action={more('/admin/properties', 'See all', 'All properties')}>
               <p className="flex items-baseline gap-3"><span className="font-serif text-[2.25rem] leading-none tabular-nums text-navy">{properties.length}</span><span className="text-sm">{tx('in total, {n} visible on the website', { n: active.length })}</span></p>
               <ul className="mt-4 text-[0.95rem]">{([['Serviced apartments', kind('apartment'), '/admin/properties?kind=apartment'], ['Hotels and suites', kind('hotel'), '/admin/properties?kind=hotel'], ['Room and apartment categories', categoryDocs().length, '/admin/categories']] as const).map(([label, n, to]) => <li key={to}><Link to={to} className="flex min-h-10 items-center justify-between gap-4 border-t border-line text-navy hover:underline">{tx(label)}<span className="font-semibold tabular-nums">{n}</span></Link></li>)}</ul>
             </Panel>

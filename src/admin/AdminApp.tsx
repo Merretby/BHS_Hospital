@@ -74,5 +74,5 @@ export default function AdminApp() {
       </Layout>
     )
   }
-  return <I18nProvider lang={adminLang()} fixed><meta name="robots" content="noindex" /><UiProvider>{page}</UiProvider></I18nProvider>
+  return <I18nProvider lang={adminLang()} fixed><meta name="robots" content="noindex" /><div className="admin"><UiProvider>{page}</UiProvider></div></I18nProvider>
 }

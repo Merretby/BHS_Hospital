@@ -14,7 +14,7 @@ export const STORE_FULL = 'Modification impossible : droits insuffisants ou stoc
 
 /* ---------- status ---------- */
 type Tone = 'good' | 'wait' | 'off' | 'info' | 'bad'
-const TAG: Record<Tone, string> = { good: 'bg-[#dcefe3] text-[#1d5636]', wait: 'bg-champagne-soft text-[#6b4715]', off: 'bg-[#eceeef] text-muted', info: 'bg-[#dfe9f2] text-navy', bad: 'bg-[#f7e1de] text-error' }
+const TAG: Record<Tone, string> = { good: 'bg-[#dcefe3] text-[#1d5636]', wait: 'bg-[#f0e5cf] text-[#6b4715]', off: 'bg-[#eceeef] text-muted', info: 'bg-[#dfe9f2] text-navy', bad: 'bg-[#f7e1de] text-error' }
 const Tag = ({ tone, children }: { tone: Tone; children: string }) => <span className={`inline-flex w-fit items-center whitespace-nowrap rounded-md px-2 py-0.5 text-sm font-semibold ${TAG[tone]}`}>{tx(children)}</span>
 export const AccountTag = ({ status }: { status: AccountStatus }) => <Dot tone={({ active: 'good', invited: 'wait', suspended: 'bad' } as const)[status]}>{tx(ACCOUNT_NAMES[status])}</Dot>
 export const QuoteTag = ({ status }: { status: QuoteStatus }) => <Tag tone={({ draft: 'off', sent: 'wait', accepted: 'good', declined: 'bad', expired: 'off' } as const)[status]}>{QUOTE_NAMES[status]}</Tag>
